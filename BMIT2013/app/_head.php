@@ -4,227 +4,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Garden4U Navbar</title>
-    <style>
-        /* General Styles */
-        body {
-            margin: 0;
-            font-family: 'Poppins', sans-serif;
-            background-color: #E9E6E1;
-        }
-
-        /* Navbar Styles */
-        .navbar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background-color: #E9E6E1;
-            padding: 10px 30px;
-            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
-        }
-
-        .navbar-brand {
-            display: flex;
-            align-items: center;
-        }
-
-        .navbar-brand img {
-            width: 40px;
-            height: auto;
-            margin-right: 10px;
-        }
-
-        .navbar-brand span {
-            font-size: 24px;
-            font-weight: bold;
-            color: #4a4a4a;
-        }
-
-        .navbar-brand span span {
-            color: #287c56;
-            /* Highlighted "4U" */
-        }
-
-        .nav-links {
-            display: flex;
-            list-style: none;
-            margin: 0;
-            padding: 0;
-        }
-
-        .nav-links li {
-            margin: 0 15px;
-        }
-
-        .nav-links a {
-            text-decoration: none;
-            color: #4a4a4a;
-            font-size: 16px;
-            font-weight: 500;
-            transition: color 0.3s;
-        }
-
-        .nav-links a:hover {
-            color: #287c56;
-        }
-
-        /* Icons */
-        .icons {
-            display: flex;
-            align-items: center;
-        }
-
-        .icons img {
-            width: 24px;
-            height: auto;
-            margin-left: 20px;
-            cursor: pointer;
-        }
-
-        .badge {
-            background-color: #e63946;
-            color: white;
-            border-radius: 50%;
-            font-size: 12px;
-            padding: 2px 6px;
-            position: relative;
-            top: -10px;
-            left: -10px;
-            font-weight: bold;
-        }
-
-        /* Hamburger Menu Styles */
-        .menu-icon {
-            display: none;
-            flex-direction: column;
-            cursor: pointer;
-        }
-
-        .menu-icon div {
-            width: 25px;
-            height: 3px;
-            background-color: #287c56;
-            margin: 4px 0;
-            transition: 0.4s;
-        }
-
-        /* Dropdown Menu */
-        .dropdown {
-            position: relative;
-        }
-
-        .dropdown-menu {
-            display: none;
-            position: absolute;
-            top: 100%;
-            left: 0;
-            background-color: #E9E6E1;
-            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
-            list-style: none;
-            margin: 0;
-            padding: 10px 0;
-            border-radius: 5px;
-            z-index: 1000;
-        }
-
-        .dropdown-menu li {
-            margin: 0;
-            padding: 0;
-        }
-
-        .dropdown-menu a {
-            display: block;
-            padding: 10px 20px;
-            color: #4a4a4a;
-            text-decoration: none;
-            font-size: 14px;
-            font-weight: 500;
-            transition: background-color 0.3s, color 0.3s;
-        }
-
-        .dropdown-menu a:hover {
-            background-color: #287c56;
-            color: white;
-        }
-
-        .dropdown:hover .dropdown-menu {
-            display: block;
-        }
-
-
-        /* Mobile Responsive Styles */
-        @media screen and (max-width: 768px) {
-            .nav-links {
-                display: none;
-                width: 100%;
-                text-align: center;
-                position: absolute;
-                top: 60px;
-                left: 0;
-                background-color: #E9E6E1;
-                flex-direction: column;
-                padding-top: 20px;
-            }
-
-            .nav-links.active {
-                display: flex;
-            }
-
-            .menu-icon {
-                display: flex;
-            }
-
-            .icons {
-                display: none;
-            }
-
-            .nav-links li {
-                margin: 15px 0;
-            }
-
-            .navbar {
-                justify-content: space-between;
-            }
-
-            @media screen and (max-width: 768px) {
-
-                /* Style for Dropdown on Mobile */
-                .dropdown-menu {
-                    position: static;
-                    /* Allow menu to stack naturally */
-                    display: none;
-                    /* Initially hide */
-                    background-color: transparent;
-                    /* Match background for seamless appearance */
-                    box-shadow: none;
-                    /* Remove shadow for a simpler look */
-                }
-
-                .dropdown:hover .dropdown-menu {
-                    display: none;
-                    /* Prevent hover behavior on mobile */
-                }
-
-                .dropdown-menu li {
-                    margin: 10px 0;
-                }
-
-                .dropdown.active .dropdown-menu {
-                    display: block;
-                    /* Show dropdown when the menu is toggled */
-                }
-
-                .nav-links li {
-                    text-align: center;
-                }
-
-                .dropdown a {
-                    font-size: 16px;
-                }
-            }
-
-        }
-    </style>
+    <title>Garden4U</title>
+    <link rel="stylesheet" href="/css/header.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
 </head>
 
 <body>
@@ -233,9 +15,11 @@
     <div class="navbar">
         <!-- Brand -->
         <div class="navbar-brand">
-            <img src="" alt="Logo">
-            <span>Garden<span>4U</span></span>
+            <a href="/">
+                <img src="/images/logo.jpg" alt="Logo">
+            </a>
         </div>
+
 
         <!-- Navigation Links -->
         <ul class="nav-links">
@@ -264,12 +48,38 @@
 
         <!-- Icons -->
         <div class="icons">
+            <!-- Cart Icon -->
             <div style="position: relative;">
-                <img src="" alt="Cart">
-                <span class="badge">0</span>
+                <i class="fas fa-shopping-cart" style="font-size: 24px; cursor: pointer;" onclick="navigateToCart()"></i>
+                <span class="badge bg-danger position-absolute top-0 start-100 translate-middle">
+                    <?= isset($_SESSION['cartQty']) ? $_SESSION['cartQty'] : 0; ?>
+                </span>
             </div>
-            <img src="" alt="User">
+
+
+            <!-- User Section -->
+            <?php if (!isset($_SESSION['customer']) || empty($_SESSION['customer']['username'])): ?>
+                <!-- When Not Logged In -->
+                <img src="/images/default.png" alt="User" onclick="navigateToLogin()" class="text-dark" />
+            <?php else: ?>
+                <!-- When Logged In -->
+                <div class="dropdown">
+                    <a class="dropdown-toggle text-dark" href="#" role="button" id="profileDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                        <?php if (isset($_SESSION['imageBase64'])): ?>
+                            <img src="data:image/jpg;base64,<?= $_SESSION['imageBase64']; ?>" alt="Profile Image" class="profile-image ms-4" style="margin-right: 5px;" width="240" height="300" />
+                        <?php else: ?>
+                            <img id="dynamic-image-profile" alt="Profile Image" class="profile-image ms-4" style="margin-right: 5px;" width="240" height="300" />
+                        <?php endif; ?>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="profileDropdown">
+                        <li><a id="profile-link" class="dropdown-item" href="#" onclick="navigateToProfile()">Profile</a></li>
+                        <li><a id="order-status-link" class="dropdown-item" href="#" onclick="navigateToOrderStatus()">Order Status</a></li>
+                        <li><a id="logout-link" class="dropdown-item" href="#" onclick="navigateToLogout()">Logout</a></li>
+                    </ul>
+                </div>
+            <?php endif; ?>
         </div>
+
     </div>
     <!-- Navbar End -->
 
@@ -282,7 +92,7 @@
 
         // Toggle dropdown menu on mobile
         document.querySelectorAll('.dropdown > a').forEach(dropdownLink => {
-            dropdownLink.addEventListener('click', function (e) {
+            dropdownLink.addEventListener('click', function(e) {
                 e.preventDefault(); // Prevent navigation
                 const dropdown = this.parentElement;
                 dropdown.classList.toggle('active');
