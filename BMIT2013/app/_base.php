@@ -6,7 +6,7 @@
 // $dbHost     = "localhost";  
 // $dbUsername = "root";  
 // $dbPassword = "";  
-// $dbName     = "?";  
+// $dbName     = "garden4udb";  
 // $db = new mysqli($dbHost , $dbUsername, $dbPassword, $dbName );
 
 // //Display databse connection error
