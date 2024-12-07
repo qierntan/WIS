@@ -1,11 +1,16 @@
 <?php
 
-// ============================================================================
-// PHP Setups
-// ============================================================================
+//=========================================================================
+// Connect Database
+//=========================================================================
+$dbHost     = "localhost";  
+$dbUsername = "root";  
+$dbPassword = "";  
+$dbName     = "garden4udb";  
+$db = new PDO('mysql:dbname=garden4udb', 'root', '', [
+    PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_OBJ,
+]);
 
-date_default_timezone_set('Asia/Kuala_Lumpur');
-session_start();
 
 // ============================================================================
 // General Page Functions
