@@ -203,42 +203,6 @@ function err($key) {
 }
 
 // ============================================================================
-// Security
-// ============================================================================
-
-// Global user object
-$_user = $_SESSION['user'] ?? null;
-
-// Login user
-function login($user, $url = '/') {
-    $_SESSION['user'] = $user;
-    redirect($url);
-}
-
-// Logout user
-function logout($url = '/') {
-    unset($_SESSION['user']);
-    redirect($url);
-}
-
-// Authorization
-function auth(...$roles) {
-    global $_user;
-    if ($_user) {
-        if ($roles) {
-            if (in_array($_user->role, $roles)) {
-                return; // OK
-            }
-        }
-        else {
-            return; // OK
-        }
-    }
-    
-    redirect('/login.php');
-}
-
-// ============================================================================
 // Database Setups and Functions
 // ============================================================================
 
