@@ -7,7 +7,7 @@ require '../_base.php';
 // }
 
 $stm = $db->prepare('SELECT * FROM cart WHERE member_id = ?');
-$stm->execute(['M001']);
+$stm->execute(['1']);
 // $stm->execute([$_user->id]);
 $member = $stm->fetch();
 
@@ -262,7 +262,7 @@ if (is_post()) {
                         AND i.cart_id = ?
                         ');
                     //$stm->execute([$member->cart_id]);
-                    $stm->execute(['C001']);
+                    $stm->execute([$member->CART_ID]);
                     $arr = $stm->fetchAll();
                     ?>
                     <?php if ($arr != null): ?>
@@ -497,42 +497,6 @@ if (is_post()) {
             }
         });
 
-
-
-        // document.addEventListener("DOMContentLoaded", () => {
-        //     // Get all forms and process their buttons
-        //     document.querySelectorAll("[id^='qtyUpdate_']").forEach(form => {
-        //         const formId = form.id.split("_")[1]; // Extract unique identifier (CARTITEM_ID)
-
-        //         // Decrease button logic
-        //         const decreaseButton = document.querySelector(`#decrease_${formId}`);
-        //         decreaseButton.addEventListener("click", function() {
-        //             const quantityInput = document.querySelector(`#quantityInput_${formId}`);
-        //             let quantity = parseInt(quantityInput.value, 10) || 1;
-        //             if (quantity > 1) {
-        //                 quantityInput.value = quantity - 1;
-        //                 form.submit(); // Submit the form
-        //             }
-        //         });
-
-        //         // Increase button logic
-        //         const increaseButton = document.querySelector(`#increase_${formId}`);
-        //         if (increaseButton) { // Check if button exists (not for out-of-stock case)
-        //             increaseButton.addEventListener("click", function() {
-        //                 const quantityInput = document.querySelector(`#quantityInput_${formId}`);
-        //                 let quantity = parseInt(quantityInput.value, 10) || 0;
-        //                 quantityInput.value = quantity + 1;
-        //                 form.submit(); // Submit the form
-        //             });
-        //         }
-
-        //         // Manual quantity input change
-        //         const quantityInput = document.querySelector(`#quantityInput_${formId}`);
-        //         quantityInput.addEventListener("change", function() {
-        //             form.submit(); // Submit the form
-        //         });
-        //     });
-        // });
     </script>
 
     <?php include '../_foot.php'; ?>

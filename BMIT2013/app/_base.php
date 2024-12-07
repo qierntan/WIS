@@ -74,18 +74,18 @@ function get_file($key) {
     return null;
 }
 
-// Crop, resize and save photo
-function save_photo($f, $folder, $width = 200, $height = 200) {
-    $photo = uniqid() . '.jpg';
+// // Crop, resize and save photo
+// function save_photo($f, $folder, $width = 200, $height = 200) {
+//     $photo = uniqid() . '.jpg';
     
-    require_once 'lib/SimpleImage.php';
-    $img = new SimpleImage();
-    $img->fromFile($f->tmp_name)
-        ->thumbnail($width, $height)
-        ->toFile("$folder/$photo", 'image/jpeg');
+//     require_once 'lib/SimpleImage.php';
+//     $img = new SimpleImage();
+//     $img->fromFile($f->tmp_name)
+//         ->thumbnail($width, $height)
+//         ->toFile("$folder/$photo", 'image/jpeg');
 
-    return $photo;
-}
+//     return $photo;
+// }
 
 // Is money?
 function is_money($value) {
@@ -241,11 +241,6 @@ function auth(...$roles) {
 // ============================================================================
 // Database Setups and Functions
 // ============================================================================
-
-// Global PDO object
-$_db = new PDO('mysql:dbname=garden4ud', 'root', '', [
-    PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_OBJ,
-]);
 
 // Is unique?
 function is_unique($value, $table, $field) {
