@@ -1,12 +1,9 @@
-<?
-    // if(session.getAttribute("role") == null){
-    //     response.sendRedirect("../login.jsp");
-    // }
+<?php
+include 'base.php';
 ?>
-<!-- <%@page import="entity.Cart, entity.Product, java.util.*" %>
-<% List<Product> productList = (List<Product>) session.getAttribute("products");
-   List<Cart> cartList = (List<Cart>) session.getAttribute("carts");
-%> -->
+
+auth('Member');
+
 <!DOCTYPE html>
 <html lang="en">
     <head>
