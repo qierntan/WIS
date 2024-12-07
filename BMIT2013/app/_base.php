@@ -3,17 +3,14 @@
 //=========================================================================
 // Connect Database
 //=========================================================================
-// $dbHost     = "localhost";  
-// $dbUsername = "root";  
-// $dbPassword = "";  
-// $dbName     = "garden4udb";  
-// $db = new mysqli($dbHost , $dbUsername, $dbPassword, $dbName );
+$dbHost     = "localhost";  
+$dbUsername = "root";  
+$dbPassword = "";  
+$dbName     = "garden4udb";  
+$db = new PDO('mysql:dbname=garden4udb', 'root', '', [
+    PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_OBJ,
+]);
 
-// //Display databse connection error
-// if($db->connect_errno){
-//     printf("Connect failed: %s\n", $db->connect_error);
-//     exit();
-// }
 
 //===========================================================================
 
