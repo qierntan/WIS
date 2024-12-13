@@ -79,7 +79,7 @@ function get_file($key) {
 //     $photo = uniqid() . '.jpg';
     
 //     require_once 'lib/SimpleImage.php';
-//     $img = new SimpleImage();
+//     $img = new ();
 //     $img->fromFile($f->tmp_name)
 //         ->thumbnail($width, $height)
 //         ->toFile("$folder/$photo", 'image/jpeg');
@@ -182,6 +182,42 @@ function table_headers($fields, $sort, $dir, $href = '') {
 
         echo "<th><a href='?sort=$k&dir=$d&$href' class='$c'>$v</a></th>";
     }
+}
+
+// ============================================================================
+// Security
+// ============================================================================
+
+// Global user object
+$_user = $_SESSION['user'] ?? null;
+
+// Login user
+function login($user, $url = '/') {
+    $_SESSION['user'] = $user;
+    redirect($url);
+}
+
+// Logout user
+function logout($url = '/') {
+    unset($_SESSION['user']);
+    redirect($url);
+}
+
+// Authorization
+function auth(...$roles) {
+    global $_user;
+    if ($_user) {
+        if ($roles) {
+            if (in_array($_user->role, $roles)) {
+                return; // OK
+            }
+        }
+        else {
+            return; // OK
+        }
+    }
+    
+    redirect('/member/memberLogin.php');
 }
 
 // ============================================================================
