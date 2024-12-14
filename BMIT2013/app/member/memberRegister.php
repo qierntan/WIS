@@ -1,6 +1,5 @@
 <?php
 session_start(); // Ensure the session is started
-
 require_once '../_base.php'; // Includes your database connection setup
 
 // Registration Process
@@ -9,6 +8,8 @@ if (isset($_POST['register'])) {
     $email = $_POST['email'];
     $username = $_POST['username'];
     $password = password_hash($_POST['password'], PASSWORD_DEFAULT);
+    $contact = $_POST['contact'];
+    $address = $_POST['address'];
 
     // Check if the email already exists
     $query = "SELECT * FROM MEMBER WHERE EMAIL = ?";
@@ -30,9 +31,9 @@ if (isset($_POST['register'])) {
         } else {
             // Insert the new user
             $verifyToken = bin2hex(random_bytes(50)); // Generate verification token
-            $insertQuery = "INSERT INTO MEMBER (NAME, EMAIL, USERNAME, PASSWORD, STATUS, VERIFY_TOKEN, ROLE) VALUES (?, ?, ?, ?, 'Active', ?, 'Member')";
+            $insertQuery = "INSERT INTO MEMBER (NAME, CONTACT, ADDRESS, EMAIL, USERNAME, PASSWORD, STATUS, VERIFY_TOKEN, ROLE) VALUES (?, ?, ?, ?, ?, ?, 'Active', ?, 'Member')";
             $stmt = $db->prepare($insertQuery); // Use $db here
-            $stmt->execute([$name, $email, $username, $password, $verifyToken]);
+            $stmt->execute([$name, $contact, $address, $email, $username, $password, $verifyToken]);
 
             // Store the success message in temp() and set flag to show swal
             temp('registerSuccess', "Account created successfully");
@@ -66,43 +67,130 @@ if (isset($_GET['token'])) {
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Register</title>
-
-    <!-- SweetAlert JS CDN (includes CSS) -->
+    <title>Register Account</title>
+    <link rel="stylesheet" href="../../css/memberRegister.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert/dist/sweetalert.min.js"></script>
+
+    <script>
+        // Function to check if password and confirm password match
+        function validatePassword() {
+            var password = document.getElementById("password").value;
+            var confirmPassword = document.getElementById("confirm-password").value;
+            var errorMsg = document.getElementById("password-error");
+
+            if (password !== confirmPassword) {
+                errorMsg.innerHTML = "Passwords do not match!";
+                errorMsg.style.color = "red";
+                return false;
+            } else {
+                errorMsg.innerHTML = "";
+                return true;
+            }
+        }
+    </script>
 </head>
+
 <body>
 
-<h1>Register</h1>
+    <div class="container">
+        <h1>Register Account</h1>
 
-<!-- Show registration error message -->
-<?php if (isset($registerError)) echo "<p style='color:red;'>$registerError</p>"; ?>
+        <!-- Show registration error message -->
+        <?php if (isset($registerError))
+            echo "<p style='color:red;'>$registerError</p>"; ?>
 
-<form method="POST" action="">
-    <input type="text" name="name" placeholder="Name" required>
-    <input type="email" name="email" placeholder="Email" required>
-    <input type="text" name="username" placeholder="Username" required>
-    <input type="password" name="password" placeholder="Password" required>
-    <button type="submit" name="register">Register</button>
-</form>
+        <form method="POST" action="" onsubmit="return validatePassword();">
+            <div class="form-group">
+                <div class="input-icon">
+                    <i class="fas fa-user"></i>
+                    <input type="text" id="username" name="username" placeholder="&nbsp &nbsp &nbsp Username" required>
+                </div>
+                <div class="input-icon">
+                    <i class="fas fa-user-circle"></i>
+                    <input type="text" id="name" name="name" placeholder="&nbsp &nbsp &nbsp Name" required>
+                </div>
+            </div>
+            <div class="form-group">
+                <div class="input-icon">
+                    <i class="fas fa-phone-alt"></i>
+                    <input type="text" id="contact" name="contact" placeholder="&nbsp &nbsp &nbsp Contact" required>
+                </div>
+                <div class="input-icon">
+                    <i class="fas fa-envelope"></i>
+                    <input type="email" id="email" name="email" placeholder="&nbsp &nbsp &nbsp Email" required>
+                </div>
+            </div>
+            <div class="form-group full">
+                <div class="input-icon">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <input type="text" id="address" name="address" placeholder="&nbsp &nbsp &nbsp Address" required>
+                </div>
+            </div>
+            <div class="form-group">
+                <div class="input-icon">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="password" name="password" placeholder="&nbsp &nbsp &nbsp Password"
+                        required>
+                </div>
+                <div class="input-icon">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="confirm-password" name="confirm-password"
+                        placeholder="&nbsp &nbsp &nbsp Confirm Password" required>
+                </div>
+            </div>
 
-<!-- Show account verification result -->
-<?php if (isset($verifySuccess)) echo "<p style='color:green;'>$verifySuccess</p>"; ?>
-<?php if (isset($verifyError)) echo "<p style='color:red;'>$verifyError</p>"; ?>
+            <!-- Display error message if passwords do not match -->
+            <div id="password-error" style="font-size: 14px;"></div>
 
-<!-- Show SweetAlert Modal on Registration Success -->
-<?php if (temp('showSwal')): ?>
-    <script>
-        // Display swal() popup with the registration success message
-        swal("Congrats", "<?= temp('registerSuccess'); ?>", "success")
-            .then(function() {
-                window.location.href = 'memberLogin.php'; // Redirect after the popup closes
+            <div class="form-group full">
+                <button type="submit" name="register" class="regButton">Register</button>
+            </div>
+        </form>
+
+        <!-- Footer -->
+        <div class="footer">
+            Already have an account? <a href="memberLogin.php">Login</a>
+        </div>
+
+        <!-- Show SweetAlert Modal on Registration Success -->
+        <?php if (temp('showSwal')): ?>
+            <script>
+                swal("Congrats", "<?= temp('registerSuccess'); ?>", "success")
+                    .then(function () {
+                        window.location.href = 'memberLogin.php'; // Redirect after the popup closes
+                    });
+            </script>
+        <?php endif; ?>
+
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                // Select all input fields with icons
+                const inputs = document.querySelectorAll('.input-icon input');
+
+                inputs.forEach(input => {
+                    // Get the icon that corresponds to the input field
+                    const icon = input.previousElementSibling; // <i> tag
+
+                    // Add event listener for input event
+                    input.addEventListener('input', function () {
+                        if (input.value.trim() !== '') {
+                            icon.style.display = 'none'; // Hide the icon when typing
+                        } else {
+                            icon.style.display = 'inline-block'; // Show the icon when input is empty
+                        }
+                    });
+                });
             });
-    </script>
-<?php endif; ?>
+        </script>
+
+    </div>
 
 </body>
+
 </html>

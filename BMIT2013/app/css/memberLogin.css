@@ -1,88 +1,112 @@
-/* Global Styles */
 body {
     font-family: 'Poppins', sans-serif;
-    background-color: #f5f5f5;
     margin: 0;
     padding: 0;
     display: flex;
     justify-content: center;
     align-items: center;
     height: 100vh;
+    background-color: #e0e0e0;
 }
 
-/* Container for centering the form */
 .container {
+    width: 400px;
+    background: #ffffff;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    text-align: center;
+}
+
+h1 {
+    margin-bottom: 20px;
+    color: #333333;
+}
+
+.form-group {
     display: flex;
     justify-content: center;
-    align-items: center;
-    height: 100%;
-}
-
-/* Form Container */
-.form-container {
-    background-color: white;
-    border-radius: 10px;
-    padding: 40px;
-    width: 100%;
-    max-width: 400px;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-}
-
-/* Title */
-h1 {
-    text-align: center;
-    font-size: 28px;
     margin-bottom: 20px;
-    color: #2c3e50;
 }
 
-/* Form Fields */
-input[type="text"], input[type="password"] {
+.form-group.full {
+    display: block;
+}
+
+.input-icon {
+    position: relative;
+    display: flex;
+    align-items: center;
     width: 100%;
-    padding: 12px;
-    margin: 10px 0;
+}
+
+.input-icon i {
+    position: absolute;
+    left: 10px;
+    color: #5E8A75;
+    font-size: 14px;
+}
+
+.input-icon input {
+    margin-left: 1px;
+    width: 100%;
+    padding: 10px;
+    font-size: 14px;
     border: 1px solid #ccc;
     border-radius: 5px;
-    font-size: 16px;
+    font-family: 'Poppins', sans-serif;
+    color: grey;
 }
 
-/* Submit Button */
-button[type="submit"] {
+.input-icon input:focus {
+    outline: none;
+    border-color: #5E8A75;
+    font-family: 'Poppins', sans-serif;
+    color: grey;
+}
+
+.loginButton {
     width: 100%;
-    padding: 12px;
-    background-color: #2ecc71;
+    padding: 10px;
+    background: #5E8A75;
+    color: white;
     border: none;
     border-radius: 5px;
-    color: white;
-    font-size: 16px;
     cursor: pointer;
-    transition: background-color 0.3s;
+    font-size: 16px;
+    font-family: 'Poppins', sans-serif;
 }
 
-button[type="submit"]:hover {
-    background-color: #27ae60;
+.loginButton:hover {
+    background: #4b7362;
 }
 
-/* Forgot Password & Register Link */
-.forgot-password, .register-link {
-    text-align: center;
+.forgot-password {
+    font-size: 14px;
+    color: #666666;
     margin-top: 10px;
 }
 
-.forgot-password a, .register-link a {
-    color: #3498db;
+.forgot-password a {
+    color: #5E8A75;
     text-decoration: none;
 }
 
-.forgot-password a:hover, .register-link a:hover {
-    text-decoration: underline;
-}
-
-/* Error Message */
-.error {
-    color: red;
+.register-link {
+    margin-top: 20px;
     font-size: 14px;
+    color: #666666;
     text-align: center;
-    margin-bottom: 10px;
 }
 
+.register-link a {
+    color: #5E8A75;
+    text-decoration: none;
+}
+
+@media (max-width: 480px) {
+    .container {
+        width: 90%;
+        padding: 20px;
+    }
+}

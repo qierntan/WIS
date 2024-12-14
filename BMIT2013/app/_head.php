@@ -53,7 +53,8 @@ session_start();  // Ensure session is started
             </div>
 
             <?php if (isset($_SESSION['member']) && !empty($_SESSION['member']['USERNAME'])): ?>
-                <span class="username" style="margin-left:30px; margin-right:30px;"><?= htmlspecialchars($_SESSION['member']['USERNAME']); ?></span>
+                <span class="username"
+                    style="margin-left:30px; margin-right:30px;"><?= htmlspecialchars($_SESSION['member']['USERNAME']); ?></span>
             <?php endif; ?>
 
             <!-- User Section -->
@@ -66,20 +67,22 @@ session_start();  // Ensure session is started
                             <img src="data:image/jpg;base64,<?= $_SESSION['member']['IMAGE']; ?>" alt="Profile Image"
                                 class="profile-image ms-4" width="40" height="40" />
                         <?php else: ?>
-                            <img src="/images/default.png" alt="Profile Image" class="profile-image ms-4" width="40"
-                                height="40" style="margin-right:30px;"/>
+                            <img src="/images/default.png" alt="Profile Image" class="profile-image ms-4" width="40" height="40"
+                                style="margin-right:30px;" />
                         <?php endif; ?>
                     </a>
-                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="profileDropdown">
+                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="profileDropdown" style="min-width: 128px; left: -30px;">
                         <li><a class="dropdown-item" href="/member/profile.php">Profile</a></li>
                         <li><a class="dropdown-item" href="/member/orderStatus.php">Order Status</a></li>
                         <li><a class="dropdown-item" href="/member/memberLogout.php">Logout</a></li>
                     </ul>
+
+
                 </div>
             <?php else: ?>
                 <!-- When Not Logged In -->
                 <img src="/images/default.png" alt="User" onclick="window.location.href='/member/memberLogin.php';"
-                    class="text-dark" style="margin-right:30px;"/>
+                    class="text-dark" style="margin-right:30px;" />
             <?php endif; ?>
         </div>
     </div>
