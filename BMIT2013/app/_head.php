@@ -27,12 +27,12 @@
             <li><a href="#">Home</a></li>
             <li><a href="#">About Us</a></li>
             <li class="dropdown">
-                <a href="#">Product</a>
+                <a href="#" onclick="navigateToProduct()">Product</a>
                 <ul class="dropdown-menu">
-                    <li><a href="#">Seed</a></li>
-                    <li><a href="#">Plant</a></li>
-                    <li><a href="#">Tools</a></li>
-                    <li><a href="#">Fertilizer</a></li>
+                    <li><a href="#" onclick="navigateToCategory('seed')">Seed</a></li>
+                    <li><a href="#" onclick="navigateToCategory('plant')">Plant</a></li>
+                    <li><a href="#" onclick="navigateToCategory('tools')">Tools</a></li>
+                    <li><a href="#" onclick="navigateToCategory('fertilizer')">Fertilizer</a></li>
                 </ul>
             </li>
 
@@ -99,6 +99,16 @@
                 dropdown.classList.toggle('active');
             });
         });
+
+        //Navigate to product page
+        function navigateToProduct() {
+            window.location.href = 'product.php';
+        }
+
+        //Navigate to product category page
+        function navigateToCategory(category) {
+            window.location.href = 'product.php?category=${category}';
+        }
     </script>
 
 </body>
