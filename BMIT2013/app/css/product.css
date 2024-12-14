@@ -1,0 +1,70 @@
+.container {
+    max-width: 1200px;
+    margin: auto;
+    padding: 20px;
+}
+
+.product-list {
+    display: flex;
+    flex-wrap: wrap; /* Allow wrapping to a new row when exceeding 5 products */
+    gap: 40px; /* Comfortable spacing between product cards */
+    justify-content: space-between; /* Ensure proper spacing between rows and products */
+    margin-top: 20px;
+}
+
+.product {
+    flex: 1 1 calc(25% - 40px); /* Set each product to take up 20% of the row minus spacing */
+    max-width: calc(25% - 40px); /* Ensure products stay within their allocated space */
+    box-sizing: border-box; /* Include padding and border in width calculations */
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    margin: 0; /* Remove additional margin since spacing is handled by `gap` */
+    border: 1px solid #ddd;
+    padding: 0; /* Remove padding inside the container */
+    border-radius: 10px;
+    text-align: center;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    overflow: hidden; /* Ensure no overflow beyond the rounded corners */
+    margin-bottom: 10px;
+}
+
+.product img {
+    width: 100%; /* Span the full width of the container */
+    height: 150px; /* Fixed height for consistency */
+    object-fit: cover; /* Cover the area without distortion */
+    display: block; /* Remove any unwanted inline spacing */
+    border-bottom: 1px solid #ddd; /* Optional: Add a clean separation line between the image and the rest of the content */
+}
+
+.product-title {
+    font-size: 18px;
+    font-weight: bold;
+    margin: 10px 0;
+    min-height: 50px; /* Minimum height for consistent spacing */
+}
+
+.product-price {
+    color: black;
+    font-size: 16px;
+    margin-bottom: 10px;
+}
+
+.no-product-found {
+    color: red;
+    font-size: 18px;
+    text-align: center;
+}
+
+button {
+    background-color: #5E8A75;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: #45a049;
+}
