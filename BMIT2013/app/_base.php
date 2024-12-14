@@ -262,3 +262,4 @@ function is_exists($value, $table, $field) {
 // Global Constants and Variables
 // ============================================================================
 
+$prodType = ['all', 'seeds', 'tools', 'accessories'];
