@@ -1,17 +1,20 @@
+<?php
+session_start();  // Ensure session is started
+?>
+
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Garden4U</title>
+    <title><?php echo $_title; ?></title>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/css/header.css">
+    <link rel="stylesheet" href="/css/head.css">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
 </head>
 
 <body>
-
     <!-- Navbar Start -->
     <div class="navbar">
         <!-- Brand -->
@@ -21,67 +24,69 @@
             </a>
         </div>
 
-
         <!-- Navigation Links -->
         <ul class="nav-links">
             <li><a href="#">Home</a></li>
             <li><a href="#">About Us</a></li>
             <li class="dropdown">
-                <a href="#" onclick="navigateToProduct()">Product</a>
+                <a href="#">Product</a>
                 <ul class="dropdown-menu">
-                    <li><a href="#" onclick="navigateToCategory('seed')">Seed</a></li>
-                    <li><a href="#" onclick="navigateToCategory('plant')">Plant</a></li>
-                    <li><a href="#" onclick="navigateToCategory('tools')">Tools</a></li>
-                    <li><a href="#" onclick="navigateToCategory('fertilizer')">Fertilizer</a></li>
+                    <li><a href="#">Seed</a></li>
+                    <li><a href="#">Plant</a></li>
+                    <li><a href="#">Tools</a></li>
+                    <li><a href="#">Fertilizer</a></li>
                 </ul>
             </li>
-
             <li><a href="#">Promotion</a></li>
             <li><a href="#">Contact</a></li>
         </ul>
-
-        <!-- Hamburger Menu Icon -->
-        <div class="menu-icon" onclick="toggleMenu()">
-            <div></div>
-            <div></div>
-            <div></div>
-        </div>
 
         <!-- Icons -->
         <div class="icons">
             <!-- Cart Icon -->
             <div style="position: relative;">
-                <i class="fas fa-shopping-cart" style="font-size: 24px; cursor: pointer;" onclick="navigateToCart()"></i>
+                <i class="fas fa-shopping-cart" style="font-size: 24px; cursor: pointer;"
+                    onclick="navigateToCart()"></i>
                 <span class="badge bg-danger position-absolute top-0 start-100 translate-middle">
                     <?= isset($_SESSION['cartQty']) ? $_SESSION['cartQty'] : 0; ?>
                 </span>
             </div>
 
+            <?php if (isset($_SESSION['member']) && !empty($_SESSION['member']['USERNAME'])): ?>
+                <span class="username"
+                    style="margin-left:30px; margin-right:30px;"><?= htmlspecialchars($_SESSION['member']['USERNAME']); ?></span>
+            <?php endif; ?>
 
             <!-- User Section -->
-            <?php if (!isset($_SESSION['customer']) || empty($_SESSION['customer']['username'])): ?>
-                <!-- When Not Logged In -->
-                <img src="/images/default.png" alt="User" onclick="navigateToLogin()" class="text-dark" />
-            <?php else: ?>
+            <?php if (isset($_SESSION['member']) && !empty($_SESSION['member']['USERNAME'])): ?>
                 <!-- When Logged In -->
                 <div class="dropdown">
-                    <a class="dropdown-toggle text-dark" href="#" role="button" id="profileDropdown" data-bs-toggle="dropdown" aria-expanded="false">
-                        <?php if (isset($_SESSION['imageBase64'])): ?>
-                            <img src="data:image/jpg;base64,<?= $_SESSION['imageBase64']; ?>" alt="Profile Image" class="profile-image ms-4" style="margin-right: 5px;" width="240" height="300" />
+                    <a class="dropdown-toggle text-dark" href="#" role="button" id="profileDropdown"
+                        data-bs-toggle="dropdown" aria-expanded="false">
+                        <?php if (isset($_SESSION['member']['IMAGE'])): ?>
+                            <img src="data:image/jpg;base64,<?= $_SESSION['member']['IMAGE']; ?>" alt="Profile Image"
+                                class="profile-image ms-4" width="40" height="40" />
                         <?php else: ?>
-                            <img id="dynamic-image-profile" alt="Profile Image" class="profile-image ms-4" style="margin-right: 5px;" width="240" height="300" />
+                            <img src="/images/default.png" alt="Profile Image" class="profile-image ms-4" width="40" height="40"
+                                style="margin-right:30px;" />
                         <?php endif; ?>
                     </a>
-                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="profileDropdown">
-                        <li><a id="profile-link" class="dropdown-item" href="#" onclick="navigateToProfile()">Profile</a></li>
-                        <li><a id="order-status-link" class="dropdown-item" href="#" onclick="navigateToOrderStatus()">Order Status</a></li>
-                        <li><a id="logout-link" class="dropdown-item" href="#" onclick="navigateToLogout()">Logout</a></li>
+                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="profileDropdown" style="min-width: 128px; left: -30px;">
+                        <li><a class="dropdown-item" href="/member/profile.php">Profile</a></li>
+                        <li><a class="dropdown-item" href="/member/orderStatus.php">Order Status</a></li>
+                        <li><a class="dropdown-item" href="/member/memberLogout.php">Logout</a></li>
                     </ul>
+
+
                 </div>
+            <?php else: ?>
+                <!-- When Not Logged In -->
+                <img src="/images/default.png" alt="User" onclick="window.location.href='/member/memberLogin.php';"
+                    class="text-dark" style="margin-right:30px;" />
             <?php endif; ?>
         </div>
-
     </div>
+
     <!-- Navbar End -->
 
     <script>
@@ -89,25 +94,6 @@
         function toggleMenu() {
             const navLinks = document.querySelector('.nav-links');
             navLinks.classList.toggle('active');
-        }
-
-        // Toggle dropdown menu on mobile
-        document.querySelectorAll('.dropdown > a').forEach(dropdownLink => {
-            dropdownLink.addEventListener('click', function(e) {
-                e.preventDefault(); // Prevent navigation
-                const dropdown = this.parentElement;
-                dropdown.classList.toggle('active');
-            });
-        });
-
-        //Navigate to product page
-        function navigateToProduct() {
-            window.location.href = 'product.php';
-        }
-
-        //Navigate to product category page
-        function navigateToCategory(category) {
-            window.location.href = 'product.php?category=${category}';
         }
     </script>
 

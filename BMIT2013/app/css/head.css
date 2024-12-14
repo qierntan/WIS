@@ -100,7 +100,7 @@ body {
     position: absolute;
     top: 100%;
     left: 0;
-    background-color: #E9E6E1;
+    background-color: #f4faf5;
     box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
     list-style: none;
     margin: 0;
@@ -125,8 +125,8 @@ body {
 }
 
 .dropdown-menu a:hover {
-    background-color: #287c56;
-    color: white;
+    background-color: rgb(212, 216, 219);
+    color:  #4a4a4a;
 }
 
 .dropdown:hover .dropdown-menu {
