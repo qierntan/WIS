@@ -125,8 +125,8 @@ body {
 }
 
 .dropdown-menu a:hover {
-    background-color: #287c56;
-    color: white;
+    background-color: lightgrey;
+    color:  #4a4a4a;
 }
 
 .dropdown:hover .dropdown-menu {

@@ -4,40 +4,52 @@ require_once '../_base.php'; // Includes your database connection setup
 
 // Registration Process
 if (isset($_POST['register'])) {
-    $name = $_POST['name'];
-    $email = $_POST['email'];
-    $username = $_POST['username'];
-    $password = password_hash($_POST['password'], PASSWORD_DEFAULT);
-    $contact = $_POST['contact'];
-    $address = $_POST['address'];
+    $recaptchaSecret = '6LdngJsqAAAAACps0_JYSsi91Tx4P_jxH8fKEHJM';
+    $recaptchaResponse = $_POST['g-recaptcha-response'];
 
-    // Check if the email already exists
-    $query = "SELECT * FROM MEMBER WHERE EMAIL = ?";
-    $stmt = $db->prepare($query); // Use $db here, which is defined in _base.php
-    $stmt->execute([$email]);
-    $result = $stmt->fetch(); // Use fetch() for PDO
+    // Verify reCAPTCHA response with Google
+    $response = file_get_contents("https://www.google.com/recaptcha/api/siteverify?secret=$recaptchaSecret&response=$recaptchaResponse");
+    $responseKeys = json_decode($response, true);
 
-    if ($result) {
-        $registerError = "Email already registered.";
+    // Check if reCAPTCHA verification is successful
+    if (intval($responseKeys["success"]) !== 1) {
+        $registerError = "Please verify that you are not a robot.";
     } else {
-        // Check if the username already exists
-        $query = "SELECT * FROM MEMBER WHERE USERNAME = ?";
-        $stmt = $db->prepare($query); // Use $db here
-        $stmt->execute([$username]);
+        $name = $_POST['name'];
+        $email = $_POST['email'];
+        $username = $_POST['username'];
+        $password = password_hash($_POST['password'], PASSWORD_DEFAULT);
+        $contact = $_POST['contact'];
+        $address = $_POST['address'];
+
+        // Check if the email already exists
+        $query = "SELECT * FROM MEMBER WHERE EMAIL = ?";
+        $stmt = $db->prepare($query); // Use $db here, which is defined in _base.php
+        $stmt->execute([$email]);
         $result = $stmt->fetch(); // Use fetch() for PDO
 
         if ($result) {
-            $registerError = "Username already taken.";
+            $registerError = "Email already registered.";
         } else {
-            // Insert the new user
-            $verifyToken = bin2hex(random_bytes(50)); // Generate verification token
-            $insertQuery = "INSERT INTO MEMBER (NAME, CONTACT, ADDRESS, EMAIL, USERNAME, PASSWORD, STATUS, VERIFY_TOKEN, ROLE) VALUES (?, ?, ?, ?, ?, ?, 'Active', ?, 'Member')";
-            $stmt = $db->prepare($insertQuery); // Use $db here
-            $stmt->execute([$name, $contact, $address, $email, $username, $password, $verifyToken]);
+            // Check if the username already exists
+            $query = "SELECT * FROM MEMBER WHERE USERNAME = ?";
+            $stmt = $db->prepare($query); // Use $db here
+            $stmt->execute([$username]);
+            $result = $stmt->fetch(); // Use fetch() for PDO
 
-            // Store the success message in temp() and set flag to show swal
-            temp('registerSuccess', "Account created successfully");
-            temp('showSwal', true); // Set flag to show SweetAlert
+            if ($result) {
+                $registerError = "Username already taken.";
+            } else {
+                // Insert the new user
+                $verifyToken = bin2hex(random_bytes(50)); // Generate verification token
+                $insertQuery = "INSERT INTO MEMBER (NAME, CONTACT, ADDRESS, EMAIL, USERNAME, PASSWORD, STATUS, VERIFY_TOKEN, ROLE) VALUES (?, ?, ?, ?, ?, ?, 'Active', ?, 'Member')";
+                $stmt = $db->prepare($insertQuery); // Use $db here
+                $stmt->execute([$name, $contact, $address, $email, $username, $password, $verifyToken]);
+
+                // Store the success message in temp() and set flag to show swal
+                temp('registerSuccess', "Account created successfully");
+                temp('showSwal', true); // Set flag to show SweetAlert
+            }
         }
     }
 }
@@ -147,11 +159,14 @@ if (isset($_GET['token'])) {
 
             <!-- Display error message if passwords do not match -->
             <div id="password-error" style="font-size: 14px;"></div>
-
+            <div class="form-group">
+                <div class="g-recaptcha" data-sitekey="6LdngJsqAAAAAGNAJkWLSYVsuoG2wAY5q0O9JsgC"></div>
+            </div>
             <div class="form-group full">
                 <button type="submit" name="register" class="regButton">Register</button>
             </div>
         </form>
+        <script src="https://www.google.com/recaptcha/api.js" async defer></script>
 
         <!-- Footer -->
         <div class="footer">
