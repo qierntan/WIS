@@ -6,7 +6,7 @@ body {
     justify-content: center;
     align-items: center;
     height: 100vh;
-    background-color: #e0e0e0;
+    background-color: #E9E6E1;
 }
 
 .container {
@@ -26,7 +26,14 @@ h1 {
 .form-group {
     display: flex;
     justify-content: space-between;
-    margin-bottom: 20px;
+}
+
+/* Center the reCAPTCHA */
+.g-recaptcha {
+    margin: 1px auto; /* Center the widget horizontally */
+    width: 100%; /* Ensure it scales well on different screen sizes */
+    max-width: 304px; /* Limit the max-width to match the widget's default size */
+    margin-bottom: 15px;
 }
 
 .form-group.full {

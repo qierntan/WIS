@@ -70,6 +70,7 @@ if (isset($_POST['login'])) {
                     <input type="password" name="password" placeholder="&nbsp &nbsp &nbsp Password" required>
                 </div>
             </div>
+            
             <p class="forgot-password"><a href="forgotpassword.php" style="margin-left: 65%;">Forgot Password?</a></p>
             <div class="form-group full">
                 <button type="submit" name="login" class="loginButton">Login</button>
