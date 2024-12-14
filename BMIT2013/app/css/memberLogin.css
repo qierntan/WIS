@@ -81,10 +81,15 @@ h1 {
     background: #4b7362;
 }
 
+.inline-options {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+}
+
 .forgot-password {
-    font-size: 14px;
-    color: #666666;
-    margin-top: 10px;
+    margin: 0;
 }
 
 .forgot-password a {
