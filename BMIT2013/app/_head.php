@@ -28,15 +28,7 @@ session_start();  // Ensure session is started
         <ul class="nav-links">
             <li><a href="#">Home</a></li>
             <li><a href="#">About Us</a></li>
-            <li class="dropdown">
-                <a href="#">Product</a>
-                <ul class="dropdown-menu">
-                    <li><a href="#">Seed</a></li>
-                    <li><a href="#">Plant</a></li>
-                    <li><a href="#">Tools</a></li>
-                    <li><a href="#">Fertilizer</a></li>
-                </ul>
-            </li>
+            <a href="#" onclick="navigateToProduct()">Product</a>
             <li><a href="#">Promotion</a></li>
             <li><a href="#">Contact</a></li>
         </ul>
@@ -94,6 +86,11 @@ session_start();  // Ensure session is started
         function toggleMenu() {
             const navLinks = document.querySelector('.nav-links');
             navLinks.classList.toggle('active');
+        }
+
+        //Navigate to product page
+        function navigateToProduct() {
+            window.location.href = '/product/product.php';
         }
     </script>
 
