@@ -302,3 +302,4 @@ function get_mail() {
 // Global Constants and Variables
 // ============================================================================
 
+$prodType = ['all', 'seeds', 'tools', 'accessories'];
