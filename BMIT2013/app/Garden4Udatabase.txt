@@ -7,13 +7,13 @@ CREATE TABLE `MEMBER` (
    `USERNAME` VARCHAR(80),
    `PASSWORD` VARCHAR(80),
    `ROLE` VARCHAR(80),
-   `IMAGE` longblob,                  
+   `IMAGE` LONGBLOB,                  
    `STATUS` VARCHAR(20) DEFAULT 'inactive',            
    `VERIFY_TOKEN` VARCHAR(100) NULL,                   
    `FAILED_LOGIN_ATTEMPTS` INT DEFAULT 0,               
-   `RESET_TOKEN` VARCHAR(100) NULL                    
+   `RESET_TOKEN` VARCHAR(100) NULL,                    
+   `RESET_TOKEN_EXPIRY` DATETIME NULL                  
 );
-
 
 
 CREATE TABLE `ADMINSTAFF` (
@@ -103,6 +103,13 @@ CREATE TABLE `REVIEW` (
      FOREIGN KEY (`MEMBER_ID`) REFERENCES `MEMBER`(`MEMBER_ID`),
      FOREIGN KEY (`PRODUCT_ID`) REFERENCES `PRODUCT`(`PRODUCT_ID`)
 );
+
+CREATE TABLE `TOKEN` (
+  `ID` VARCHAR(100) NOT NULL,
+  `EXPIRE` DATETIME NOT NULL,
+  `MEMBER_ID` INT(11) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
 
 
 -- Insert data into `PRODUCT` table
