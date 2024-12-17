@@ -88,6 +88,7 @@ if (isset($_GET['token'])) {
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert/dist/sweetalert.min.js"></script>
+    <script src="https://www.google.com/recaptcha/api.js" async defer></script>
 
     <script>
         // Function to check if password and confirm password match
@@ -166,7 +167,6 @@ if (isset($_GET['token'])) {
                 <button type="submit" name="register" class="regButton">Register</button>
             </div>
         </form>
-        <script src="https://www.google.com/recaptcha/api.js" async defer></script>
 
         <!-- Footer -->
         <div class="footer">

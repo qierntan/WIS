@@ -30,9 +30,6 @@ h1 {
 
 /* Center the reCAPTCHA */
 .g-recaptcha {
-    margin: 1px auto; /* Center the widget horizontally */
-    width: 100%; /* Ensure it scales well on different screen sizes */
-    max-width: 304px; /* Limit the max-width to match the widget's default size */
     margin-bottom: 15px;
 }
 
