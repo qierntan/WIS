@@ -31,6 +31,7 @@ if (is_post()) {
     $selectedCart = $_POST['cartChkBox'] ?? [];
     if (!empty($selectedCart)) {
         $_SESSION['chk-carts'] = $selectedCart;
+        redirect('checkOut.php');
     }
     // echo "Items added to session:<br>";
     //     foreach ($_SESSION['chk-carts'] as $item) {
