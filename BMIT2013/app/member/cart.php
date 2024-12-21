@@ -34,9 +34,9 @@ if (is_post()) {
         redirect('checkOut.php');
     }
     // echo "Items added to session:<br>";
-    //     foreach ($_SESSION['chk-carts'] as $item) {
-    //         echo htmlspecialchars($item) . "<br>";
-    //     }
+        // foreach ($_SESSION['chk-carts'] as $item) {
+        //     echo htmlspecialchars($item) . "<br>";
+        // }
     $qty = req('quantity');
     $cartItemId = req('cartItemId');
 
