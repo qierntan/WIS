@@ -29,6 +29,7 @@ if (is_post()) {
         }
     }
 
+
     $paymentMethod = req('paymentMethod');
     if ($paymentMethod == 'cash') {
         redirect('hehe.php');
@@ -351,8 +352,14 @@ if (is_post()) {
             // Retrieve discount value from the hidden input
             var discount = parseFloat(document.getElementById('discount').value) || 0;
 
-            // Apply the discount
-            var total = subtotal + sst + shippingFee - discount;
+            // Apply the discount(Discount %)
+            var subtotals = subtotal + sst + shippingFee;
+            var total = subtotals - (subtotals * discount);
+            var discount = subtotals * discount;
+
+            // Apply the voucher(money RM5)
+            // var total = subtotal + sst + shippingFee - discount;
+            
 
             // Update the displayed values
             document.getElementById('subtotal-value').innerText = 'RM' + subtotal.toFixed(2);
