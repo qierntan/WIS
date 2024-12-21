@@ -37,10 +37,22 @@ if (is_post()) {
         $stm->execute([$cartItemId]);
         redirect();
     } else {
-        if ($qty > 0 && $qty) {
-            $stm = $db->prepare('UPDATE cartitem SET quantity = ? WHERE cartitem_id = ?');
-            $stm->execute([$qty, $cartItemId]);
-            redirect();
+        $stm = $db->prepare('
+    SELECT ci.quantity, p.COUNTINSTOCK
+    FROM cartItem AS ci
+    INNER JOIN product AS p ON ci.product_id = p.product_id
+    WHERE ci.cartItem_id = ?
+    ');
+        $stm->execute([$cartItemId]);
+        $result = $stm->fetch();
+        if ($qty > 0 && is_numeric($qty)) {
+            if ($result->COUNTINSTOCK >= $qty) {
+                $stm = $db->prepare('UPDATE cartitem SET quantity = ? WHERE cartitem_id = ?');
+                $stm->execute([$qty, $cartItemId]);
+                redirect();
+            } else {
+                $_qtyerr = "Not enough stock...";
+            }
         } else {
             $_qtyerr = "Please enter a valid quantity.";
         }
@@ -279,8 +291,10 @@ if (is_post()) {
                                     <?php else: ?>
                                         <input type="checkbox" class="product-checkbox" name="cartChkBox" value="<?= $i->CARTITEM_ID ?>">
                                     <?php endif ?>
+
+                                </td>
         </form>
-        </td>
+
 
 
         <!-- Product image and name -->
@@ -304,21 +318,21 @@ if (is_post()) {
         <td>
             <?php if ($i->countinstock == 0): ?>
                 <button type="button" disabled>-</button>
-                <span class="quantity"><?= $i->QUANTITY ?></span>
+                <span class="quantity" style="width: 25px; text-align:center;"><?= $i->QUANTITY ?></span>
                 <button type="button" disabled>+</button>
 
             <?php elseif ($i->QUANTITY >= $i->countinstock): ?>
                 <input type="text" id="notEnoughStockProductname_<?= $i->CARTITEM_ID ?>" value="<?= $i->name ?>" hidden="true">
                 <form method="POST" id="qtyUpdate_<?= $i->CARTITEM_ID ?>">
                     <button type="button" id="decrease_<?= $i->CARTITEM_ID ?>">-</button>
-                    <span><input type="text" name="quantity" value="<?= $i->QUANTITY ?>" id="quantityInput_<?= $i->CARTITEM_ID ?>"></span>
+                    <span><input type="text" name="quantity" value="<?= $i->QUANTITY ?>" id="quantityInput_<?= $i->CARTITEM_ID ?>" style="width: 25px; text-align:center;"></span>
                     <button type="button" id="notEnoughStock_<?= $i->CARTITEM_ID ?>" disabled value="true">+</button>
                     <input type="hidden" name="cartItemId" value="<?= $i->CARTITEM_ID ?>">
                 </form>
             <?php else: ?>
                 <form method="POST" id="qtyUpdate_<?= $i->CARTITEM_ID ?>">
                     <button type="button" id="decrease_<?= $i->CARTITEM_ID ?>">-</button>
-                    <span><input type="text" name="quantity" value="<?= $i->QUANTITY ?>" id="quantityInput_<?= $i->CARTITEM_ID ?>"></span>
+                    <span><input type="text" name="quantity" value="<?= $i->QUANTITY ?>" id="quantityInput_<?= $i->CARTITEM_ID ?>" style="width: 25px; text-align:center;"></span>
                     <button type="button" id="increase_<?= $i->CARTITEM_ID ?>">+</button>
                     <input type="hidden" name="cartItemId" value="<?= $i->CARTITEM_ID ?>">
                 </form>
@@ -334,7 +348,7 @@ if (is_post()) {
 
         <!-- Delete button -->
         <td>
-            <form method="POST" style="display:inline;">
+            <form method="POST" style="display:inline;" onsubmit="return confirmDelete('<?= $i->name ?>');">
                 <input type="hidden" name="deleteId" value="<?= $i->CARTITEM_ID ?>">
                 <button type="submit" class="delete-btn">Delete</button>
             </form>
@@ -347,7 +361,7 @@ if (is_post()) {
     <tr>
         <td colspan="6" class="no-products">
             No products available.
-            <a href="../product.jsp" style="color: red;">Go Shopping Now</a>
+            <a href="../product/product.php" style="color: red;">Go Shopping Now</a>
         </td>
     </tr>
 
@@ -376,85 +390,75 @@ if (is_post()) {
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             var allProductRows = document.querySelectorAll('tbody tr');
+
             allProductRows.forEach(function(row) {
                 calculateProductTotal(row);
             });
 
             function calculateProductTotal(row) {
-                var unitPrice = parseFloat(row.querySelector('.unit-price').innerText.replace('RM', ''));
-                var quantity = parseInt(row.querySelector('input[name="quantity"]').value);
-                var productTotal = unitPrice * quantity;
-                row.querySelector('.product-total').innerText = 'RM' + productTotal.toFixed(2);
+                var checkbox = row.querySelector('.product-checkbox');
+                if (checkbox && !checkbox.closest('tr').querySelector('.product-checkbox:disabled')) {
+                    var unitPrice = parseFloat(row.querySelector('.unit-price').innerText.replace('RM', ''));
+                    var quantity = parseInt(row.querySelector('input[name="quantity"]').value);
+                    var productTotal = unitPrice * quantity;
+                    row.querySelector('.product-total').innerText = 'RM' + productTotal.toFixed(2);
+                }
             }
 
             var checkboxes = document.querySelectorAll('.product-checkbox');
             checkboxes.forEach(function(checkbox) {
                 checkbox.addEventListener('change', updateTotalPrice);
-                checkbox.addEventListener('change', updateSelectAllCheckbox);
             });
+
             var selectAllCheckbox = document.getElementById('selectAllCheckbox');
             if (selectAllCheckbox) {
                 selectAllCheckbox.addEventListener('change', toggleSelectAll);
             }
 
-
-        });
-
-        function updateSelectAllCheckbox() {
-            var checkboxes = document.querySelectorAll('.product-checkbox');
-            var selectAllCheckbox = document.getElementById('selectAllCheckbox');
-            var allChecked = true;
-            checkboxes.forEach(function(checkbox) {
-                if (!checkbox.checked) {
-                    allChecked = false;
-                }
-            });
-            selectAllCheckbox.checked = allChecked;
-        }
-
-        function toggleSelectAll() {
-            var checkboxes = document.querySelectorAll('.product-checkbox');
-            var selectAllCheckbox = document.getElementById('selectAllCheckbox');
-            checkboxes.forEach(function(checkbox) {
-                checkbox.checked = selectAllCheckbox.checked;
-            });
-            updateTotalPrice();
-        }
-
-        var checkboxes = document.querySelectorAll('.product-checkbox');
-        checkboxes.forEach(function(checkbox) {
-            checkbox.addEventListener('change', updateTotalPrice);
-        });
-
-        function updateTotalPrice() {
-            var total = 0;
-            var checkedCheckboxes = document.querySelectorAll('.product-checkbox:checked');
-            var allProductRows = document.querySelectorAll('tbody tr');
-            if (checkedCheckboxes.length > 0) {
-                checkedCheckboxes.forEach(function(checkbox) {
-                    var row = checkbox.closest('tr');
-                    var unitPrice = parseFloat(row.querySelector('.unit-price').innerText.replace('RM', ''));
-                    var quantity = parseInt(row.querySelector('input[name="quantity"]').value);
-                    total += unitPrice * quantity;
+            function toggleSelectAll() {
+                var checkboxes = document.querySelectorAll('.product-checkbox');
+                var selectAllCheckbox = document.getElementById('selectAllCheckbox');
+                checkboxes.forEach(function(checkbox) {
+                    if (!checkbox.disabled) {
+                        checkbox.checked = selectAllCheckbox.checked;
+                    }
                 });
-                var shippingFee = total < 1000 ? 25 : 0;
-                var totalPriceWithShipping = total + shippingFee;
-                allProductRows.forEach(function(row) {
-                    var unitPrice = parseFloat(row.querySelector('.unit-price').innerText.replace('RM', ''));
-                    var quantity = parseInt(row.querySelector('input[name="quantity"]').value);
-                    var productTotal = unitPrice * quantity;
-                    row.querySelector('.product-total').innerText = 'RM' + productTotal.toFixed(2);
-                });
-                var shippingMessage = shippingFee > 0 ? 'Shipping Fee: RM25.00' : 'Free Shipping!';
-                document.getElementById('shippingMessage').innerText = shippingMessage;
-                document.getElementById('cartTotal').innerText = 'RM' + totalPriceWithShipping.toFixed(2);
-            } else {
-                document.getElementById('cartTotal').innerText = 'RM0.00';
-                document.getElementById('shippingMessage').innerText = '';
+                updateTotalPrice();
             }
-        }
 
+            function updateTotalPrice() {
+                var total = 0;
+                var checkedCheckboxes = document.querySelectorAll('.product-checkbox:checked');
+                var allProductRows = document.querySelectorAll('tbody tr');
 
+                if (checkedCheckboxes.length > 0) {
+                    checkedCheckboxes.forEach(function(checkbox) {
+                        var row = checkbox.closest('tr');
+                        var unitPrice = parseFloat(row.querySelector('.unit-price').innerText.replace('RM', ''));
+                        var quantity = parseInt(row.querySelector('input[name="quantity"]').value);
+                        total += unitPrice * quantity;
+                    });
+
+                    var shippingFee = total < 100 ? 25 : 0;
+                    var totalPriceWithShipping = total + shippingFee;
+
+                    allProductRows.forEach(function(row) {
+                        var unitPrice = parseFloat(row.querySelector('.unit-price').innerText.replace('RM', ''));
+                        var quantity = parseInt(row.querySelector('input[name="quantity"]').value);
+                        var productTotal = unitPrice * quantity;
+                        row.querySelector('.product-total').innerText = 'RM' + productTotal.toFixed(2);
+                    });
+
+                    var shippingMessage = shippingFee > 0 ? 'Shipping Fee: RM25.00' : 'Free Shipping!';
+                    document.getElementById('shippingMessage').innerText = shippingMessage;
+                    document.getElementById('cartTotal').innerText = 'RM' + totalPriceWithShipping.toFixed(2);
+                } else {
+                    document.getElementById('cartTotal').innerText = 'RM0.00';
+                    document.getElementById('shippingMessage').innerText = '';
+                }
+            }
+
+        });
 
         document.addEventListener('DOMContentLoaded', function() {
             var QtyError = document.getElementById("status").value;
@@ -498,6 +502,10 @@ if (is_post()) {
                 alert(qtyErr);
             }
         });
+
+        function confirmDelete(name) {
+            return confirm(`Are you sure you want to delete ${name}?`);
+        }
     </script>
 
     <?php include '../_foot.php'; ?>
