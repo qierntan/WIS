@@ -28,6 +28,14 @@ $member = $stm->fetch();
 
 
 if (is_post()) {
+    $selectedCart = $_POST['cartChkBox'] ?? [];
+    if (!empty($selectedCart)) {
+        $_SESSION['chk-carts'] = $selectedCart;
+    }
+    // echo "Items added to session:<br>";
+    //     foreach ($_SESSION['chk-carts'] as $item) {
+    //         echo htmlspecialchars($item) . "<br>";
+    //     }
     $qty = req('quantity');
     $cartItemId = req('cartItemId');
 
@@ -245,7 +253,7 @@ if (is_post()) {
 <body>
 
     <div class="container">
-        <form id="cartForm" method="post" action="">
+        <form id="cartForm" method="post">
             <h1>Shopping Cart</h1>
             <div class="custom-breadcrumb">
                 Home / Shopping Cart
@@ -289,7 +297,7 @@ if (is_post()) {
                                     <?php if ($i->QUANTITY > $i->countinstock): ?>
                                         Out Of Stock
                                     <?php else: ?>
-                                        <input type="checkbox" class="product-checkbox" name="cartChkBox" value="<?= $i->CARTITEM_ID ?>">
+                                        <input type="checkbox" class="product-checkbox" name="cartChkBox[]" value="<?= $i->CARTITEM_ID ?>">
                                     <?php endif ?>
 
                                 </td>
@@ -428,9 +436,8 @@ if (is_post()) {
 
             function updateTotalPrice() {
                 var total = 0;
+                var shippingFee = 0;
                 var checkedCheckboxes = document.querySelectorAll('.product-checkbox:checked');
-                var allProductRows = document.querySelectorAll('tbody tr');
-
                 if (checkedCheckboxes.length > 0) {
                     checkedCheckboxes.forEach(function(checkbox) {
                         var row = checkbox.closest('tr');
@@ -438,27 +445,17 @@ if (is_post()) {
                         var quantity = parseInt(row.querySelector('input[name="quantity"]').value);
                         total += unitPrice * quantity;
                     });
-
-                    var shippingFee = total < 100 ? 25 : 0;
-                    var totalPriceWithShipping = total + shippingFee;
-
-                    allProductRows.forEach(function(row) {
-                        var unitPrice = parseFloat(row.querySelector('.unit-price').innerText.replace('RM', ''));
-                        var quantity = parseInt(row.querySelector('input[name="quantity"]').value);
-                        var productTotal = unitPrice * quantity;
-                        row.querySelector('.product-total').innerText = 'RM' + productTotal.toFixed(2);
-                    });
-
-                    var shippingMessage = shippingFee > 0 ? 'Shipping Fee: RM25.00' : 'Free Shipping!';
-                    document.getElementById('shippingMessage').innerText = shippingMessage;
-                    document.getElementById('cartTotal').innerText = 'RM' + totalPriceWithShipping.toFixed(2);
+                    shippingFee = total < 100 ? 25 : 0;
+                    document.getElementById('cartTotal').innerText = 'RM' + (total + shippingFee).toFixed(2);
+                    document.getElementById('shippingMessage').innerText = shippingFee > 0 ? 'Shipping Fee: RM25.00' : 'Free Shipping!';
                 } else {
                     document.getElementById('cartTotal').innerText = 'RM0.00';
-                    document.getElementById('shippingMessage').innerText = '';
+                    document.getElementById('shippingMessage').innerText = ''
                 }
-            }
 
+            }
         });
+
 
         document.addEventListener('DOMContentLoaded', function() {
             var QtyError = document.getElementById("status").value;
