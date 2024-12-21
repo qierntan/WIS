@@ -1,11 +1,41 @@
 <?php
 
+use Stripe\Service\Issuing\IssuingServiceFactory;
+
 require '../_base.php';
 $_title = 'Check Out Page';
 include '../_head.php';
 
 if ($_SESSION['member'] == null) {
     redirect('memberLogin.php');
+}
+
+if (is_post()) {
+    if (isset($_POST['submitVoucher']) && $_POST['submitVoucher'] == 'Apply') {
+        $voucherCode = req('voucher');
+        $stm = $db->prepare('SELECT * FROM promotion WHERE code = ?');
+        $stm->execute([$voucherCode]);
+        $voucher = $stm->fetch();
+        if ($voucher) {
+            $_SESSION['voucherCode'] = $voucher->CODE;
+            $_SESSION['voucherAmount'] = $voucher->DISCOUNT;
+            redirect();
+        } else {
+            $_errMessage = "voucherCodeError";
+            $_SESSION['statusMessage'] = $_errMessage;
+            $_SESSION['voucherCode'] = "";
+            $_SESSION['voucherAmount'] = 0;
+            redirect();
+        }
+    }
+
+    $paymentMethod = req('paymentMethod');
+    if ($paymentMethod == 'cash') {
+        redirect('hehe.php');
+    }else{
+        redirect('haha.php');
+    }
+    
 }
 
 ?>
@@ -142,47 +172,41 @@ if ($_SESSION['member'] == null) {
             text-align: left;
         }
 
-        input[type="submit"] {
-            font-family: 'Poppins', sans-serif;
-            border-radius: 5px;
-            border: none;
-            padding: 10px 20px;
-            background-color: #5E8A75;
-            color: white;
-            text-align: center;
-            text-decoration: none;
-            display: inline-block;
-            font-size: 16px;
+        .voucher {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
             margin-top: 20px;
-            cursor: pointer;
         }
 
-        input[type="submit"]:hover {
-            background-color: #5E8A75;
+        .voucher-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
         }
-
-
     </style>
 </head>
 
-<body>
+<body style="background-color: #fff;">
 
-    <!-- <input type="hidden" id="status" value="<%= session.getAttribute("PerrorMessage") %>"> -->
+    <input type="hidden" id="status" value="<?php echo isset($_SESSION['statusMessage']) ? $_SESSION['statusMessage'] : ''; ?>">
 
     <div class="container-checkOut">
         <h1>Checkout</h1>
         <div class="custom-breadcrumb">
             Home / Checkout
         </div>
-        <div class="address">
-            <h2>Delivery Address</h2>
-            <?php $stm = $db->prepare('SELECT * FROM member WHERE member_id = ?');
-            $stm->execute([$_SESSION['member']['MEMBER_ID']]);
-            $member = $stm->fetch(); ?>
-            <p><?= $member->NAME ?> (<?= $member->CONTACT ?>) <?= $member->ADDRESS ?></p>
-            <button type="button" value="Change">Change</button>
-        </div>
-        <form method="POST" action="ProcessCheckOutOrder">
+
+        <form method="POST">
+            <div class="address">
+                <h3>Delivery Address</h3>
+                <?php $stm = $db->prepare('SELECT * FROM member WHERE member_id = ?');
+                $stm->execute([$_SESSION['member']['MEMBER_ID']]);
+                $member = $stm->fetch(); ?>
+                Name: <input type="text" name="name" id="name" value="<?= $member->NAME ?>">
+                Contact: <input type="text" name="contact" id="contact" value="<?= $member->CONTACT ?>">
+                Address: <input type="text" name="address" id="address" value="<?= $member->ADDRESS ?>" style="width: 500px;">
+            </div>
             <table>
                 <thead>
                     <tr>
@@ -231,6 +255,28 @@ if ($_SESSION['member'] == null) {
                 </tbody>
 
             </table>
+            <div class="voucher">
+                <h3>Voucher / Discount</h3>
+                <div class="voucher-row">
+                    <input
+                        type="text"
+                        name="voucher"
+                        id="voucher"
+                        placeholder="Voucher code"
+                        value="<?php echo isset($_SESSION['voucherCode']) ? $_SESSION['voucherCode'] : ''; ?>">
+                    <input type="hidden" name="discount" id="discount" value="<?php echo isset($_SESSION['voucherAmount']) ? $_SESSION['voucherAmount'] : 0; ?>">
+                    <button type="submit" name="submitVoucher" value="Apply">Apply</button>
+                </div>
+            </div>
+
+            <div class="paymentMethod">
+                <h3>Payment Method</h3>
+                <div class="paymentMethod-row">
+                    <input type="radio" name="paymentMethod" id="paymentMethod" value="cash" checked>Cash
+                    <input type="radio" name="paymentMethod" id="paymentMethod" value="stripe">Stripe
+                </div>
+            </div>
+
 
             <div class="subtotal-item">
                 <span class="subtotal-label">Subtotal:</span>
@@ -244,6 +290,13 @@ if ($_SESSION['member'] == null) {
                 <span class="subtotal-label">Shipping Fee:</span>
                 <span class="subtotal-value" id="shipping-value">RM0.00</span>
             </div>
+            <?php if (isset($_SESSION['voucherAmount']) && $_SESSION['voucherAmount'] > 0): ?>
+                <div class="subtotal-item">
+                    <span class="subtotal-label">Discount:</span>
+                    <span class="subtotal-value" id="discount-value">RM<?php echo number_format($_SESSION['voucherAmount'], 2); ?></span>
+                </div>
+            <?php endif; ?>
+
             <div class="total-item">
                 <span class="total-label">Total Payment:</span>
                 <span class="total-value" id="total-value" style="font-weight: bold; color: red;">RM0.00</span>
@@ -254,6 +307,8 @@ if ($_SESSION['member'] == null) {
             </div>
         </form>
     </div>
+
+    <script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
 
     <script>
         document.addEventListener('DOMContentLoaded', function() {
@@ -268,14 +323,17 @@ if ($_SESSION['member'] == null) {
 
             var subtotal = 0;
 
+            // Handle empty cart scenario
             if (unitPrices.length === 0) {
                 document.getElementById('subtotal-value').innerText = 'RM0.00';
                 document.getElementById('shipping-value').innerText = 'RM0.00';
                 document.getElementById('sst-value').innerText = 'RM0.00';
                 document.getElementById('total-value').innerText = 'RM0.00';
+                document.getElementById('discount-value').innerText = 'RM0.00'; // Display no discount
                 return;
             }
 
+            // Calculate subtotals for each product
             for (var i = 0; i < unitPrices.length; i++) {
                 var unitPrice = parseFloat(unitPrices[i].innerText.replace('RM', ''));
                 var quantity = parseInt(quantities[i].innerText);
@@ -284,19 +342,35 @@ if ($_SESSION['member'] == null) {
                 subtotal += itemSubtotal;
             }
 
+            // Calculate SST (6%)
             var sst = subtotal * 0.06;
-            var shippingFee = subtotal < 100 ? 25 : 0;
-            var total = subtotal + sst + shippingFee;
 
+            // Calculate shipping fee (Free shipping for subtotal >= 100)
+            var shippingFee = subtotal < 100 ? 25 : 0;
+
+            // Retrieve discount value from the hidden input
+            var discount = parseFloat(document.getElementById('discount').value) || 0;
+
+            // Apply the discount
+            var total = subtotal + sst + shippingFee - discount;
+
+            // Update the displayed values
             document.getElementById('subtotal-value').innerText = 'RM' + subtotal.toFixed(2);
             document.getElementById('sst-value').innerText = 'RM' + sst.toFixed(2);
             document.getElementById('shipping-value').innerText = 'RM' + shippingFee.toFixed(2);
+            <?php if (isset($_SESSION['voucherAmount']) && $_SESSION['voucherAmount'] > 0): ?>
+                document.getElementById('discount-value').innerText = '-RM' + discount.toFixed(2);
+            <?php endif; ?>
             document.getElementById('total-value').innerText = 'RM' + total.toFixed(2);
-
-
         }
 
-        // <% session.setAttribute("PerrorMessage", null); %>
+
+        var pStatus = document.getElementById("status").value;
+        if (pStatus === "voucherCodeError") {
+            swal("Sorry", "Invalid voucher code.", "error");
+        }
+
+        <?php unset($_SESSION['statusMessage']); ?>
     </script>
 
     <?php include '../_foot.php'; ?>

@@ -31,6 +31,8 @@ if (is_post()) {
     $selectedCart = $_POST['cartChkBox'] ?? [];
     if (!empty($selectedCart)) {
         $_SESSION['chk-carts'] = $selectedCart;
+        $_SESSION['voucherCode'] = "";
+        $_SESSION['voucherAmount'] = "";
         redirect('checkOut.php');
     }
     // echo "Items added to session:<br>";
