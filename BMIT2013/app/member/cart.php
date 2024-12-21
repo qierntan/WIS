@@ -1,14 +1,24 @@
 <?php
 require '../_base.php';
+$_title = 'Cart Page';
+include '../_head.php';
+if ($_SESSION['member'] == null) {
+    redirect('memberLogin.php');
+}
 
+$stm0 = $db->prepare('SELECT * FROM CART WHERE MEMBER_ID = ?');
+$stm0->execute([$_SESSION['member']['MEMBER_ID']]);
+$cartExists = $stm0->fetch();
+if ($cartExists == null) {
+    $stm1 = $db->prepare('INSERT INTO CART (CART_ID, MEMBER_ID) VALUES (?, ?)');
+    $cart_id = 'C' . str_pad(rand(0, 9999), 4, '0', STR_PAD_LEFT);
+    $memberId = $_SESSION['member']['MEMBER_ID'];
+    $stm1->execute([$cart_id,  $memberId]);
+}
 
-// if($_SESSION['user']== null){
-//     redirect('/login.php');
-// }
 
 $stm = $db->prepare('SELECT * FROM cart WHERE member_id = ?');
-$stm->execute(['1']);
-// $stm->execute([$_user->id]);
+$stm->execute([$_SESSION['member']['MEMBER_ID']]);
 $member = $stm->fetch();
 
 ?>
@@ -27,7 +37,7 @@ if (is_post()) {
         $stm->execute([$cartItemId]);
         redirect();
     } else {
-        if ($qty > 0) {
+        if ($qty > 0 && $qty) {
             $stm = $db->prepare('UPDATE cartitem SET quantity = ? WHERE cartitem_id = ?');
             $stm->execute([$qty, $cartItemId]);
             redirect();
@@ -46,13 +56,10 @@ if (is_post()) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cart Page</title>
-    <?php
-    $_title = 'Cart Page';
-    include '../_head.php';
-    ?>
-    
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
-<script src="../js/cart.js"></script>
+
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script src="../js/cart.js"></script>
 
     <style>
         body {
@@ -225,10 +232,6 @@ if (is_post()) {
 
 <body>
 
-    <!-- <% if ( session.getAttribute("QtyError") != null) { %>
-        <input type="hidden" id="status" value="<%=  session.getAttribute("QtyError") %>">
-        <% } %> -->
-
     <div class="container">
         <form id="cartForm" method="post" action="">
             <h1>Shopping Cart</h1>
@@ -236,7 +239,7 @@ if (is_post()) {
                 Home / Shopping Cart
             </div>
 
-            <!--                select all check -->
+            <!-- select all check -->
             <div class="select-all-checkbox">
                 <input type="checkbox" id="selectAllCheckbox" onchange="toggleSelectAll()">
                 <label for="selectAllCheckbox">Select All</label>
@@ -261,7 +264,6 @@ if (is_post()) {
                         WHERE i.product_ID = p.product_id 
                         AND i.cart_id = ?
                         ');
-                    //$stm->execute([$member->cart_id]);
                     $stm->execute([$member->CART_ID]);
                     $arr = $stm->fetchAll();
                     ?>
@@ -332,7 +334,7 @@ if (is_post()) {
 
         <!-- Delete button -->
         <td>
-            <form  method="POST" style="display:inline;">
+            <form method="POST" style="display:inline;">
                 <input type="hidden" name="deleteId" value="<?= $i->CARTITEM_ID ?>">
                 <button type="submit" class="delete-btn">Delete</button>
             </form>
@@ -496,11 +498,9 @@ if (is_post()) {
                 alert(qtyErr);
             }
         });
-
     </script>
 
     <?php include '../_foot.php'; ?>
-
 
 </body>
 

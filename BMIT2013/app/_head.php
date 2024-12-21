@@ -40,7 +40,21 @@ session_start();  // Ensure session is started
                 <i class="fas fa-shopping-cart" style="font-size: 24px; cursor: pointer;"
                     onclick="navigateToCart()"></i>
                 <span class="badge bg-danger position-absolute top-0 start-100 translate-middle">
-                    <?= isset($_SESSION['cartQty']) ? $_SESSION['cartQty'] : 0; ?>
+                    <?php
+                    $count = 0;
+                    if (isset($_SESSION['member'])) {
+                        $stm = $db->prepare('
+                    SELECT COUNT(ci.cartitem_id) AS item_count
+                    FROM member AS m
+                    INNER JOIN cart AS c ON m.member_id = c.member_id
+                    INNER JOIN cartitem AS ci ON c.cart_id = ci.cart_id
+                    WHERE m.member_id = ?
+                ');
+                        $stm->execute([$_SESSION['member']['MEMBER_ID']]);
+                        $count = $stm->fetchColumn();
+                    }
+                    ?>
+                    <?= $count ? $count : 0; ?>
                 </span>
             </div>
 
@@ -91,6 +105,10 @@ session_start();  // Ensure session is started
         //Navigate to product page
         function navigateToProduct() {
             window.location.href = '/product/product.php';
+        }
+
+        function navigateToCart() {
+            window.location.href = '/member/cart.php';
         }
     </script>
 
