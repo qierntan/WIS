@@ -27,11 +27,80 @@ if (is_post()) {
         }
     }
 
+    $name = req('name');
+    $contact = req('contact');
+    $shippingAddress = req('address');
     $paymentMethod = req('paymentMethod');
+    $subtotal = req('subtotal');
+    $deliveryCharge = req('shippingFee');
+    $discount = req('discountFee') ?? 0;
+    $totalAmount = req('totalFee');
+    $selectedOrderItem = $_POST['cartChkBox'] ?? [];
+
+    $orderDetails = [
+        'RecipientName' => $name,
+        'RecipientContact' => $contact,
+        'ShippingAddress' => $shippingAddress,
+        'paymentMethod' => $paymentMethod,
+        'subtotal' => $subtotal,
+        'shipping' => $deliveryCharge,
+        'SST' => 0.06,
+        'discount' => $discount,
+        'total' => $totalAmount,
+        'orderItems' => $selectedOrderItem,
+    ];
+
+    $_SESSION['Orders'] = $orderDetails;
+
+
+
     if ($paymentMethod == 'cash') {
-        redirect('hehe.php');
-    } 
+        echo "
+        <html>
+            <head>
+                <style>
+                    .loading-overlay {
+                        position: fixed;
+                        top: 0;
+                        left: 0;
+                        width: 100%;
+                        height: 100%;
+                        background-color: rgba(0, 0, 0, 0.7);
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        z-index: 9999;
+                    }
+                    .spinner {
+                        width: 50px;
+                        height: 50px;
+                        border: 6px solid #f3f3f3;
+                        border-top: 6px solid #3498db;
+                        border-radius: 50%;
+                        animation: spin 1s linear infinite;
+                    }
+                    @keyframes spin {
+                        0% { transform: rotate(0deg); }
+                        100% { transform: rotate(360deg); }
+                    }
+                </style>
+            </head>
+            <body>
+                <div class='loading-overlay'>
+                    <div class='spinner'></div>
+                </div>
+                <script>
+                    setTimeout(function() {
+                        window.location.href = 'receipt.php';
+                    }, 2000); // Redirect after 5 seconds
+                </script>
+            </body>
+        </html>
+        ";
+        exit;
+    }
     
+
     if ($paymentMethod == 'stripe') {
         echo "<script>
             const stripe = Stripe('" . STRIPE_PUBLISHABLE_KEY . "');
@@ -71,8 +140,6 @@ if (is_post()) {
             });
         </script>";
     }
-    
-    
 }
 
 
@@ -272,7 +339,7 @@ if (is_post()) {
                             $stm->execute([$item]);
                             $arr = $stm->fetch();
                             ?>
-                            <input type="checkbox" hidden="true" class="product-checkbox" name="cartChkBox" checked value="<?= $arr->CARTITEM_ID ?>">
+                            <input type="checkbox" hidden="true" class="product-checkbox" name="cartChkBox[]" checked value="<?= $arr->CARTITEM_ID ?>">
                             <tr>
                                 <td>
                                     <div class="product-info">
@@ -314,7 +381,7 @@ if (is_post()) {
             <div class="paymentMethod">
                 <h3>Payment Method</h3>
                 <div class="paymentMethod-row">
-                    <input type="radio" name="paymentMethod" id="paymentMethodCash" value="cash" checked>Cash
+                    <input type="radio" name="paymentMethod" id="paymentMethodCash" value="cash" checked>Cash On Delivery
                     <input type="radio" name="paymentMethod" id="paymentMethodStripe" value="stripe">Stripe
                 </div>
             </div>
@@ -323,6 +390,7 @@ if (is_post()) {
             <div class="subtotal-item">
                 <span class="subtotal-label">Subtotal:</span>
                 <span class="subtotal-value" id="subtotal-value">RM0.00</span>
+                <input type="hidden" name="subtotal" id="subtotal-hidden" value="">
             </div>
             <div class="subtotal-item">
                 <span class="subtotal-label">SST (6%):</span>
@@ -331,6 +399,7 @@ if (is_post()) {
             <div class="subtotal-item">
                 <span class="subtotal-label">Shipping Fee:</span>
                 <span class="subtotal-value" id="shipping-value">RM0.00</span>
+                <input type="hidden" name="shippingFee" id="shipping-fee-hidden" value="">
             </div>
             <?php if (isset($_SESSION['voucherAmount']) && $_SESSION['voucherAmount'] > 0): ?>
                 <div class="subtotal-item">
@@ -338,15 +407,13 @@ if (is_post()) {
                     <span class="subtotal-value" id="discount-value">RM<?php echo number_format($_SESSION['voucherAmount'], 2); ?></span>
                 </div>
             <?php endif; ?>
+            <input type="hidden" name="discountFee" id="discount-value-hidden" value="">
 
             <div class="total-item">
                 <span class="total-label">Total Payment:</span>
                 <span class="total-value" id="total-value" style="font-weight: bold; color: red;">RM0.00</span>
+                <input type="hidden" name="totalFee" id="total-hidden" value="">
             </div>
-
-            <!-- <div class="payment" id="paymentButton">
-                <input type="submit" value="Payment" class="payment-btn" id="placeOrderBtn">
-            </div> -->
 
             <button class="payment-button" id="payButton" type="submit">
                 Pay Now
@@ -407,7 +474,6 @@ if (is_post()) {
             // Apply the voucher(money RM5)
             // var total = subtotal + sst + shippingFee - discount;
 
-
             // Update the displayed values
             document.getElementById('subtotal-value').innerText = 'RM' + subtotal.toFixed(2);
             document.getElementById('sst-value').innerText = 'RM' + sst.toFixed(2);
@@ -416,6 +482,14 @@ if (is_post()) {
                 document.getElementById('discount-value').innerText = '-RM' + discount.toFixed(2);
             <?php endif; ?>
             document.getElementById('total-value').innerText = 'RM' + total.toFixed(2);
+
+            // Update Hidden value
+            document.getElementById('subtotal-hidden').value = subtotal.toFixed(2);
+            document.getElementById('shipping-fee-hidden').value = shippingFee.toFixed(2);
+            document.getElementById('discount-value-hidden').value = discount.toFixed(2);
+            document.getElementById('total-hidden').value = total.toFixed(2);
+
+
         }
 
         var pStatus = document.getElementById("status").value;
