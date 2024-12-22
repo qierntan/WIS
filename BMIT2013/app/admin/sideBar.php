@@ -207,7 +207,7 @@
                 </li>
 
                 <li class="?">
-                    <a id="manage-product-link" href="#">
+                    <a id="manage-product-link" href="manageProduct.php">
                         <i class='bx bxs-box'></i>
                         <span class="text">Manage Product</span>
                     </a>
