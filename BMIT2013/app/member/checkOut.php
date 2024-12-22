@@ -3,6 +3,10 @@ require '../_base.php';
 $_title = 'Check Out Page';
 include '../_head.php';
 
+if($_SESSION['chk-carts'] == null){
+    redirect('/');
+}
+
 echo '<script src="https://js.stripe.com/v3/"></script>';
 if ($_SESSION['member'] == null) {
     redirect('memberLogin.php');
@@ -37,7 +41,7 @@ if (is_post()) {
     $totalAmount = req('totalFee');
     $selectedOrderItem = $_POST['cartChkBox'] ?? [];
 
-    $orderDetails = [
+    $orderDetails = array(
         'RecipientName' => $name,
         'RecipientContact' => $contact,
         'ShippingAddress' => $shippingAddress,
@@ -48,7 +52,7 @@ if (is_post()) {
         'discount' => $discount,
         'total' => $totalAmount,
         'orderItems' => $selectedOrderItem,
-    ];
+    );
 
     $_SESSION['Orders'] = $orderDetails;
 
@@ -264,6 +268,7 @@ if (is_post()) {
             align-items: center;
         }
 
+
         .payment-button {
             margin-top: 20px;
             margin-bottom: 50px;
@@ -353,6 +358,7 @@ if (is_post()) {
                                 </td>
                                 <td class="quantity"><?= $arr->QUANTITY ?></td>
                                 <td class="product-subtotal" name="productSubtotal">RM</td>
+                                <input type="hidden" name="productSubtotal[]" id="productSubtotal-hidden" value="<?= $arr->QUANTITY * $arr->price ?>">
                             </tr>
                         <?php endforeach; ?>
                     <?php else: ?>

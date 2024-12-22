@@ -1,4 +1,5 @@
 <?php
+session_start();
 
 // Include the configuration file 
 require_once '../_base.php';
@@ -29,7 +30,7 @@ if (json_last_error() !== JSON_ERROR_NONE) {
 
 if (!empty($request->createCheckoutSession)) {
     // Convert product price to cent 
-    $productPrice = 55.50;
+    $productPrice = $_SESSION['Orders']['total'];
     $stripeAmount = round($productPrice * 100, 2);
 
     // Create new Checkout Session for the order 
