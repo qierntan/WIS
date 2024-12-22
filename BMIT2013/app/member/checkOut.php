@@ -1,11 +1,9 @@
 <?php
-
-use Stripe\Service\Issuing\IssuingServiceFactory;
-
 require '../_base.php';
 $_title = 'Check Out Page';
 include '../_head.php';
 
+echo '<script src="https://js.stripe.com/v3/"></script>';
 if ($_SESSION['member'] == null) {
     redirect('memberLogin.php');
 }
@@ -29,15 +27,54 @@ if (is_post()) {
         }
     }
 
-
     $paymentMethod = req('paymentMethod');
     if ($paymentMethod == 'cash') {
         redirect('hehe.php');
-    }else{
-        redirect('haha.php');
+    } 
+    
+    if ($paymentMethod == 'stripe') {
+        echo "<script>
+            const stripe = Stripe('" . STRIPE_PUBLISHABLE_KEY . "');
+    
+            const createCheckoutSession = function() {
+                return fetch('payment_init.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        createCheckoutSession: 1,
+                    }),
+                })
+                .then(function(result) {
+                    return result.json();
+                })
+                .then(function(data) {
+                    console.log(data); // Debug the response
+                    return data;
+                })
+                .catch(function(error) {
+                    console.error('Error in createCheckoutSession:', error);
+                });
+            };
+    
+            createCheckoutSession().then(function(data) {
+                if (data.sessionId) {
+                    return stripe.redirectToCheckout({
+                        sessionId: data.sessionId,
+                    }).then(function(result) {
+                        if (result.error) {
+                            console.error('Stripe Checkout error:', result.error.message);
+                        }
+                    });
+                }
+            });
+        </script>";
     }
     
+    
 }
+
 
 ?>
 
@@ -49,6 +86,7 @@ if (is_post()) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Checkout</title>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
+
     <style>
         h1 {
             text-align: center;
@@ -121,34 +159,7 @@ if (is_post()) {
 
 
 
-        .payment {
-            text-align: center;
-            margin-top: 30px;
-        }
 
-        .payment-btn {
-            width: 140px;
-            background-color: #007bff;
-            color: #fff;
-            text-align: center;
-            text-decoration: none;
-            border-radius: 5px;
-            border: none;
-            cursor: pointer;
-            font-size: 18px;
-            transition: background-color 0.3s ease;
-        }
-
-        .payment-btn:hover,
-        .payment-btn:active {
-            background-color: #0056b3;
-            color: #fff;
-            text-decoration: none;
-        }
-
-        .payment-btn:focus {
-            outline: none;
-        }
 
         @media(max-width: 768px) {
             .container {
@@ -185,6 +196,36 @@ if (is_post()) {
             gap: 10px;
             align-items: center;
         }
+
+        .payment-button {
+            margin-top: 20px;
+            margin-bottom: 50px;
+            ;
+            padding: 10px;
+            background-color: #5E8A75;
+            color: #fff;
+            text-align: center;
+            text-decoration: none;
+            border-radius: 5px;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            width: 100%;
+        }
+
+        .payment-button :hover,
+        .payment-button :focus,
+        .payment-button :active {
+            background-color: #5E8A75;
+            color: #fff;
+            text-decoration: none;
+        }
+
+        .payment-button :hover,
+        .payment-button :focus,
+        .payment-button :active {
+            text-decoration: none;
+        }
     </style>
 </head>
 
@@ -198,7 +239,7 @@ if (is_post()) {
             Home / Checkout
         </div>
 
-        <form method="POST">
+        <form method="POST" id="checkoutForm">
             <div class="address">
                 <h3>Delivery Address</h3>
                 <?php $stm = $db->prepare('SELECT * FROM member WHERE member_id = ?');
@@ -273,8 +314,8 @@ if (is_post()) {
             <div class="paymentMethod">
                 <h3>Payment Method</h3>
                 <div class="paymentMethod-row">
-                    <input type="radio" name="paymentMethod" id="paymentMethod" value="cash" checked>Cash
-                    <input type="radio" name="paymentMethod" id="paymentMethod" value="stripe">Stripe
+                    <input type="radio" name="paymentMethod" id="paymentMethodCash" value="cash" checked>Cash
+                    <input type="radio" name="paymentMethod" id="paymentMethodStripe" value="stripe">Stripe
                 </div>
             </div>
 
@@ -303,9 +344,14 @@ if (is_post()) {
                 <span class="total-value" id="total-value" style="font-weight: bold; color: red;">RM0.00</span>
             </div>
 
-            <div class="payment" id="paymentButton">
+            <!-- <div class="payment" id="paymentButton">
                 <input type="submit" value="Payment" class="payment-btn" id="placeOrderBtn">
-            </div>
+            </div> -->
+
+            <button class="payment-button" id="payButton" type="submit">
+                Pay Now
+            </button>
+
         </form>
     </div>
 
@@ -315,6 +361,7 @@ if (is_post()) {
         document.addEventListener('DOMContentLoaded', function() {
             calculateTotals();
         });
+
 
 
         function calculateTotals() {
@@ -359,7 +406,7 @@ if (is_post()) {
 
             // Apply the voucher(money RM5)
             // var total = subtotal + sst + shippingFee - discount;
-            
+
 
             // Update the displayed values
             document.getElementById('subtotal-value').innerText = 'RM' + subtotal.toFixed(2);
@@ -370,7 +417,6 @@ if (is_post()) {
             <?php endif; ?>
             document.getElementById('total-value').innerText = 'RM' + total.toFixed(2);
         }
-
 
         var pStatus = document.getElementById("status").value;
         if (pStatus === "voucherCodeError") {
