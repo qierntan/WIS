@@ -36,8 +36,8 @@ if (is_post()) {
     if (isset($_POST['rating'])) {
         // Sanitize the inputs
         $orderID = req('orderID');
-        $rating = req('rating');
-        $review = req('reviewText');
+        $rating = req('rating') ?? 1;
+        $review = req('reviewText') ?? '';
         $review_id = 'R' . rand(1000, 9999);
         $memberId = $_SESSION['member']['MEMBER_ID'];
 
@@ -393,7 +393,7 @@ if (is_post()) {
                 <h2>Leave a Review</h2>
                 <form method="post">
                     <input type="hidden" name="orderID" id="orderID" />
-                    <textarea name="reviewText" required placeholder="Write your review here..."></textarea>
+                    <textarea name="reviewText" placeholder="Write your review here..."></textarea>
                     <div class="star-rating">
                         <span class="star" data-value="1">&#9733;</span>
                         <span class="star" data-value="2">&#9733;</span>
