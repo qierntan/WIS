@@ -1,70 +1,126 @@
+/* Reset basic styles */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background-color: #E9E6E1;
+    color: #333;
+    line-height: 1.6;
+}
+
 .container {
     max-width: 1200px;
-    margin: auto;
+    margin: 0 auto;
     padding: 20px;
 }
 
+/* Product list grid */
 .product-list {
-    display: flex;
-    flex-wrap: wrap; /* Allow wrapping to a new row when exceeding 5 products */
-    gap: 40px; /* Comfortable spacing between product cards */
-    justify-content: space-between; /* Ensure proper spacing between rows and products */
+    display: grid;
+    grid-template-columns: repeat(4, 1fr); /* Four products in a row */
+    gap: 20px; /* Spacing between products */
     margin-top: 20px;
 }
 
+/* Individual product link */
+.individualProduct {
+    text-decoration: none;
+    color: inherit;
+    display: block;
+}
+
+/* Product card */
 .product {
-    flex: 1 1 calc(25% - 40px); /* Set each product to take up 20% of the row minus spacing */
-    max-width: calc(25% - 40px); /* Ensure products stay within their allocated space */
-    box-sizing: border-box; /* Include padding and border in width calculations */
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    background-color: #fff;
+    overflow: hidden;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    margin: 0; /* Remove additional margin since spacing is handled by `gap` */
-    border: 1px solid #ddd;
-    padding: 0; /* Remove padding inside the container */
-    border-radius: 10px;
+    height: 350px; /* Consistent height for all product cards */
     text-align: center;
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-    overflow: hidden; /* Ensure no overflow beyond the rounded corners */
-    margin-bottom: 10px;
+    transition: transform 0.2s ease-in-out;
 }
 
+.product:hover {
+    transform: translateY(-5px); /* Slight lift effect on hover */
+}
+
+/* Product image */
 .product img {
-    width: 100%; /* Span the full width of the container */
+    width: 100%; /* Full width of the container */
     height: 150px; /* Fixed height for consistency */
-    object-fit: cover; /* Cover the area without distortion */
-    display: block; /* Remove any unwanted inline spacing */
-    border-bottom: 1px solid #ddd; /* Optional: Add a clean separation line between the image and the rest of the content */
+    object-fit: cover; /* Ensures the image fills the area without distortion */
+    border-bottom: 1px solid #ddd;
+    display: block; /* Prevents unexpected inline spacing issues */
+}
+
+/* Product details */
+.product-details {
+    padding: 10px;
+    flex: 1; /* Expand to fill available space */
 }
 
 .product-title {
-    font-size: 18px;
+    font-size: 16px;
     font-weight: bold;
     margin: 10px 0;
-    min-height: 50px; /* Minimum height for consistent spacing */
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis; /* Ellipsis for long titles */
 }
 
 .product-price {
+    font-size: 14px;
     color: black;
-    font-size: 16px;
-    margin-bottom: 10px;
+    margin: 5px 0;
 }
 
-.no-product-found {
-    color: red;
-    font-size: 18px;
-    text-align: center;
-}
-
+/* Add-to-cart button */
 button {
     background-color: #5E8A75;
     color: white;
     border: none;
-    padding: 10px 20px;
+    padding: 10px;
     border-radius: 5px;
     cursor: pointer;
+    margin: 10px 0;
+    transition: background-color 0.2s ease-in-out;
 }
 
 button:hover {
     background-color: #45a049;
+}
+
+/* No product found message */
+.no-product-found {
+    color: red;
+    font-size: 18px;
+    text-align: center;
+    margin-top: 20px;
+}
+
+/* Responsive design for smaller screens */
+@media (max-width: 1024px) {
+    .product-list {
+        grid-template-columns: repeat(3, 1fr); /* Three products in a row */
+    }
+}
+
+@media (max-width: 768px) {
+    .product-list {
+        grid-template-columns: repeat(2, 1fr); /* Two products in a row */
+    }
+}
+
+@media (max-width: 480px) {
+    .product-list {
+        grid-template-columns: 1fr; /* One product per row */
+    }
 }
