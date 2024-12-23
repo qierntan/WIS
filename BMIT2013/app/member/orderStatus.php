@@ -330,12 +330,11 @@ if (is_post()) {
                                 <!-- Review Button (Make or View Rate) -->
                                 <?php if ($review): ?>
                                     <td>
-                                        <!-- <button type="button" onclick="openViewReviewModal('<?= htmlspecialchars($i->ORDER_ID); ?>')">View Rate</button>      -->
                                         Rated
                                     </td>
                                 <?php else: ?>
                                     <td>
-                                        <button type="button" onclick="openReviewModal('<?= htmlspecialchars($i->ORDER_ID); ?>')">Make Rate</button>
+                                        <button type="button" onclick="openReviewModal('<?= htmlspecialchars($i->ORDER_ID); ?>')">Make Review</button>
                                     </td>
                                 <?php endif; ?>
                             <?php else: ?>
