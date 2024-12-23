@@ -458,6 +458,9 @@ if (is_post()) {
                 document.getElementById('orderModal').style.display = 'none';
             }
 
+            $('.star[data-value="1"]').css('color', 'yellow');
+            $('#ratingValue').val(1);
+
             // Handle star clicks for rating
             $('.star').on('click', function() {
                 var ratingValue = $(this).data('value');
@@ -474,29 +477,29 @@ if (is_post()) {
                 $('#ratingValue').val(ratingValue);
             });
 
-             // Handle hover effect on stars
-    $('.star').on('mouseenter', function () {
-        var hoverValue = $(this).data('value');
+            // Handle hover effect on stars
+            $('.star').on('mouseenter', function() {
+                var hoverValue = $(this).data('value');
 
-        // Highlight all stars up to the hovered star
-        for (var i = 1; i <= hoverValue; i++) {
-            $('.star[data-value="' + i + '"]').css('color', 'yellow');
-        }
-    });
+                // Highlight all stars up to the hovered star
+                for (var i = 1; i <= hoverValue; i++) {
+                    $('.star[data-value="' + i + '"]').css('color', 'yellow');
+                }
+            });
 
-    $('.star').on('mouseleave', function () {
-        var currentRating = $('#ratingValue').val();
+            $('.star').on('mouseleave', function() {
+                var currentRating = $('#ratingValue').val();
 
-        // Reset all stars to default color
-        $('.star').css('color', 'gray');
+                // Reset all stars to default color
+                $('.star').css('color', 'gray');
 
-        // Reapply the color to stars based on the selected rating
-        if (currentRating) {
-            for (var i = 1; i <= currentRating; i++) {
-                $('.star[data-value="' + i + '"]').css('color', 'yellow');
-            }
-        }
-    });
+                // Reapply the color to stars based on the selected rating
+                if (currentRating) {
+                    for (var i = 1; i <= currentRating; i++) {
+                        $('.star[data-value="' + i + '"]').css('color', 'yellow');
+                    }
+                }
+            });
         });
 
         // Function to open the review modal with the order ID
@@ -516,7 +519,7 @@ if (is_post()) {
         // Function to close the modal
         function closeModal() {
             document.getElementById('reviewModal').style.display = 'none';
-            $('.star').css('color', 'gray'); 
+            $('.star').css('color', 'gray');
             $('#ratingValue').val('');
         }
 
