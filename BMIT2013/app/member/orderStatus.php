@@ -21,7 +21,7 @@ if (is_post()) {
         $orderItems = $stm->fetchAll();
     }
 
-    if(isset($_POST['cancel'])){
+    if (isset($_POST['cancel'])) {
         $orderNumber = req('orderNum');
         $stm = $db->prepare('
         UPDATE orders
@@ -29,6 +29,23 @@ if (is_post()) {
         WHERE order_id = ?
     ');
         $stm->execute([$orderNumber]);
+    }
+
+
+
+    if (isset($_POST['rating'])) {
+        // Sanitize the inputs
+        $orderID = req('orderID');
+        $rating = req('rating');
+        $review = req('reviewText');
+        $review_id = 'R' . rand(1000, 9999);
+        $memberId = $_SESSION['member']['MEMBER_ID'];
+
+        $stmt = $db->prepare('
+             INSERT INTO review (REVIEW_ID, MEMBER_ID, ORDER_ID, DESCRIPTION, RATING)
+             VALUES (?, ?, ?, ?, ?)
+         ');
+        $stmt->execute([$review_id, $memberId, $orderID, $review, $rating]);
     }
 }
 ?>
@@ -151,6 +168,86 @@ if (is_post()) {
             margin-right: 20px;
             vertical-align: middle;
         }
+
+        .order-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .order-modal-content {
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            max-width: 500px;
+            width: 100%;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 24px;
+            color: #333;
+            cursor: pointer;
+        }
+
+        h2 {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        textarea {
+            width: 100%;
+            height: 100px;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            font-size: 16px;
+        }
+
+        .star-rating {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .star-rating .star {
+            font-size: 30px;
+            color: #ddd;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .star-rating .star:hover,
+        .star-rating .star.selected {
+            color: #ffcc00;
+        }
+
+        .submit-btn {
+            background-color: #4CAF50;
+            color: #fff;
+            border: none;
+            padding: 12px 20px;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .submit-btn:hover {
+            background-color: #45a049;
+        }
     </style>
 </head>
 
@@ -198,7 +295,6 @@ if (is_post()) {
                 <?php if ($arr): ?>
                     <?php foreach ($arr as $i) : ?>
                         <?php
-
                         $dateObj = new DateTime($i->ORDERDATE);
                         $date = $dateObj->format('Y-m-d');
                         ?>
@@ -208,24 +304,43 @@ if (is_post()) {
                             <td><?= htmlspecialchars($i->PAYMENTMETHOD); ?></td>
                             <td><?= htmlspecialchars($date); ?></td>
                             <td><?= htmlspecialchars($i->STATUS); ?></td>
+
+                            <!-- View Order Form -->
                             <form method="POST">
                                 <td>
                                     <input type="hidden" name="orderNumber" value="<?= htmlspecialchars($i->ORDER_ID); ?>" />
                                     <button type="submit" class="checkout-btn" title="View Order" style="margin-left: 16px;">&#8505;</button>
                                 </td>
                             </form>
+
+                            <!-- Cancel Order (if Pending) -->
                             <?php if ($i->STATUS === 'Pending'): ?>
                                 <form method="post" onsubmit="return confirmCancel()">
-                                <input type="hidden" name="orderNum" value="<?= htmlspecialchars($i->ORDER_ID); ?>" />
+                                    <input type="hidden" name="orderNum" value="<?= htmlspecialchars($i->ORDER_ID); ?>" />
                                     <td><button type="submit" name="cancel" value="cancel">Cancel</button></td>
                                 </form>
                             <?php elseif ($i->STATUS === 'Order Received'): ?>
-                                <td>Review </td>
+                                <?php
+                                // Fetch review data for this order
+                                $stm = $db->prepare('SELECT * FROM review WHERE order_id = ?');
+                                $stm->execute([$i->ORDER_ID]);
+                                $review = $stm->fetch();
+                                ?>
+
+                                <!-- Review Button (Make or View Rate) -->
+                                <?php if ($review): ?>
+                                    <td>
+                                        <!-- <button type="button" onclick="openViewReviewModal('<?= htmlspecialchars($i->ORDER_ID); ?>')">View Rate</button>      -->
+                                        Rated
+                                    </td>
+                                <?php else: ?>
+                                    <td>
+                                        <button type="button" onclick="openReviewModal('<?= htmlspecialchars($i->ORDER_ID); ?>')">Make Rate</button>
+                                    </td>
+                                <?php endif; ?>
                             <?php else: ?>
                                 <td style="padding-left: 38px;">-</td>
-
                             <?php endif; ?>
-
                         </tr>
                     <?php endforeach; ?>
                 <?php else: ?>
@@ -233,14 +348,16 @@ if (is_post()) {
                         <td colspan="6">No orders yet</td>
                     </tr>
                 <?php endif; ?>
-                <tr hidden="true" id="search-wrong">
+                <tr hidden id="search-wrong">
                     <td colspan="6">No Orders Found</td>
                 </tr>
             </tbody>
 
 
+
         </table>
 
+        <!-------Order Details Model -->
         <div id="orderModal" class="order-modal" style="display: none;">
             <div class="order-modal-content">
                 <span class="close-btn" onclick="closeModal()">&times;</span>
@@ -270,6 +387,28 @@ if (is_post()) {
             </div>
         </div>
 
+        <!----Rating Model---->
+        <div id="reviewModal" class="order-modal" style="display: none;">
+            <div class="order-modal-content">
+                <span class="close-btn" onclick="closeModal()">&times;</span>
+                <h2>Leave a Review</h2>
+                <form method="post">
+                    <input type="hidden" name="orderID" id="orderID" />
+                    <textarea name="reviewText" required placeholder="Write your review here..."></textarea>
+                    <div class="star-rating">
+                        <span class="star" data-value="1">&#9733;</span>
+                        <span class="star" data-value="2">&#9733;</span>
+                        <span class="star" data-value="3">&#9733;</span>
+                        <span class="star" data-value="4">&#9733;</span>
+                        <span class="star" data-value="5">&#9733;</span>
+                    </div>
+                    <input type="hidden" name="rating" id="ratingValue" />
+                    <button type="submit">Submit Review</button>
+                </form>
+            </div>
+        </div>
+
+
 
     </div>
 
@@ -277,7 +416,7 @@ if (is_post()) {
 
     <script>
         $(document).ready(function() {
-
+            // Search functionality for order table
             $('#orderSearch').on('input', function() {
                 var searchText = $(this).val().toUpperCase().trim();
                 var found = false;
@@ -315,19 +454,83 @@ if (is_post()) {
                 }
             });
 
-            // Close the modal
+            // Close the modal function
             function closeModal() {
                 document.getElementById('orderModal').style.display = 'none';
             }
 
-            
+            // Handle star clicks for rating
+            $('.star').on('click', function() {
+                var ratingValue = $(this).data('value');
+
+                // Reset previous stars
+                $('.star').css('color', 'gray');
+
+                // Highlight the selected stars
+                for (var i = 1; i <= ratingValue; i++) {
+                    $('.star[data-value="' + i + '"]').css('color', 'yellow');
+                }
+
+                // Set the rating value in the hidden input
+                $('#ratingValue').val(ratingValue);
+            });
+
+             // Handle hover effect on stars
+    $('.star').on('mouseenter', function () {
+        var hoverValue = $(this).data('value');
+
+        // Highlight all stars up to the hovered star
+        for (var i = 1; i <= hoverValue; i++) {
+            $('.star[data-value="' + i + '"]').css('color', 'yellow');
+        }
+    });
+
+    $('.star').on('mouseleave', function () {
+        var currentRating = $('#ratingValue').val();
+
+        // Reset all stars to default color
+        $('.star').css('color', 'gray');
+
+        // Reapply the color to stars based on the selected rating
+        if (currentRating) {
+            for (var i = 1; i <= currentRating; i++) {
+                $('.star[data-value="' + i + '"]').css('color', 'yellow');
+            }
+        }
+    });
         });
+
+        // Function to open the review modal with the order ID
+        function openReviewModal(orderID) {
+            document.getElementById('reviewModal').style.display = 'flex';
+            document.getElementById('orderID').value = orderID; // Set order ID in the hidden input
+        }
+
+
+        // Close the modal when clicking the background (order-modal)
+        $('#reviewModal').on('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+
+        // Function to close the modal
+        function closeModal() {
+            document.getElementById('reviewModal').style.display = 'none';
+            $('.star').css('color', 'gray'); 
+            $('#ratingValue').val('');
+        }
+
+        // Confirm cancel action
         function confirmCancel() {
             var confirmed = window.confirm("Are you sure you want to cancel this order?");
             return confirmed;
         }
     </script>
 
+    <script>
+
+    </script>
 
     <?php include '../_foot.php'; ?>
 
