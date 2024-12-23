@@ -1,7 +1,26 @@
 <?php
-
+require '../_base.php';
 $manageOrder = "active";
 include 'sideBar.php';
+
+?>
+
+<?php
+
+if (isset($_POST['orderNumber'])) {
+    $orderNumber = req('orderNumber');
+
+    // Fetch order items using the order number
+    $stm = $db->prepare('
+    SELECT i.*, p.name, p.image, o.*
+    FROM orderitem AS i
+    INNER JOIN product AS p ON i.product_ID = p.product_id
+    INNER JOIN orders AS o ON i.order_id = o.ORDER_ID
+    WHERE i.order_id = ?
+');
+    $stm->execute([$orderNumber]);
+    $orderItems = $stm->fetchAll();
+}
 
 ?>
 
@@ -79,44 +98,63 @@ include 'sideBar.php';
             color: #333;
         }
 
+        /* Table Design */
         table {
             width: 100%;
-            border-collapse: collapse;
             margin-top: 20px;
-            margin-bottom: 100px;
+            margin-bottom: 50px;
+            border-collapse: collapse;
+            font-family: Arial, sans-serif;
         }
 
         th,
         td {
-            padding: 10px;
+            padding: 12px;
             text-align: left;
+            white-space: nowrap;
             border-bottom: 1px solid #ddd;
         }
 
         th {
-            background-color: #f2f2f2;
+            color: #333;
+            font-weight: bold;
         }
 
-        .product-img {
-            width: 80px;
-            height: auto;
-            margin-right: 20px;
-            vertical-align: middle;
+
+        td {
+            color: #333;
+            font-size: 14px;
+        }
+
+        .action-buttons {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            gap: 10px;
         }
 
         .action-buttons a {
-            display: inline-block;
-            padding: 6px 12px;
-            margin-right: 8px;
+            flex-grow: 1;
+            padding: 8px 15px;
             background-color: #007bff;
             color: white;
+            text-align: center;
+            border-radius: 5px;
             text-decoration: none;
-            border-radius: 4px;
-            transition: background-color 0.3s;
+            font-size: 14px;
+            transition: background-color 0.3s, transform 0.3s;
+            border: none;
+            cursor: pointer;
         }
 
         .action-buttons a:hover {
             background-color: #0056b3;
+            transform: scale(1.05);
+        }
+
+        .action-buttons a:last-child {
+            flex-grow: 0;
+            padding: 8px 15px;
         }
 
         .search-container {
@@ -133,42 +171,59 @@ include 'sideBar.php';
             box-sizing: border-box;
         }
 
-        .order-number:hover {
-            cursor: pointer;
-            text-decoration: underline;
-            color: blue;
+        .product-img {
+            width: 80px;
+            height: auto;
+            margin-right: 20px;
+            vertical-align: middle;
         }
 
         .modal {
-            display: none;
             position: fixed;
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
-            background-color: rgba(0, 0, 0, 0.5);
+            background-color: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
             z-index: 1000;
         }
 
         .modal-content {
-            position: fixed;
-            top: 50%;
-            left: 60%;
-            transform: translate(-50%, -50%);
-            max-width: 50%;
-            max-height: 70%;
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            max-width: 700px;
+            width: 100%;
             overflow-y: auto;
-            background-color: white;
-            padding: 20px;
-            border-radius: 5px;
-            box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+            max-height: 80vh;
         }
+
 
         .close {
             position: absolute;
             top: 10px;
             right: 10px;
             cursor: pointer;
+        }
+
+        .checkout-btn {
+            border: none;
+            background: none;
+            color: black;
+            font-weight: bold;
+            text-decoration: none;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .checkout-btn:hover {
+            color: blue;
+            text-decoration: underline;
         }
     </style>
 </head>
@@ -213,71 +268,120 @@ include 'sideBar.php';
                             <th>CANCEL ORDER STATUS</th>
                             <th>CANCEL ORDER ACTION</th>
                             <th>REVIEW STATUS</th>
-                            <th>REVIEW</th>
+                            <th>REVIEW ACTION</th>
                         </tr>
                     </thead>
                     <tbody>
                         <?php
                         $stm = $db->prepare('
-                        SELECT i.*, o.*, r.*
-                        FROM cartitem AS i
-                        JOIN orders AS o ON i.order_id = o.order_id
-                        LEFT JOIN review AS r ON o.order_id = r.order_id
+            SELECT * FROM orders
                         ');
-
                         $stm->execute();
                         $arr = $stm->fetchAll();
                         ?>
-                        <?php foreach ($arr  as $i) : ?>
-                        <tr>
-                            <td class="order-number"><?= $i->ORDER_ID ?></td>
-                            <td><?= $i->MEMBER_ID ?></td></td>
-                            <td><?= $i->TOTALAMOUNT ?></td></td>
-                            <td><?= $i->PAYMENTMETHOD ?></td></td>
-                            <td><?= $i->ORDERDATE ?></td></td>
-                            <td><?= $i->STATUS ?></td></td>
-                            <td class="action-buttons">
-                                <a href="ManageOrderStatus?orderNumber=<%= orderNumberList.get(i).getOrdernumber() %>&action=packaging">Packaging</a>
-                                <a href="ManageOrderStatus?orderNumber=<%= orderNumberList.get(i).getOrdernumber() %>&action=shipping">Shipping</a>
-                                <a href="ManageOrderStatus?orderNumber=<%= orderNumberList.get(i).getOrdernumber() %>&action=delivery">Delivery</a>
-                            </td>
+                        <?php if ($arr): ?>
+                            <?php foreach ($arr as $i): ?>
+                                <?php $dateObj = new DateTime($i->ORDERDATE);
+                                $date = $dateObj->format('Y-m-d'); ?>
+                                <tr>
+                                    <td class="order-number">
+                                        <form method="POST">
+                                            <input type="hidden" name="orderNumber" value="<?= htmlspecialchars($i->ORDER_ID); ?>" />
+                                            <button type="submit" class="checkout-btn" title="View Order" style="margin-left: 16px;"><?= $i->ORDER_ID ?></button>
+                                        </form>
+                                    </td>
+
+                                    <td><?= $i->MEMBER_ID ?></td>
+                                    <td><?= $i->TOTALAMOUNT ?></td>
+                                    <td><?= $i->PAYMENTMETHOD ?></td>
+                                    <td><?= htmlspecialchars($date); ?></td>
+                                    <td><?= $i->STATUS ?></td>
+                                    <td class="action-buttons">
+                                        <a href="ManageOrder.php?orderNumber=<?= $i->ORDER_ID ?>&action=packaging">Packaging</a>
+                                        <a href="ManageOrder.php?orderNumber=<?= $i->ORDER_ID ?>&action=shipping">Shipping</a>
+                                        <a href="ManageOrder.php?orderNumber=<?= $i->ORDER_ID ?>&action=delivery">Delivery</a>
+                                    </td>
+                                    <td><?= $i->CANCELSTATUS ?></td>
+                                    <?php if ($i->CANCELSTATUS != null): ?>
+                                        <td class="action-buttons">
+                                            <a href="ManageOrder.php?orderNumber=<?= $i->ORDER_ID ?>&action=ApproveCancel">Approve</a>
+                                            <a href="ManageOrder.php?orderNumber=<?= $i->ORDER_ID ?>&action=DeclineCancel">Decline</a>
+                                        </td>
+                                    <?php else: ?>
+                                        <td>-</td>
+                                    <?php endif ?>
+                                    <?php
+                                    $stm = $db->prepare('
+                                    SELECT * FROM review
+                                    WHERE order_id = ?
+                                                ');
+                                    $stm->execute([$i->ORDER_ID]);
+                                    $r = $stm->fetch();
+                                    ?>
+                                    <?php if ($r): ?>
+                                        <td><?= $r->REVIEWSTATUS ?></td>
+                                    <?php else: ?>
+                                        <td>-</td>
+                                    <?php endif ?>
+                                    <?php if ($r): ?>
+                                        <?php if ($r->REVIEWSTATUS != null): ?>
+                                            <td class="action-buttons">
+                                                <a href="ManageOrder.php?orderNumber=<?= $i->ORDER_ID ?>&action=ApproveReview">Approve</a>
+                                                <a href="ManageOrder.php?orderNumber=<?= $i->ORDER_ID ?>&action=DeclineReview">Decline</a>
+                                            </td>
+
+                                        <?php endif ?>
+                                    <?php else: ?>
+                                        <td>-</td>
+                                    <?php endif ?>
+                                </tr>
+                            <?php endforeach; ?>
+                        <?php else: ?>
+                        <?php endif; ?>
+                        <tr hidden id="search-wrong">
+                            <td colspan="11">No Orders Found</td>
                         </tr>
-                        <% } %>
-                        <% } else { %>
-                        <tr>
-                            <td colspan="3">No Orders Found</td>
-                        </tr>
-                        <% } %>
-                        <tr hidden="true" id="search-wrong">
-                            <td colspan="6">No Orders Found</td>
-                        </tr>
+
+
                     </tbody>
                 </table>
             </div>
 
-            <!-- Updated Modal Section (without Bootstrap) -->
-            <div id="orderDetailsModal" class="modal">
+            <!-------Order Details Model -->
+            <div id="orderDetailsModal" class="modal" style="display: none;">
                 <div class="modal-content">
-                    <span class="close">&times;</span>
+                    <span class="close-btn" onclick="closeModal()">&times;</span>
+                    <h2>Order Details</h2>
                     <table>
                         <thead>
                             <tr>
-                                <th>PRODUCT IMAGE</th>
-                                <th>PRODUCT NAME</th>
-                                <th>QUANTITY</th>
-                                <th>TOTAL PRICE</th>
+                                <th>Product Image</th>
+                                <th>Product Name</th>
+                                <th>Quantity</th>
+                                <th>Total Price</th>
                             </tr>
                         </thead>
-                        <tbody id="orderDetailsBody">
-                            <!-- Content will be dynamically populated here -->
+                        <tbody>
+                            <?php if (isset($orderItems)): ?>
+                                <?php foreach ($orderItems as $item): ?>
+                                    <tr>
+                                        <td><img class="product-img" src="data:image/jpg;charset=utf8;base64,<?= base64_encode($item->image); ?>" alt="<?= htmlspecialchars($item->name); ?>" /></td>
+                                        <td><?= htmlspecialchars($item->name); ?></td>
+                                        <td><?= htmlspecialchars($item->QTY); ?></td>
+                                        <td><?= number_format($item->TOTALPRICE, 2); ?></td>
+                                    </tr>
+                                <?php endforeach; ?>
+                            <?php endif; ?>
                         </tbody>
                     </table>
                 </div>
             </div>
+
+
         </main>
     </section>
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
 
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 
 
     <script>
@@ -286,6 +390,7 @@ include 'sideBar.php';
                 var searchText = $(this).val().toUpperCase().trim();
                 var found = false;
 
+                // Loop through the table rows
                 $('#orderTable tbody tr').each(function() {
                     var orderNumber = $(this).find('.order-number').text().toUpperCase();
 
@@ -297,58 +402,41 @@ include 'sideBar.php';
                     }
                 });
 
+
                 if (!found && searchText !== '') {
-                    $('#search-wrong').show();
+                    $('#search-wrong').removeAttr('style').removeAttr('hidden').show();
                 } else {
                     $('#search-wrong').hide();
                 }
 
-            });
 
-            var modal = document.getElementById('orderDetailsModal');
-            var closeModalButton = modal.querySelector('.close');
-
-            closeModalButton.addEventListener('click', function() {
-                modal.style.display = 'none';
-            });
-
-            window.addEventListener('click', function(event) {
-                if (event.target === modal) {
-                    modal.style.display = 'none';
+                if (searchText === '') {
+                    $('#search-wrong').hide();
                 }
             });
 
-            var orderNumberElements = document.querySelectorAll('.order-number');
 
-            orderNumberElements.forEach(function(element) {
-                element.addEventListener('click', function() {
-                    var orderNumber = element.textContent.trim();
 
-                    var modalBody = document.getElementById('orderDetailsBody');
-                    modalBody.innerHTML = '';
 
-                    <
-                    %
-                    for (int i = 0; i < orderitemList.size(); i++) {
-                        % >
-                        if ("<%= orderitemList.get(i).getOrdernumber() %>" === orderNumber) {
-                            var productRow = `
-                        <tr>
-                            <td><img class="product-img" src="data:image/jpg;base64,<%= productList.get(i).getImage() %>" alt="<%= productList.get(i).getName() %>"></td>
-                            <td><%= productList.get(i).getName() %></td>
-                            <td><%= orderitemList.get(i).getQty() %></td>
-                            <td><%= String.format("%.2f", orderitemList.get(i).getTotalprice()) %></td>
-                        </tr>
-                    `;
-                            modalBody.innerHTML += productRow;
-                        } <
-                        %
-                    } % >
-
-                    modal.style.display = 'block';
-                });
-            });
         });
+
+        // Show the modal when order data is available
+        <?php if (isset($orderItems)): ?>
+            document.getElementById('orderDetailsModal').style.display = 'flex';
+
+        <?php endif; ?>
+
+        // Close the modal when clicking the background (order-modal)
+        $('#orderDetailsModal').on('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+
+        // Close the modal function
+        function closeModal() {
+            document.getElementById('orderDetailsModal').style.display = 'none';
+        }
     </script>
 </body>
 

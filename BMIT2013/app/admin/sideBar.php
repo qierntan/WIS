@@ -167,7 +167,7 @@
                 <span class="text" style="font-size: 40px;">CKF</span>
             </div>
             <ul class="side-menu top">
-                <li class="active">
+                <li class="?">
                     <a id="admin-dashboard-link" href="#">
                         <i class='bx bxs-dashboard'></i>
                         <span class="text">Dashboard</span>
@@ -186,14 +186,14 @@
 
 
                 <li class="?">
-                    <a id="manage-user-link" href="#">
+                    <a id="manage-user-link" href="hehe.php">
                         <i class='bx bxs-user'></i>
                         <span class="text">Manage User</span>
                     </a>
                 </li>
 
-                <li class="?">
-                    <a id="manage-order-status-link" href="#">
+                <li class="<?= $manageOrder ?>">
+                    <a id="manage-order-status-link" href="manageOrder.php">
                         <i class='bx bxs-shopping-bag-alt' ></i>
                         <span class="text">Manage Order</span>
                     </a>
@@ -231,12 +231,12 @@
             </ul>
 
             <ul class="side-menu">
-                <li>
+                <!-- <li>
                     <a href="#" class="profile" id="profile-link">
                         <img src="data:image/jpg;base64,${staff.image}" alt="" class="profile-img" style="margin-right: 10px; margin-left: 8px;">
                         <span class="text">Profile</span>
                     </a>
-                </li>
+                </li> -->
 
                       <!-- <li>
                     <a href="#" class="profile" id="profile-link">

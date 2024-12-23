@@ -388,7 +388,7 @@ if (is_post()) {
                                         <form method="POST">
                                             <td>
                                                 <input type="hidden" name="reviewView" value="<?= htmlspecialchars($review->REVIEW_ID); ?>" />
-                                                <button type="submit" class="checkout-btn" title="View Review" style="">View Review</button>
+                                                <button type="submit" class="checkout-btn" title="View Review">View Review</button>
                                             </td>
                                         </form>
                                     <?php elseif ($review->REVIEWSTATUS == "Requested"): ?>
