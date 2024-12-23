@@ -516,6 +516,7 @@ if (is_post()) {
                 var searchText = $(this).val().toUpperCase().trim();
                 var found = false;
 
+                // Loop through the table rows
                 $('#orderTable tbody tr').each(function() {
                     var orderNumber = $(this).find('.order-number').text().toUpperCase();
 
@@ -527,15 +528,19 @@ if (is_post()) {
                     }
                 });
 
+
                 if (!found && searchText !== '') {
-                    $('#search-wrong').attr('hidden', false).show();
+                    $('#search-wrong').removeAttr('style').removeAttr('hidden').show();
                 } else {
-                    if (searchText === '') {
-                        $('#search-wrong').attr('hidden', true).show();
-                        $('#orderTable tbody tr').show();
-                    }
+                    $('#search-wrong').hide();
+                }
+
+
+                if (searchText === '') {
+                    $('#search-wrong').hide();
                 }
             });
+
 
             // Show the modal when order data is available
             <?php if (isset($orderItems)): ?>
