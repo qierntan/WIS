@@ -4,10 +4,10 @@ require '../_base.php';
 $_title = 'Index';
 include '../_head.php';
 
-
 // Retrieve search and filter input
 $name = isset($_GET['name']) ? trim($_GET['name']) : ''; // Search by name
 $filterProdType = isset($_GET['prodType']) ? trim($_GET['prodType']) : 'all'; // Filter by prodType
+$sortOrder = isset($_GET['sortOrder']) ? trim($_GET['sortOrder']) : 'low'; // Default to "low-to-high"
 
 // Build SQL query
 $sql = "SELECT * FROM product WHERE 1=1";
@@ -20,6 +20,13 @@ if (!empty($name)) {
 // Add filter condition for prodType if provided and not "All"
 if ($filterProdType !== 'all') {
     $sql .= " AND PRODTYPE = :prodType";
+}
+
+// Add sorting condition
+if ($sortOrder === 'low') {
+    $sql .= " ORDER BY PRICE ASC"; // Low to High
+} elseif ($sortOrder === 'high') {
+    $sql .= " ORDER BY PRICE DESC"; // High to Low
 }
 
 // Prepare and execute the query
@@ -63,6 +70,10 @@ $productList = $stm->fetchAll(PDO::FETCH_ASSOC);
                     </option>
                 <?php endforeach; ?>
             </select>
+            <select name="sortOrder">
+                <option value="low" <?= $sortOrder === 'low' ? 'selected' : '' ?>>Price: Low to High</option>
+                <option value="high" <?= $sortOrder === 'high' ? 'selected' : '' ?>>Price: High to Low</option>
+            </select>
             <button type="submit">Search</button>
         </form>
 
@@ -70,16 +81,16 @@ $productList = $stm->fetchAll(PDO::FETCH_ASSOC);
             <?php if (!empty($productList)) { ?>
                 <?php foreach ($productList as $product) { ?>
                     <a href="individualProduct.php?id=<?= urlencode($product['PRODUCT_ID']) ?>" class="individualProduct">
-                    <div class="product">
-                        <img src="data:image/jpeg;base64,<?= base64_encode($product['IMAGE']) ?>" 
-                             alt="<?= htmlspecialchars($product['NAME']) ?>">
-                        <div class="product-details">
-                            <h3 class="product-title"><?= htmlspecialchars($product['NAME']) ?></h3>
-                            <h4 class="product-price">RM <?= number_format($product['PRICE'], 2) ?></h4>
+                        <div class="product">
+                            <img src="data:image/jpeg;base64,<?= base64_encode($product['IMAGE']) ?>" 
+                                 alt="<?= htmlspecialchars($product['NAME']) ?>">
+                            <div class="product-details">
+                                <h3 class="product-title"><?= htmlspecialchars($product['NAME']) ?></h3>
+                                <h4 class="product-price">RM <?= number_format($product['PRICE'], 2) ?></h4>
+                            </div>
+                            <button>Add to Cart</button>
                         </div>
-                        <button>Add to Cart</button>
-                    </div>
-                </a>
+                    </a>
                 <?php } ?>
             <?php } else { ?>
                 <p class="no-product-found">No Products Available</p>
