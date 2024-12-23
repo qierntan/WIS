@@ -124,8 +124,6 @@ CREATE TABLE `TOKEN` (
   `MEMBER_ID` INT(11) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
-
-
 -- Insert data into `PRODUCT` table
 INSERT INTO `PRODUCT` (`PRODUCT_ID`, `NAME`, `PRODTYPE`, `IMAGE`, `DESCRIPTION`, `PRICE`, `PRODUCTSOLD`, `COUNTINSTOCK`) VALUES
 ('P001', 'Asparagus High Rise', 'seeds', NULL, '1 g = 56 seeds.', 5.00, 0, 50),
