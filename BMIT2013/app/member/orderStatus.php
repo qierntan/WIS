@@ -391,9 +391,9 @@ if (is_post()) {
             <div class="order-modal-content">
                 <span class="close-btn" onclick="closeModal()">&times;</span>
                 <h2>Leave a Review</h2>
-                <form method="post">
+                <form method="post" id="review">
                     <input type="hidden" name="orderID" id="orderID" />
-                    <textarea name="reviewText" placeholder="Write your review here..."></textarea>
+                    <textarea name="reviewText" id="reviewText" placeholder="Write your review here..."></textarea>
                     <div class="star-rating">
                         <span class="star" data-value="1">&#9733;</span>
                         <span class="star" data-value="2">&#9733;</span>
@@ -458,9 +458,6 @@ if (is_post()) {
                 document.getElementById('orderModal').style.display = 'none';
             }
 
-            $('.star[data-value="1"]').css('color', 'yellow');
-            $('#ratingValue').val(1);
-
             // Handle star clicks for rating
             $('.star').on('click', function() {
                 var ratingValue = $(this).data('value');
@@ -500,6 +497,16 @@ if (is_post()) {
                     }
                 }
             });
+
+            $('#review').on('submit', function(event) {
+                var ratingValue = $('#ratingValue').val();
+
+                // Check if no rating has been selected
+                if (!ratingValue) {
+                    event.preventDefault(); // Prevent form submission
+                    alert("Please select a rating before submitting your review.");
+                }
+            });
         });
 
         // Function to open the review modal with the order ID
@@ -521,6 +528,7 @@ if (is_post()) {
             document.getElementById('reviewModal').style.display = 'none';
             $('.star').css('color', 'gray');
             $('#ratingValue').val('');
+            document.getElementById('reviewText').value= '';
         }
 
         // Confirm cancel action
