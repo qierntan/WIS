@@ -7,7 +7,7 @@ include '../_head.php';
 <?php
 if (is_post()) {
     if (isset($_POST['orderNumber'])) {
-        $orderNumber = $_POST['orderNumber'];
+        $orderNumber = req('orderNumber');
 
         // Fetch order items using the order number
         $stm = $db->prepare('
@@ -19,6 +19,16 @@ if (is_post()) {
     ');
         $stm->execute([$orderNumber]);
         $orderItems = $stm->fetchAll();
+    }
+
+    if(isset($_POST['cancel'])){
+        $orderNumber = req('orderNum');
+        $stm = $db->prepare('
+        UPDATE orders
+        SET STATUS = "Requested Cancel"
+        WHERE order_id = ?
+    ');
+        $stm->execute([$orderNumber]);
     }
 }
 ?>
@@ -205,7 +215,8 @@ if (is_post()) {
                                 </td>
                             </form>
                             <?php if ($i->STATUS === 'Pending'): ?>
-                                <form method="post">
+                                <form method="post" onsubmit="return confirmCancel()">
+                                <input type="hidden" name="orderNum" value="<?= htmlspecialchars($i->ORDER_ID); ?>" />
                                     <td><button type="submit" name="cancel" value="cancel">Cancel</button></td>
                                 </form>
                             <?php elseif ($i->STATUS === 'Order Received'): ?>
@@ -308,7 +319,13 @@ if (is_post()) {
             function closeModal() {
                 document.getElementById('orderModal').style.display = 'none';
             }
+
+            
         });
+        function confirmCancel() {
+            var confirmed = window.confirm("Are you sure you want to cancel this order?");
+            return confirmed;
+        }
     </script>
 
 
