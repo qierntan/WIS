@@ -385,9 +385,6 @@ if (is_post()) {
                                 <!-- Review Button (Make or View Rate) -->
                                 <?php if ($review): ?>
                                     <?php if ($review->STATUS == "Approve"): ?>
-                                        <!-- <td>
-                                            Rated
-                                        </td>  -->
                                         <form method="POST">
                                             <td>
                                                 <input type="hidden" name="reviewView" value="<?= htmlspecialchars($review->REVIEW_ID); ?>" />
