@@ -56,7 +56,7 @@ if (is_post()) {
         $memberId = $_SESSION['member']['MEMBER_ID'];
 
         $stmt = $db->prepare('
-             INSERT INTO review (REVIEW_ID, MEMBER_ID, ORDER_ID, DESCRIPTION, RATING, STATUS)
+             INSERT INTO review (REVIEW_ID, MEMBER_ID, ORDER_ID, DESCRIPTION, RATING, REVIEWSTATUS)
              VALUES (?, ?, ?, ?, ?, "Requested")
          ');
         $stmt->execute([$review_id, $memberId, $orderID, $review, $rating]);
@@ -384,18 +384,18 @@ if (is_post()) {
 
                                 <!-- Review Button (Make or View Rate) -->
                                 <?php if ($review): ?>
-                                    <?php if ($review->STATUS == "Approve"): ?>
+                                    <?php if ($review->REVIEWSTATUS == "Approve"): ?>
                                         <form method="POST">
                                             <td>
                                                 <input type="hidden" name="reviewView" value="<?= htmlspecialchars($review->REVIEW_ID); ?>" />
-                                                <button type="submit" class="checkout-btn" title="View Review" style="margin-left: 16px;">View Review</button>
+                                                <button type="submit" class="checkout-btn" title="View Review">View Review</button>
                                             </td>
                                         </form>
-                                    <?php elseif ($review->STATUS == "Requested"): ?>
+                                    <?php elseif ($review->REVIEWSTATUS == "Requested"): ?>
                                         <td>
                                             Requested approve review...
                                         </td>
-                                    <?php elseif ($review->STATUS == "Decline"): ?>
+                                    <?php elseif ($review->REVIEWSTATUS == "Decline"): ?>
                                         <td>
                                             Rejected
                                         </td>

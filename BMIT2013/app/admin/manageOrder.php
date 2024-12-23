@@ -1,0 +1,447 @@
+<?php
+require '../_base.php';
+$manageOrder = "active";
+include 'sideBar.php';
+
+?>
+
+<?php
+
+if (isset($_POST['orderNumber'])) {
+    $orderNumber = req('orderNumber');
+
+    // Fetch order items using the order number
+    $stm = $db->prepare('
+    SELECT i.*, p.name, p.image, o.*
+    FROM orderitem AS i
+    INNER JOIN product AS p ON i.product_ID = p.product_id
+    INNER JOIN orders AS o ON i.order_id = o.ORDER_ID
+    WHERE i.order_id = ?
+');
+    $stm->execute([$orderNumber]);
+    $orderItems = $stm->fetchAll();
+}
+
+?>
+
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Order Status</title>
+    <style>
+        a {
+            text-decoration: none;
+            color: blue;
+        }
+
+        a:active {
+            color: darkblue;
+        }
+
+        /* CONTENT */
+        #content {
+            position: relative;
+            width: calc(100% - 280px);
+            left: 280px;
+            transition: .3s ease;
+        }
+
+        /* MAIN */
+        #content main {
+            width: 100%;
+            padding: 36px 24px;
+            max-height: calc(100vh - 56px);
+            overflow-y: auto;
+        }
+
+        #content main .head-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            grid-gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        #content main .head-title .left h1 {
+            font-size: 36px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: black;
+        }
+
+        #content main .head-title .left .breadcrumb {
+            display: flex;
+            align-items: center;
+            grid-gap: 16px;
+        }
+
+        #content main .head-title .left .breadcrumb li {
+            color: black;
+        }
+
+        #content main .head-title .left .breadcrumb li a {
+            color: black;
+            pointer-events: none;
+        }
+
+        #content main .head-title .left .breadcrumb li a.active {
+            color: blue;
+            pointer-events: unset;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+
+        /* Table Design */
+        table {
+            width: 100%;
+            margin-top: 20px;
+            margin-bottom: 50px;
+            border-collapse: collapse;
+            font-family: Arial, sans-serif;
+        }
+
+        th,
+        td {
+            padding: 12px;
+            text-align: left;
+            white-space: nowrap;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            color: #333;
+            font-weight: bold;
+        }
+
+
+        td {
+            color: #333;
+            font-size: 14px;
+        }
+
+        .action-buttons {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            gap: 10px;
+        }
+
+        .action-buttons a {
+            flex-grow: 1;
+            padding: 8px 15px;
+            background-color: #007bff;
+            color: white;
+            text-align: center;
+            border-radius: 5px;
+            text-decoration: none;
+            font-size: 14px;
+            transition: background-color 0.3s, transform 0.3s;
+            border: none;
+            cursor: pointer;
+        }
+
+        .action-buttons a:hover {
+            background-color: #0056b3;
+            transform: scale(1.05);
+        }
+
+        .action-buttons a:last-child {
+            flex-grow: 0;
+            padding: 8px 15px;
+        }
+
+        .search-container {
+            margin-top: 20px;
+            margin-left: auto;
+            width: 300px;
+        }
+
+        #orderSearch {
+            width: 100%;
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            box-sizing: border-box;
+        }
+
+        .product-img {
+            width: 80px;
+            height: auto;
+            margin-right: 20px;
+            vertical-align: middle;
+        }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            max-width: 700px;
+            width: 100%;
+            overflow-y: auto;
+            max-height: 80vh;
+        }
+
+
+        .close {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            cursor: pointer;
+        }
+
+        .checkout-btn {
+            border: none;
+            background: none;
+            color: black;
+            font-weight: bold;
+            text-decoration: none;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .checkout-btn:hover {
+            color: blue;
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body style="background-color: #EEEEEE">
+
+    <section id="content">
+        <main>
+            <div class="head-title">
+                <div class="left">
+                    <h1>Manage Order Status</h1>
+                    <ul class="breadcrumb">
+                        <li>
+                            <a href="index.html">Dashboard</a>
+                        </li>
+                        <li><i class='bx bx-chevron-right'></i></li>
+                        <li>
+                            <a class="active" href="#">Order</a>
+                        </li>
+                    </ul>
+                </div>
+
+            </div>
+
+            <div class="search-container">
+                <input type="text" id="orderSearch" placeholder="Search by Order Number....">
+            </div>
+
+
+            <!-- Table Displaying Orders -->
+            <div class="table-data">
+                <table id="orderTable">
+                    <thead>
+                        <tr>
+                            <th>ORDER NUMBER</th>
+                            <th>MEMBER ID</th>
+                            <th>TOTAL AMOUNT</th>
+                            <th>PAYMENT METHOD</th>
+                            <th>ORDER DATE</th>
+                            <th>STATUS</th>
+                            <th>STATUS ACTION</th>
+                            <th>CANCEL ORDER STATUS</th>
+                            <th>CANCEL ORDER ACTION</th>
+                            <th>REVIEW STATUS</th>
+                            <th>REVIEW ACTION</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php
+                        $stm = $db->prepare('
+            SELECT * FROM orders
+                        ');
+                        $stm->execute();
+                        $arr = $stm->fetchAll();
+                        ?>
+                        <?php if ($arr): ?>
+                            <?php foreach ($arr as $i): ?>
+                                <?php $dateObj = new DateTime($i->ORDERDATE);
+                                $date = $dateObj->format('Y-m-d'); ?>
+                                <tr>
+                                    <td class="order-number">
+                                        <form method="POST">
+                                            <input type="hidden" name="orderNumber" value="<?= htmlspecialchars($i->ORDER_ID); ?>" />
+                                            <button type="submit" class="checkout-btn" title="View Order" style="margin-left: 16px;"><?= $i->ORDER_ID ?></button>
+                                        </form>
+                                    </td>
+
+                                    <td><?= $i->MEMBER_ID ?></td>
+                                    <td><?= $i->TOTALAMOUNT ?></td>
+                                    <td><?= $i->PAYMENTMETHOD ?></td>
+                                    <td><?= htmlspecialchars($date); ?></td>
+                                    <td><?= $i->STATUS ?></td>
+                                    <td class="action-buttons">
+                                        <a href="ManageOrder.php?orderNumber=<?= $i->ORDER_ID ?>&action=packaging">Packaging</a>
+                                        <a href="ManageOrder.php?orderNumber=<?= $i->ORDER_ID ?>&action=shipping">Shipping</a>
+                                        <a href="ManageOrder.php?orderNumber=<?= $i->ORDER_ID ?>&action=delivery">Delivery</a>
+                                    </td>
+                                    <?php if ($i->CANCELSTATUS != null): ?>
+                                    <td><?= $i->CANCELSTATUS ?></td>
+                                    <?php else: ?>
+                                        <td>-</td>
+                                    <?php endif ?>
+                                    <?php if ($i->CANCELSTATUS != null): ?>
+                                        <td class="action-buttons">
+                                            <a href="ManageOrder.php?orderNumber=<?= $i->ORDER_ID ?>&action=ApproveCancel">Approve</a>
+                                            <a href="ManageOrder.php?orderNumber=<?= $i->ORDER_ID ?>&action=DeclineCancel">Decline</a>
+                                        </td>
+                                    <?php else: ?>
+                                        <td>-</td>
+                                    <?php endif ?>
+                                    <?php
+                                    $stm = $db->prepare('
+                                    SELECT * FROM review
+                                    WHERE order_id = ?
+                                                ');
+                                    $stm->execute([$i->ORDER_ID]);
+                                    $r = $stm->fetch();
+                                    ?>
+                                    <?php if ($r): ?>
+                                        <td><?= $r->REVIEWSTATUS ?></td>
+                                    <?php else: ?>
+                                        <td>-</td>
+                                    <?php endif ?>
+                                    <?php if ($r): ?>
+                                        <?php if ($r->REVIEWSTATUS != null): ?>
+                                            <td class="action-buttons">
+                                                <a href="ManageOrder.php?orderNumber=<?= $i->ORDER_ID ?>&action=ApproveReview">Approve</a>
+                                                <a href="ManageOrder.php?orderNumber=<?= $i->ORDER_ID ?>&action=DeclineReview">Decline</a>
+                                            </td>
+
+                                        <?php endif ?>
+                                    <?php else: ?>
+                                        <td>-</td>
+                                    <?php endif ?>
+                                </tr>
+                            <?php endforeach; ?>
+                        <?php else: ?>
+                        <?php endif; ?>
+                        <tr hidden id="search-wrong">
+                            <td colspan="11">No Orders Found</td>
+                        </tr>
+
+
+                    </tbody>
+                </table>
+            </div>
+
+            <!-------Order Details Model -->
+            <div id="orderDetailsModal" class="modal" style="display: none;">
+                <div class="modal-content">
+                    <span class="close-btn" onclick="closeModal()">&times;</span>
+                    <h2>Order Details</h2>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Product Image</th>
+                                <th>Product Name</th>
+                                <th>Quantity</th>
+                                <th>Total Price</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php if (isset($orderItems)): ?>
+                                <?php foreach ($orderItems as $item): ?>
+                                    <tr>
+                                        <td><img class="product-img" src="data:image/jpg;charset=utf8;base64,<?= base64_encode($item->image); ?>" alt="<?= htmlspecialchars($item->name); ?>" /></td>
+                                        <td><?= htmlspecialchars($item->name); ?></td>
+                                        <td><?= htmlspecialchars($item->QTY); ?></td>
+                                        <td><?= number_format($item->TOTALPRICE, 2); ?></td>
+                                    </tr>
+                                <?php endforeach; ?>
+                            <?php endif; ?>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+
+        </main>
+    </section>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+
+    <script>
+        $(document).ready(function() {
+            $('#orderSearch').on('input', function() {
+                var searchText = $(this).val().toUpperCase().trim();
+                var found = false;
+
+                // Loop through the table rows
+                $('#orderTable tbody tr').each(function() {
+                    var orderNumber = $(this).find('.order-number').text().toUpperCase();
+
+                    if (orderNumber.includes(searchText)) {
+                        $(this).show();
+                        found = true;
+                    } else {
+                        $(this).hide();
+                    }
+                });
+
+
+                if (!found && searchText !== '') {
+                    $('#search-wrong').removeAttr('style').removeAttr('hidden').show();
+                } else {
+                    $('#search-wrong').hide();
+                }
+
+
+                if (searchText === '') {
+                    $('#search-wrong').hide();
+                }
+            });
+
+
+
+
+        });
+
+        // Show the modal when order data is available
+        <?php if (isset($orderItems)): ?>
+            document.getElementById('orderDetailsModal').style.display = 'flex';
+
+        <?php endif; ?>
+
+        // Close the modal when clicking the background (order-modal)
+        $('#orderDetailsModal').on('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+
+        // Close the modal function
+        function closeModal() {
+            document.getElementById('orderDetailsModal').style.display = 'none';
+        }
+    </script>
+</body>
+
+</html>
