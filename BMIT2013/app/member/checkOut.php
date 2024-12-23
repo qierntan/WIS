@@ -58,7 +58,7 @@ if (is_post()) {
 
 
 
-    if ($paymentMethod == 'cash') {
+    if ($paymentMethod == 'Cash') {
         echo "
         <html>
             <head>
@@ -105,7 +105,7 @@ if (is_post()) {
     }
     
 
-    if ($paymentMethod == 'stripe') {
+    if ($paymentMethod == 'Stripe') {
         echo "<script>
             const stripe = Stripe('" . STRIPE_PUBLISHABLE_KEY . "');
     
@@ -387,8 +387,8 @@ if (is_post()) {
             <div class="paymentMethod">
                 <h3>Payment Method</h3>
                 <div class="paymentMethod-row">
-                    <input type="radio" name="paymentMethod" id="paymentMethodCash" value="cash" checked>Cash On Delivery
-                    <input type="radio" name="paymentMethod" id="paymentMethodStripe" value="stripe">Stripe
+                    <input type="radio" name="paymentMethod" id="paymentMethodCash" value="Cash" checked>Cash On Delivery
+                    <input type="radio" name="paymentMethod" id="paymentMethodStripe" value="Stripe">Stripe
                 </div>
             </div>
 
