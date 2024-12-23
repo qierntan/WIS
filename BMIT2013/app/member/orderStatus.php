@@ -6,6 +6,20 @@ include '../_head.php';
 
 <?php
 if (is_post()) {
+
+    if (isset($_POST['reviewView'])) {
+        $reviewid = req('reviewView');
+
+        // Fetch order items using the order number
+        $stm = $db->prepare('
+        SELECT * FROM review
+        WHERE review_id = ?
+    ');
+        $stm->execute([$reviewid]);
+        $r = $stm->fetch();
+    }
+
+
     if (isset($_POST['orderNumber'])) {
         $orderNumber = req('orderNumber');
 
@@ -131,28 +145,6 @@ if (is_post()) {
             margin-right: 10px;
         }
 
-        .order-modal {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background-color: rgba(0, 0, 0, 0.5);
-            display: none;
-            justify-content: center;
-            align-items: center;
-            z-index: 1000;
-        }
-
-        .order-modal-content {
-            background-color: white;
-            padding: 20px;
-            border-radius: 5px;
-            width: 80%;
-            max-width: 600px;
-            overflow-y: auto;
-        }
-
         .close-btn {
             position: absolute;
             top: 10px;
@@ -190,6 +182,8 @@ if (is_post()) {
             text-align: center;
             max-width: 500px;
             width: 100%;
+            overflow-y: auto;
+            max-height: 80vh;
         }
 
         .close-btn {
@@ -247,6 +241,49 @@ if (is_post()) {
 
         .submit-btn:hover {
             background-color: #45a049;
+        }
+
+        /* Textarea Styling */
+        #viewdes {
+            width: 100%;
+            height: 100px;
+            padding: 10px;
+            margin-bottom: 20px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            resize: none;
+            font-size: 14px;
+            color: #555;
+            background-color: #f9f9f9;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+            overflow-y: auto;
+        }
+
+        /* Star Rating Styling */
+        .viewstar-rating {
+            display: flex;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .viewstar {
+            font-size: 32px;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+        .viewstar.yellow {
+            color: #FFD700;
+            /* Gold color */
+        }
+
+        .viewstar.gray {
+            color: #ccc;
+            /* Gray color */
+        }
+
+        .viewstar:hover {
+            transform: scale(1.2);
         }
     </style>
 </head>
@@ -348,9 +385,15 @@ if (is_post()) {
                                 <!-- Review Button (Make or View Rate) -->
                                 <?php if ($review): ?>
                                     <?php if ($review->STATUS == "Approve"): ?>
-                                        <td>
+                                        <!-- <td>
                                             Rated
-                                        </td> 
+                                        </td>  -->
+                                        <form method="POST">
+                                            <td>
+                                                <input type="hidden" name="reviewView" value="<?= htmlspecialchars($review->REVIEW_ID); ?>" />
+                                                <button type="submit" class="checkout-btn" title="View Review" style="margin-left: 16px;">View Review</button>
+                                            </td>
+                                        </form>
                                     <?php elseif ($review->STATUS == "Requested"): ?>
                                         <td>
                                             Requested approve review...
@@ -437,6 +480,34 @@ if (is_post()) {
 
 
 
+        <!-------View Review Model -->
+        <div id="viewReviewModal" class="order-modal" style="display: none;">
+            <div class="order-modal-content">
+                <span class="close-btn" onclick="closeModal()">&times;</span>
+                <h2>View Review</h2>
+                <?php if (isset($r)): ?>
+                    <textarea
+                        name="reviewviewDescription"
+                        id="viewdes"
+                        disabled><?= $r->DESCRIPTION ?></textarea>
+                    <div class="viewstar-rating">
+                        <?php
+                        $rating = $r->RATING; // Assume $r->RATING is the rating value
+                        for ($i = 1; $i <= 5; $i++): ?>
+                            <span
+                                class="viewstar <?= $i <= $rating ? 'yellow' : 'gray' ?>">
+                                &#9733;
+                            </span>
+                        <?php endfor; ?>
+                    </div>
+                <?php endif; ?>
+            </div>
+        </div>
+
+
+
+
+
     </div>
 
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
@@ -484,6 +555,25 @@ if (is_post()) {
             // Close the modal function
             function closeModal() {
                 document.getElementById('orderModal').style.display = 'none';
+            }
+
+
+            ////////////////////////////////////////////////////
+            // Show the modal when View Review
+            <?php if (isset($r)): ?>
+                document.getElementById('viewReviewModal').style.display = 'flex';
+            <?php endif; ?>
+
+            // Close the modal when clicking the background (order-modal)
+            $('#viewReviewModal').on('click', function(e) {
+                if (e.target === this) {
+                    closeViewReviewModal();
+                }
+            });
+
+            // Close the modal function
+            function closeViewReviewModal() {
+                document.getElementById('viewReviewModal').style.display = 'none';
             }
 
             // Handle star clicks for rating
