@@ -24,10 +24,10 @@ if (is_post()) {
     if (isset($_POST['cancel'])) {
         $orderNumber = req('orderNum');
         $stm = $db->prepare('
-        UPDATE orders
-        SET STATUS = "Requested Cancel"
-        WHERE order_id = ?
-    ');
+    UPDATE orders
+    SET CANCELSTATUS = "Requested", STATUS = "-"
+    WHERE order_id = ?
+');
         $stm->execute([$orderNumber]);
     }
 
@@ -42,8 +42,8 @@ if (is_post()) {
         $memberId = $_SESSION['member']['MEMBER_ID'];
 
         $stmt = $db->prepare('
-             INSERT INTO review (REVIEW_ID, MEMBER_ID, ORDER_ID, DESCRIPTION, RATING)
-             VALUES (?, ?, ?, ?, ?)
+             INSERT INTO review (REVIEW_ID, MEMBER_ID, ORDER_ID, DESCRIPTION, RATING, STATUS)
+             VALUES (?, ?, ?, ?, ?, "Requested")
          ');
         $stmt->execute([$review_id, $memberId, $orderID, $review, $rating]);
     }
@@ -274,8 +274,9 @@ if (is_post()) {
                     <th>PAYMENT METHOD</th>
                     <th>ORDER DATE</th>
                     <th>STATUS</th>
+                    <th>Cancel Order Status</th>
                     <th>Details</th>
-                    <th>Action</th>
+                    <th>Review</th>
                     <th></th>
                 </tr>
             </thead>
@@ -303,8 +304,32 @@ if (is_post()) {
                             <td><?= number_format($i->TOTALAMOUNT, 2); ?></td>
                             <td><?= htmlspecialchars($i->PAYMENTMETHOD); ?></td>
                             <td><?= htmlspecialchars($date); ?></td>
-                            <td><?= htmlspecialchars($i->STATUS); ?></td>
-
+                            <?php if ($i->CANCELSTATUS == "Requested" || $i->CANCELSTATUS == "Approve"): ?>
+                                <td>-</td>
+                            <?php else: ?>
+                                <td><?= htmlspecialchars($i->STATUS); ?></td>
+                            <?php endif; ?>
+                            <!-- Cancel Order (if Pending) -->
+                            <?php if ($i->STATUS == "Pending"): ?>
+                                <form method="post" onsubmit="return confirmCancel()">
+                                    <input type="hidden" name="orderNum" value="<?= htmlspecialchars($i->ORDER_ID); ?>" />
+                                    <td><button type="submit" name="cancel" value="cancel">Cancel</button></td>
+                                </form>
+                            <?php elseif ($i->CANCELSTATUS == "Requested"): ?>
+                                <td>
+                                    Requested Cancel order...
+                                </td>
+                            <?php elseif ($i->CANCELSTATUS == "Decline"): ?>
+                                <td>
+                                    Rejected
+                                </td>
+                            <?php elseif ($i->CANCELSTATUS == "Approve"): ?>
+                                <td>
+                                    Apprroved
+                                </td>
+                            <?php else: ?>
+                                <td>-</td>
+                            <?php endif; ?>
                             <!-- View Order Form -->
                             <form method="POST">
                                 <td>
@@ -312,14 +337,7 @@ if (is_post()) {
                                     <button type="submit" class="checkout-btn" title="View Order" style="margin-left: 16px;">&#8505;</button>
                                 </td>
                             </form>
-
-                            <!-- Cancel Order (if Pending) -->
-                            <?php if ($i->STATUS === 'Pending'): ?>
-                                <form method="post" onsubmit="return confirmCancel()">
-                                    <input type="hidden" name="orderNum" value="<?= htmlspecialchars($i->ORDER_ID); ?>" />
-                                    <td><button type="submit" name="cancel" value="cancel">Cancel</button></td>
-                                </form>
-                            <?php elseif ($i->STATUS === 'Order Received'): ?>
+                            <?php if ($i->STATUS === 'Order Received'): ?>
                                 <?php
                                 // Fetch review data for this order
                                 $stm = $db->prepare('SELECT * FROM review WHERE order_id = ?');
@@ -329,9 +347,19 @@ if (is_post()) {
 
                                 <!-- Review Button (Make or View Rate) -->
                                 <?php if ($review): ?>
-                                    <td>
-                                        Rated
-                                    </td>
+                                    <?php if ($review->STATUS == "Approve"): ?>
+                                        <td>
+                                            Rated
+                                        </td> 
+                                    <?php elseif ($review->STATUS == "Requested"): ?>
+                                        <td>
+                                            Requested approve review...
+                                        </td>
+                                    <?php elseif ($review->STATUS == "Decline"): ?>
+                                        <td>
+                                            Rejected
+                                        </td>
+                                    <?php endif; ?>
                                 <?php else: ?>
                                     <td>
                                         <button type="button" onclick="openReviewModal('<?= htmlspecialchars($i->ORDER_ID); ?>')">Make Review</button>
@@ -528,7 +556,7 @@ if (is_post()) {
             document.getElementById('reviewModal').style.display = 'none';
             $('.star').css('color', 'gray');
             $('#ratingValue').val('');
-            document.getElementById('reviewText').value= '';
+            document.getElementById('reviewText').value = '';
         }
 
         // Confirm cancel action
