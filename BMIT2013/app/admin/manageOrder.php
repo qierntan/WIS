@@ -301,7 +301,11 @@ if (isset($_POST['orderNumber'])) {
                                         <a href="ManageOrder.php?orderNumber=<?= $i->ORDER_ID ?>&action=shipping">Shipping</a>
                                         <a href="ManageOrder.php?orderNumber=<?= $i->ORDER_ID ?>&action=delivery">Delivery</a>
                                     </td>
+                                    <?php if ($i->CANCELSTATUS != null): ?>
                                     <td><?= $i->CANCELSTATUS ?></td>
+                                    <?php else: ?>
+                                        <td>-</td>
+                                    <?php endif ?>
                                     <?php if ($i->CANCELSTATUS != null): ?>
                                         <td class="action-buttons">
                                             <a href="ManageOrder.php?orderNumber=<?= $i->ORDER_ID ?>&action=ApproveCancel">Approve</a>
