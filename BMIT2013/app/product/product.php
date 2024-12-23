@@ -69,6 +69,7 @@ $productList = $stm->fetchAll(PDO::FETCH_ASSOC);
         <div class="product-list">
             <?php if (!empty($productList)) { ?>
                 <?php foreach ($productList as $product) { ?>
+                    <a href="individualProduct.php?id=<?= urlencode($product['PRODUCT_ID']) ?>" class="individualProduct">
                     <div class="product">
                         <img src="data:image/jpeg;base64,<?= base64_encode($product['IMAGE']) ?>" 
                              alt="<?= htmlspecialchars($product['NAME']) ?>">
@@ -78,6 +79,7 @@ $productList = $stm->fetchAll(PDO::FETCH_ASSOC);
                         </div>
                         <button>Add to Cart</button>
                     </div>
+                </a>
                 <?php } ?>
             <?php } else { ?>
                 <p class="no-product-found">No Products Available</p>
