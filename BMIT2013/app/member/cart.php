@@ -12,9 +12,6 @@ $member = $stm->fetch();
 ?>
 
 <?php
-
-
-
 if (is_post()) {
     $selectedCart = $_POST['cartChkBox'] ?? [];
     if (!empty($selectedCart)) {
@@ -23,10 +20,7 @@ if (is_post()) {
         $_SESSION['voucherAmount'] = "";
         redirect('checkOut.php');
     }
-    // echo "Items added to session:<br>";
-        // foreach ($_SESSION['chk-carts'] as $item) {
-        //     echo htmlspecialchars($item) . "<br>";
-        // }
+
     $qty = req('quantity');
     $cartItemId = req('cartItemId');
 
@@ -37,11 +31,11 @@ if (is_post()) {
         redirect();
     } else {
         $stm = $db->prepare('
-    SELECT ci.quantity, p.COUNTINSTOCK
-    FROM cartItem AS ci
-    INNER JOIN product AS p ON ci.product_id = p.product_id
-    WHERE ci.cartItem_id = ?
-    ');
+        SELECT ci.quantity, p.COUNTINSTOCK
+        FROM cartItem AS ci
+        INNER JOIN product AS p ON ci.product_id = p.product_id
+        WHERE ci.cartItem_id = ?
+        ');
         $stm->execute([$cartItemId]);
         $result = $stm->fetch();
         if ($qty > 0 && is_numeric($qty)) {
@@ -67,178 +61,9 @@ if (is_post()) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cart Page</title>
-
-
+    <link rel="stylesheet" href="../css/cart.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
     <script src="../js/cart.js"></script>
-
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 0;
-            padding: 0;
-            background-color: #f5f5f5;
-        }
-
-        a {
-            color: #5E8A75;
-        }
-
-        h1 {
-            text-align: center;
-            color: #333;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 20px;
-        }
-
-        th,
-        td {
-            padding: 10px;
-            text-align: left;
-            border-bottom: 1px solid #ddd;
-        }
-
-        th {
-            background-color: #f2f2f2;
-        }
-
-        .product-img {
-            width: 80px;
-            height: auto;
-            margin-right: 20px;
-            vertical-align: middle;
-        }
-
-        .product-info {
-            display: flex;
-            align-items: center;
-        }
-
-        .product-name {
-            flex: 1;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        .cart-total {
-            margin-top: 20px;
-            text-align: right;
-        }
-
-        .checkout-btn {
-            display: block;
-            margin-top: 20px;
-            padding: 10px 20px;
-            background-color: #007bff;
-            color: #fff;
-            text-align: center;
-            text-decoration: none;
-            border-radius: 5px;
-            transition: background-color 0.3s;
-        }
-
-        .checkout-btn:hover {
-            background-color: #0056b3;
-        }
-
-        .select-all-checkbox {
-            margin-bottom: 10px;
-        }
-
-        .discount-msg {
-            margin-top: 10px;
-            text-align: right;
-            font-style: italic;
-            color: #888;
-        }
-
-        .savings-msg {
-            margin-top: 5px;
-            text-align: right;
-            font-weight: bold;
-            color: #28a745;
-        }
-
-        .total-row {
-            font-weight: bold;
-        }
-
-        .total-price {
-            font-weight: bold;
-            color: #333;
-        }
-
-        @media(max-width: 768px) {
-            .container {
-                padding: 10px;
-            }
-
-            .product-img {
-                width: 60px;
-                margin-right: 10px;
-            }
-        }
-
-        .custom-breadcrumb {
-            text-align: center;
-            font-size: 14px;
-            color: black;
-            margin-bottom: 0px;
-        }
-
-        .quantity-control {
-            display: flex;
-            align-items: center;
-        }
-
-        .quantity-control button {
-            margin: 0 5px;
-        }
-
-        .quantity {
-            display: inline-block;
-            min-width: 20px;
-            text-align: center;
-        }
-
-        .checkOut {
-            text-align: center;
-        }
-
-        .checkout {
-            margin-top: 20px;
-            margin-bottom: 50px;
-            ;
-            padding: 10px;
-            background-color: #5E8A75;
-            color: #fff;
-            text-align: center;
-            text-decoration: none;
-            border-radius: 5px;
-            border: none;
-            cursor: pointer;
-            font-size: 16px;
-            width: 100%;
-        }
-
-        .checkout:hover,
-        .checkout:focus,
-        .checkout:active {
-            background-color: #5E8A75;
-            color: #fff;
-            text-decoration: none;
-        }
-
-        .checkout:hover,
-        .checkout:focus,
-        .checkout:active {
-            text-decoration: none;
-        }
-    </style>
 </head>
 
 <body>
@@ -294,9 +119,6 @@ if (is_post()) {
 
                                 </td>
         </form>
-
-
-
         <!-- Product image and name -->
         <td>
             <div class="product-info">
@@ -307,11 +129,10 @@ if (is_post()) {
             </div>
         </td>
 
-
         <!-- Unit price of the product -->
         <td class="unit-price">RM
-            <?= $i->price ?></td>
-
+            <?= number_format($i->price, 2) ?>
+        </td>
 
 
         <!-- Quantity adjustment form -->
@@ -343,7 +164,6 @@ if (is_post()) {
         </td>
 
         <!-- Placeholder for product total -->
-
         <td class="product-total">RM</td>
 
         <!-- Delete button -->
