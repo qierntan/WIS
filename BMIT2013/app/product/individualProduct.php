@@ -15,14 +15,19 @@ if (!$db) {
 }
 
 // Fetch product details from the database
-$stmt = $db->prepare("SELECT * FROM PRODUCT WHERE PRODUCT_ID = ?");
+$stmt = $db->prepare("SELECT p.*, 
+                      pi.IMAGE AS image 
+                      FROM product p
+                      JOIN productimage pi 
+                      ON p.PRODUCT_ID = pi.PRODUCT_ID  
+                      WHERE p.PRODUCT_ID = ?");
 if (!$stmt) {
     die("Error preparing query: " . implode(" ", $db->errorInfo()));
 }
 $stmt->execute([$productId]);
 
 // Get the product
-$indProduct = $stmt->fetch(PDO::FETCH_ASSOC);
+$indProduct = $stmt->fetchAll();
 
 if (!$indProduct) {
     die("No product found with PRODUCT_ID = $productId.");
@@ -41,26 +46,36 @@ if (!$indProduct) {
 <body>
 <div class="cart-container">
     <div class="product-details">
+        <?php
+        foreach($indProduct as $imgProduct) {?>
         <div class="product-image">
             <img class="product-image" id="productImage" 
-                 src="data:image/jpeg;base64,<?= base64_encode($indProduct['IMAGE']) ?>" 
-                 alt="<?= htmlspecialchars($indProduct['NAME']) ?>">
+                 src="data:image/jpeg;base64,<?= base64_encode($imgProduct->image) ?>" 
+                 alt="<?= htmlspecialchars($imgProduct->NAME) ?>">
         </div>
+        <?php } ?>
         <div class="product-info">
-            <h1 class="product-title"><?= htmlspecialchars($indProduct['NAME']) ?></h1>
-            <h2 class="product-price">RM <?= number_format($indProduct['PRICE'], 2) ?></h2>
-            <p class="product-stock">In stock: <?= intval($indProduct['COUNTINSTOCK']) ?></p>
-            <p class="product-stock">Product Sold: <?= intval($indProduct['PRODUCTSOLD']) ?></p>
-            <p class="product-description"><?= htmlspecialchars($indProduct['DESCRIPTION']) ?></p>
+            <h1 class="product-title"><?= htmlspecialchars($imgProduct->NAME) ?></h1>
+            <h2 class="product-price">RM <?= number_format($imgProduct->PRICE, 2) ?></h2>
+            <p class="product-stock">In stock: <?= intval($imgProduct->COUNTINSTOCK) ?></p>
+            <p class="product-stock">Product Sold: <?= intval($imgProduct->PRODUCTSOLD) ?></p>
+            <p class="product-description"><?= htmlspecialchars($imgProduct->DESCRIPTION) ?></p>
             <div class="add-to-cart-container">
                 <form method="post" action="AddToCart.php">
-                    <input type="hidden" name="productId" value="<?= htmlspecialchars($indProduct['PRODUCT_ID']) ?>">
-                    <input type="hidden" name="stockRemain" value="<?= intval($indProduct['COUNTINSTOCK']) ?>">
+                    <input type="hidden" name="productId" value="<?= htmlspecialchars($imgProduct->PRODUCT_ID) ?>">
+                    <input type="hidden" name="stockRemain" value="<?= intval($imgProduct->COUNTINSTOCK) ?>">
                     <button type="submit" class="add-to-cart-btn">Add to Cart</button>
                 </form>
             </div>
         </div>
+        
     </div>
 </div>
 </body>
 </html>
+
+<?php 
+
+include "../_foot.php";
+
+?>
