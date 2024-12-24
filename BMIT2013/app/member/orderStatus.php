@@ -154,15 +154,6 @@ if (is_post()) {
             margin-right: 10px;
         }
 
-        .close-btn {
-            position: absolute;
-            top: 10px;
-            right: 10px;
-            font-size: 20px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-
         .product-img {
             width: 80px;
             height: auto;
@@ -193,15 +184,6 @@ if (is_post()) {
             width: 100%;
             overflow-y: auto;
             max-height: 80vh;
-        }
-
-        .close-btn {
-            position: absolute;
-            top: 15px;
-            right: 20px;
-            font-size: 24px;
-            color: #333;
-            cursor: pointer;
         }
 
         h2 {
@@ -449,7 +431,7 @@ if (is_post()) {
         <!-------Order Details Model -->
         <div id="orderModal" class="order-modal" style="display: none;">
             <div class="order-modal-content">
-                <span class="close-btn" onclick="closeModal()">&times;</span>
+            <span class="close-btn" onclick="closeModal()">&times;</span>
                 <h2>Order Details</h2>
                 <table>
                     <thead>
@@ -479,7 +461,7 @@ if (is_post()) {
         <!----Rating Model---->
         <div id="reviewModal" class="order-modal" style="display: none;">
             <div class="order-modal-content">
-                <span class="close-btn" onclick="closeModal()">&times;</span>
+                <span class="close-btn" onclick="closeReviewModal()">&times;</span>
                 <h2>Leave a Review</h2>
                 <form method="post" id="review">
                     <input type="hidden" name="orderID" id="orderID" />
@@ -502,7 +484,7 @@ if (is_post()) {
         <!-------View Review Model -->
         <div id="viewReviewModal" class="order-modal" style="display: none;">
             <div class="order-modal-content">
-                <span class="close-btn" onclick="closeModal()">&times;</span>
+                <span class="close-btn" onclick="closeViewReviewModal()">&times;</span>
                 <h2>View Review</h2>
                 <?php if (isset($r)): ?>
                     <textarea
@@ -563,43 +545,6 @@ if (is_post()) {
                 }
             });
 
-
-            // Show the modal when order data is available
-            <?php if (isset($orderItems)): ?>
-                document.getElementById('orderModal').style.display = 'flex';
-            <?php endif; ?>
-
-            // Close the modal when clicking the background (order-modal)
-            $('#orderModal').on('click', function(e) {
-                if (e.target === this) {
-                    closeModal();
-                }
-            });
-
-            // Close the modal function
-            function closeModal() {
-                document.getElementById('orderModal').style.display = 'none';
-            }
-
-
-            ////////////////////////////////////////////////////
-            // Show the modal when View Review
-            <?php if (isset($r)): ?>
-                document.getElementById('viewReviewModal').style.display = 'flex';
-            <?php endif; ?>
-
-            // Close the modal when clicking the background (order-modal)
-            $('#viewReviewModal').on('click', function(e) {
-                if (e.target === this) {
-                    closeViewReviewModal();
-                }
-            });
-
-            // Close the modal function
-            function closeViewReviewModal() {
-                document.getElementById('viewReviewModal').style.display = 'none';
-            }
-
             // Handle star clicks for rating
             $('.star').on('click', function() {
                 var ratingValue = $(this).data('value');
@@ -650,7 +595,45 @@ if (is_post()) {
                 }
             });
         });
+        
+        
+            // Show the modal when order data is available
+            <?php if (isset($orderItems)): ?>
+                document.getElementById('orderModal').style.display = 'flex';
+            <?php endif; ?>
 
+            // Close the modal when clicking the background (order-modal)
+            $('#orderModal').on('click', function(e) {
+                if (e.target === this) {
+                    closeModal();
+                }
+            });
+
+            // Close the modal function
+            function closeModal() {
+                document.getElementById('orderModal').style.display = 'none';
+            }
+
+
+            ////////////////////////////////////////////////////
+            // Show the modal when View Review
+            <?php if (isset($r)): ?>
+                document.getElementById('viewReviewModal').style.display = 'flex';
+            <?php endif; ?>
+
+            // Close the modal when clicking the background (order-modal)
+            $('#viewReviewModal').on('click', function(e) {
+                if (e.target === this) {
+                    closeViewReviewModal();
+                }
+            });
+
+            // Close the modal function
+            function closeViewReviewModal() {
+                document.getElementById('viewReviewModal').style.display = 'none';
+            }
+
+            
         // Function to open the review modal with the order ID
         function openReviewModal(orderID) {
             document.getElementById('reviewModal').style.display = 'flex';
@@ -658,15 +641,15 @@ if (is_post()) {
         }
 
 
-        // Close the modal when clicking the background (order-modal)
+        // Close the modal when clicking the background (review modal)
         $('#reviewModal').on('click', function(e) {
             if (e.target === this) {
-                closeModal();
+                closeReviewModal();
             }
         });
 
-        // Function to close the modal
-        function closeModal() {
+        // Function to close the review modal
+        function closeReviewModal() {
             document.getElementById('reviewModal').style.display = 'none';
             $('.star').css('color', 'gray');
             $('#ratingValue').val('');
