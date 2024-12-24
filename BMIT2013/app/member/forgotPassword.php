@@ -49,12 +49,10 @@ if (is_post()) {
         $m->Subject = 'Reset Password';
         $m->Body = "
             <p>Dear {$u->NAME},</p>
-            <h1 style='color: red'>Reset Password</h1>
-            <p>
-                Please click <a href='$url'>here</a>
-                to reset your password.
-            </p>
-            <p>From, 😺 Admin</p>
+            <p>We received a request to reset your password. Please click the link below to reset your password:</p>
+            <a href='$url'>Reset Your Password</a>
+            <p>If you did not request this, please ignore this email.</p>
+            <p>From, 🌴 Admin</p>
         ";
 
         // Send the email and check for success
