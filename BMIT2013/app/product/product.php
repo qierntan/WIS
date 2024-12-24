@@ -16,6 +16,7 @@ $sql = "
     LEFT JOIN productimage pi 
     ON p.PRODUCT_ID = pi.PRODUCT_ID 
     AND pi.sequence = 'head'
+    WHERE 1 = 1
 ";
 
 // Add search condition for name if provided
@@ -23,7 +24,7 @@ if (!empty($name)) {
     $sql .= " AND p.NAME LIKE :name";
 }
 
-// Add filter condition for prodType if provided and not "All"
+// Add filter condition for prodType if provided and not "all"
 if ($filterProdType !== 'all') {
     $sql .= " AND p.PRODTYPE = :prodType";
 }
