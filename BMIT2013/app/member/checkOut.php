@@ -1,5 +1,4 @@
 <?php
-require '../_base.php';
 $_title = 'Check Out Page';
 include '../_head.php';
 

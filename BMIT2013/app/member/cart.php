@@ -1,5 +1,4 @@
 <?php
-require '../_base.php';
 $_title = 'Cart Page';
 include '../_head.php';
 if ($_SESSION['member'] == null) {

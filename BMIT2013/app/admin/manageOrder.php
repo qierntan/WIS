@@ -32,6 +32,8 @@ if (isset($_POST['orderNumber'])) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Manage Order Status</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script src="../js/manageOrder.js"></script>
     <style>
         a {
             text-decoration: none;
@@ -385,45 +387,8 @@ if (isset($_POST['orderNumber'])) {
         </main>
     </section>
 
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-
 
     <script>
-        $(document).ready(function() {
-            $('#orderSearch').on('input', function() {
-                var searchText = $(this).val().toUpperCase().trim();
-                var found = false;
-
-                // Loop through the table rows
-                $('#orderTable tbody tr').each(function() {
-                    var orderNumber = $(this).find('.order-number').text().toUpperCase();
-
-                    if (orderNumber.includes(searchText)) {
-                        $(this).show();
-                        found = true;
-                    } else {
-                        $(this).hide();
-                    }
-                });
-
-
-                if (!found && searchText !== '') {
-                    $('#search-wrong').removeAttr('style').removeAttr('hidden').show();
-                } else {
-                    $('#search-wrong').hide();
-                }
-
-
-                if (searchText === '') {
-                    $('#search-wrong').hide();
-                }
-            });
-
-
-
-
-        });
-
         // Show the modal when order data is available
         <?php if (isset($orderItems)): ?>
             document.getElementById('orderDetailsModal').style.display = 'flex';

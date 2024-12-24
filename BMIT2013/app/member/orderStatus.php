@@ -1,5 +1,4 @@
 <?php
-require '../_base.php';
 $_title = 'Order Status Page';
 include '../_head.php';
 ?>
