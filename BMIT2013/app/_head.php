@@ -35,7 +35,7 @@ if (isset($_SESSION['member']['MEMBER_ID'])) {
 
         <!-- Navigation Links -->
         <ul class="nav-links">
-            <li><a href="#">Home</a></li>
+            <li><a href="#" onclick="navigateToHomePage()">Home</a></li>
             <li><a href="#">About Us</a></li>
             <a href="#" onclick="navigateToProduct()">Product</a>
             <li><a href="#">Promotion</a></li>
@@ -109,6 +109,11 @@ if (isset($_SESSION['member']['MEMBER_ID'])) {
         function toggleMenu() {
             const navLinks = document.querySelector('.nav-links');
             navLinks.classList.toggle('active');
+        }
+
+        // Navigate to homepage
+        function navigateToHomePage() {
+            window.location.href = '/index.php';
         }
 
         //Navigate to product page
