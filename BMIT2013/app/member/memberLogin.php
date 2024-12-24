@@ -18,15 +18,15 @@ if (isset($_POST['login'])) {
 
     // Check if the reCAPTCHA was successful
     if ($recaptchaResult->success) {
-        // If reCAPTCHA is verified, proceed with the login check
-        $query = "SELECT * FROM MEMBER WHERE USERNAME = ? AND STATUS = 'active'";
+        // If reCAPTCHA is verified, proceed with the login check       
+        $query = "SELECT * FROM MEMBER WHERE USERNAME = ? AND STATUS = 'Active'";
         $stmt = $db->prepare($query);
         $stmt->execute([$username]);
 
         $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
         // If user exists and password matches
-        if ($user && password_verify($password, $user['PASSWORD'])) {
+        if ($user && sha1($password) === $user['PASSWORD']) {
             $_SESSION['member'] = $user; // Store session for logged-in user
 
             // Set "Remember Me" cookie if checked

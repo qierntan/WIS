@@ -18,7 +18,7 @@ if (isset($_POST['register'])) {
         $name = $_POST['name'];
         $email = $_POST['email'];
         $username = $_POST['username'];
-        $password = password_hash($_POST['password'], PASSWORD_DEFAULT);
+        $password = sha1($_POST['password']);
         $contact = $_POST['contact'];
         $address = $_POST['address'];
 

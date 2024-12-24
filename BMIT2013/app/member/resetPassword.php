@@ -3,9 +3,6 @@ include '../_base.php';
 
 // ----------------------------------------------------------------------------
 
-// TODO: (1) Delete expired tokens
-$db->query('DELETE FROM TOKEN WHERE EXPIRE < NOW()');
-
 $id = req('id');
 
 // TODO: (2) Is token id valid?
@@ -16,24 +13,21 @@ if (!is_exists($id, 'TOKEN', 'ID')) {
 
 if (is_post()) {
     $password = req('password');
-    $confirm  = req('confirm');
+    $confirm = req('confirm');
 
     // Validate: password
     if ($password == '') {
         $_err['password'] = 'Required';
-    }
-    else if (strlen($password) < 5 || strlen($password) > 100) {
+    } else if (strlen($password) < 5 || strlen($password) > 100) {
         $_err['password'] = 'Between 5-100 characters';
     }
 
     // Validate: confirm
     if ($confirm == '') {
         $_err['confirm'] = 'Required';
-    }
-    else if (strlen($confirm) < 5 || strlen($confirm) > 100) {
+    } else if (strlen($confirm) < 5 || strlen($confirm) > 100) {
         $_err['confirm'] = 'Between 5-100 characters';
-    }
-    else if ($confirm != $password) {
+    } else if ($confirm != $password) {
         $_err['confirm'] = 'Passwords do not match';
     }
 
@@ -49,7 +43,9 @@ if (is_post()) {
         ');
         $stm->execute([$password, $id, $id]);
 
-        temp('info', 'Password updated successfully');
+        // Set session for SweetAlert
+        temp('showSwal', true);  // This flag will trigger the SweetAlert
+        temp('registerSuccess', 'Password updated successfully');  // Success message
     }
 }
 
@@ -66,6 +62,9 @@ if (is_post()) {
     <link rel="stylesheet" href="../../css/resetPassword.css">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+    <!-- SweetAlert CSS -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/sweetalert/2.1.2/sweetalert.min.css" rel="stylesheet">
 </head>
 
 <body>
@@ -84,14 +83,16 @@ if (is_post()) {
             <div class="form-group">
                 <div class="input-icon">
                     <i class="fas fa-lock"></i>
-                    <input type="password" name="password" placeholder="&nbsp &nbsp &nbsp New Password" required maxlength="100">
+                    <input type="password" name="password" placeholder="&nbsp &nbsp &nbsp New Password" required
+                        maxlength="100">
                 </div>
             </div>
 
             <div class="form-group">
                 <div class="input-icon">
                     <i class="fas fa-lock"></i>
-                    <input type="password" name="confirm" placeholder="&nbsp &nbsp &nbsp Confirm Password" required maxlength="100">
+                    <input type="password" name="confirm" placeholder="&nbsp &nbsp &nbsp Confirm Password" required
+                        maxlength="100">
                 </div>
             </div>
 
@@ -100,6 +101,22 @@ if (is_post()) {
             </div>
         </form>
     </div>
+
+    <!-- SweetAlert JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert/2.1.2/sweetalert.min.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Check if 'showSwal' flag is set after form submission
+            <?php if (temp('showSwal')): ?>
+                swal("Congrats", "<?= temp('registerSuccess'); ?>", "success")
+                    .then(function () {
+                        window.location.href = 'memberLogin.php'; // Redirect after the popup closes
+                    });
+            <?php endif; ?>
+        });
+    </script>
+
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             // Select all input fields with icons
