@@ -1,96 +1,149 @@
 <?php
+session_start();
 require '../_base.php';
 $manageOrder = "active";
 include 'sideBar.php';
 
-?>
+// Handle POST request for updating order status
+if (is_post()) {
+    if (post('orderID_COURIERSERVICE')) {
+        if (post('J&T')) {
+            $courierService = 'J&T';
+        } else if (post('NinjaVan')) {
+            $courierService = 'Ninja Van';
+        }
 
-<?php
-
-if (post('orderID_COURIERSERVICE')) {
-    if (post('J&T')) {
-        $courierService = 'J&T';
-    } else if (post('NinjaVan')) {
-        $courierService = 'Ninja Van';
+        $orderNumber = req('orderID_COURIERSERVICE');
+        $stm = $db->prepare('
+        UPDATE orders
+        SET COURIERSERVICE = ?
+        WHERE order_id = ?
+        ');
+        $stm->execute([$courierService, $orderNumber]);
     }
 
-    $orderNumber = req('orderID_COURIERSERVICE');
-    $stm = $db->prepare('
-    UPDATE orders
-    SET COURIERSERVICE = ?
-    WHERE order_id = ?
-    ');
-    $stm->execute([$courierService, $orderNumber]);
-}
+    if (post('orderID_ReviewStatus')) {
+        if (post('ApproveReview')) {
+            $reviewStatus = 'Approved';
+        } else if (post('DeclineReview')) {
+            $reviewStatus = 'Decline';
+        }
 
-if (post('orderID_ReviewStatus')) {
-    if (post('ApproveReview')) {
-        $reviewStatus = 'Approved';
-    } else if (post('DeclineReview')) {
-        $reviewStatus = 'Decline';
+        $orderNumber = req('orderID_ReviewStatus');
+        $stm = $db->prepare('
+        UPDATE review
+        SET REVIEWSTATUS = ?
+        WHERE order_id = ?
+        ');
+        $stm->execute([$reviewStatus, $orderNumber]);
     }
 
-    $orderNumber = req('orderID_ReviewStatus');
-    $stm = $db->prepare('
-    UPDATE review
-    SET REVIEWSTATUS = ?
-    WHERE order_id = ?
-    ');
-    $stm->execute([$reviewStatus, $orderNumber]);
-}
+    if (post('orderID_cancelStatus')) {
+        if (post('ApproveCancel')) {
+            $status = '-';
+            $cancelStatus = 'Approved';
+        } else if ('DECLINECancel') {
+            $status = 'Processing';
+            $cancelStatus = 'Decline';
+        }
 
-if (post('orderID_cancelStatus')) {
-    if (post('ApproveCancel')) {
-        $status = '-';
-        $cancelStatus = 'Approved';
-    } else if ('DECLINECancel') {
-        $status = 'Processing';
-        $cancelStatus = 'Decline';
+        $orderNumber = req('orderID_cancelStatus');
+        $stm = $db->prepare('
+        UPDATE orders
+        SET STATUS = ?, CANCELSTATUS = ?
+        WHERE order_id = ?
+        ');
+        $stm->execute([$status, $cancelStatus, $orderNumber]);
     }
 
-    $orderNumber = req('orderID_cancelStatus');
-    $stm = $db->prepare('
-    UPDATE orders
-    SET STATUS = ?, CANCELSTATUS = ?
-    WHERE order_id = ?
-    ');
-    $stm->execute([$status, $cancelStatus, $orderNumber]);
-}
+    if (post('orderID_status')) {
+        if (post('Processing')) {
+            $status = 'Processing';
+        } else if (post('Packing')) {
+            $status = 'Packing';
+        } else if (post('Delivery')) {
+            $status = 'Parcel has been delivered';
+        }
 
-if (post('orderID_status')) {
-    if (post('Processing')) {
-        $status = 'Processing';
-    } else if (post('Packing')) {
-        $status = 'Packing';
-    } else if (post('Delivery')) {
-        $status = 'Parcel has been delivered';
+        $orderNumber = req('orderID_status');
+        $stm = $db->prepare('
+        UPDATE orders
+        SET STATUS = ?
+        WHERE order_id = ?
+        ');
+        $stm->execute([$status, $orderNumber]);
     }
 
-    $orderNumber = req('orderID_status');
-    $stm = $db->prepare('
-    UPDATE orders
-    SET STATUS = ?
-    WHERE order_id = ?
+    if ((post('orderNumber'))) {
+        $orderNumber = req('orderNumber');
+
+        // Fetch order items using the order number
+        $stm = $db->prepare('
+        SELECT i.*, p.name, pi.image, o.*
+        FROM orderitem AS i
+        INNER JOIN product AS p ON i.product_ID = p.product_id
+        INNER JOIN orders AS o ON i.order_id = o.ORDER_ID
+        INNER JOIN productimage AS pi ON i.product_id = pi.product_id
+        WHERE i.order_id = ? AND pi.sequence = "head"
     ');
-    $stm->execute([$status, $orderNumber]);
+        $stm->execute([$orderNumber]);
+        $orderItems = $stm->fetchAll();
+    }
+}
+
+$keyword = $_SESSION['adminSearch'] ?? '';
+$date = $_SESSION['searchDate'] ?? '';  
+$status = $_SESSION['filterOrderStatus'] ?? '';
+
+// Handle GET request and update session variables
+if (is_get()) {
+    $keyword = req('keyword') ?? '';
+    $status = req('OrderStatus') ?? 'All';  // Default to "All"
+    $date = req('orderDate') ?? '';
+
+    $_SESSION['adminSearch'] = $keyword;
+    $_SESSION['filterOrderStatus'] = $status;
+    $_SESSION['searchDate'] = $date;  // Fixed the typo
 }
 
 
-if ((post('orderNumber'))) {
-    $orderNumber = req('orderNumber');
+// // Base query
+$query = "SELECT o.*, m.name FROM orders AS o ";
+$query .= "JOIN member AS m ON o.MEMBER_ID = m.member_id ";
+$query .= "WHERE 1";
 
-    // Fetch order items using the order number
-    $stm = $db->prepare('
-    SELECT i.*, p.name, pi.image, o.*
-    FROM orderitem AS i
-    INNER JOIN product AS p ON i.product_ID = p.product_id
-    INNER JOIN orders AS o ON i.order_id = o.ORDER_ID
-    INNER JOIN productimage AS pi ON i.product_id = pi.product_id
-    WHERE i.order_id = ? AND pi.sequence = "head"
-');
-    $stm->execute([$orderNumber]);
-    $orderItems = $stm->fetchAll();
+// Initialize the $params array
+$params = [];
+
+// Add filtering for keyword if it exists
+if ($keyword) {
+    $query .= " AND (o.ORDER_ID LIKE ? OR m.name LIKE ?)";
+    $params[] = "%$keyword%";
+    $params[] = "%$keyword%";
 }
+
+// Add filtering for order status if it exists
+if ($status && $status !== "All") {  // "All" should fetch all statuses
+    $query .= " AND o.STATUS = ?"; // Specify the table alias for STATUS
+    $params[] = $status;
+}
+
+// Add filtering for order date if it exists
+if ($date) {
+    // For DATETIME format in the database
+    $query .= " AND DATE(o.ORDERDATE) = ?";
+
+    $params[] = $date;  // Assuming date is in format "YYYY-MM-DD"
+}
+
+$query .= " ORDER BY o.ORDERDATE DESC";
+
+// Prepare and execute the query
+$stm = $db->prepare($query);
+$stm->execute($params);
+
+//Fetch the results
+$arr = $stm->fetchAll();
 
 ?>
 
@@ -103,7 +156,6 @@ if ((post('orderNumber'))) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Manage Order Status</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
-    <script src="../js/manageOrder.js"></script>
     <style>
         a {
             text-decoration: none;
@@ -320,9 +372,28 @@ if ((post('orderNumber'))) {
 
             </div>
 
-            <div class="search-container">
-                <input type="text" id="orderSearch" placeholder="Search by Order Number....">
-            </div>
+            <!-- Search and Filter Form -->
+            <form method="GET">
+                <input type="text" name="keyword" placeholder="Search by Order ID, Member Name"
+                    value="<?php echo isset($_SESSION['adminSearch']) ? $_SESSION['adminSearch'] :  '' ?>">
+                <select name="OrderStatus">
+                    <option value="All" <?= (!isset($_SESSION['filterOrderStatus']) || $_SESSION['filterOrderStatus'] == "All") ? 'selected' : '' ?>>
+                        All
+                    </option>
+                    <?php
+                    $orderStatuses = ["Pending", "Processing", "Packing", "Parcel has been delivered", "Order Received"];
+
+                    foreach ($orderStatuses as $status): ?>
+                        <option value="<?= htmlspecialchars($status) ?>" <?= (isset($_SESSION['filterOrderStatus']) && $_SESSION['filterOrderStatus'] == $status) ? 'selected' : '' ?>>
+                            <?= htmlspecialchars(ucfirst($status)) ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+
+
+                <input type="date" name="orderDate" value="<?php echo isset($_SESSION['searchDate']) ? $_SESSION['searchDate'] : '' ?>">
+                <button type="submit">Search</button>
+            </form>
 
 
             <!-- Table Displaying Orders -->
@@ -331,7 +402,7 @@ if ((post('orderNumber'))) {
                     <thead>
                         <tr>
                             <th>ORDER NUMBER</th>
-                            <th>MEMBER ID</th>
+                            <th>MEMBER Name</th>
                             <th>TOTAL AMOUNT</th>
                             <th>PAYMENT METHOD</th>
                             <th>ORDER DATE</th>
@@ -347,14 +418,6 @@ if ((post('orderNumber'))) {
                         </tr>
                     </thead>
                     <tbody>
-                        <?php
-                        $stm = $db->prepare('
-                        SELECT * FROM orders
-                        ORDER BY orderdate DESC
-                        ');
-                        $stm->execute();
-                        $arr = $stm->fetchAll();
-                        ?>
                         <?php if ($arr): ?>
                             <?php foreach ($arr as $i): ?>
                                 <?php $dateObj = new DateTime($i->ORDERDATE);
@@ -367,7 +430,7 @@ if ((post('orderNumber'))) {
                                         </form>
                                     </td>
 
-                                    <td><?= $i->MEMBER_ID ?></td>
+                                    <td><?= $i->name ?></td>
                                     <td><?= $i->TOTALAMOUNT ?></td>
                                     <td><?= $i->PAYMENTMETHOD ?></td>
                                     <td><?= htmlspecialchars($date); ?></td>
@@ -456,10 +519,11 @@ if ((post('orderNumber'))) {
                                 </tr>
                             <?php endforeach; ?>
                         <?php else: ?>
+                            <tr id="search-wrong">
+                                <td colspan="11">No Orders Found</td>
+                            </tr>
                         <?php endif; ?>
-                        <tr hidden id="search-wrong">
-                            <td colspan="11">No Orders Found</td>
-                        </tr>
+
 
 
                     </tbody>
@@ -495,8 +559,6 @@ if ((post('orderNumber'))) {
                     </table>
                 </div>
             </div>
-
-
         </main>
     </section>
 
