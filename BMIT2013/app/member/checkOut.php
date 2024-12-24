@@ -12,8 +12,7 @@ if ($_SESSION['member'] == null) {
 }
 
 if (is_post()) {
-
-    if(post('submitDeliveryDetails')){
+    if (post('submitDeliveryDetails')) {
         $name = req('name');
         $contact = req('contact');
         $address = req('address');
@@ -23,7 +22,7 @@ if (is_post()) {
         redirect();
     }
 
-    if (isset($_POST['submitVoucher']) && $_POST['submitVoucher'] == 'Apply') {
+    if (isset($_POST['submitVoucher']) && $_POST['submitVoucher'] == 'Apply' || req('voucher')) {
         $voucherCode = req('voucher');
         $stm = $db->prepare('SELECT * FROM promotion WHERE code = ?');
         $stm->execute([$voucherCode]);
@@ -65,8 +64,6 @@ if (is_post()) {
     );
 
     $_SESSION['Orders'] = $orderDetails;
-
-
 
     if ($paymentMethod == 'Cash') {
         echo "
@@ -114,7 +111,6 @@ if (is_post()) {
         exit;
     }
 
-
     if ($paymentMethod == 'Stripe') {
         echo "<script>
             const stripe = Stripe('" . STRIPE_PUBLISHABLE_KEY . "');
@@ -155,8 +151,6 @@ if (is_post()) {
         </script>";
     }
 }
-
-
 ?>
 
 <!DOCTYPE html>
@@ -166,154 +160,11 @@ if (is_post()) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Checkout</title>
+    <link rel="stylesheet" href="../css/checkOut.css">
     <link rel="icon" href="../images/logo.jpg" />
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
-
-    <style>
-        h1 {
-            text-align: center;
-            color: #333;
-        }
-
-        .container-checkOut {
-            padding: 20px;
-            text-align: center;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 20px;
-        }
-
-        th,
-        td {
-            padding: 10px;
-            text-align: left;
-            border-bottom: 1px solid #ddd;
-        }
-
-        th {
-            background-color: #f2f2f2;
-        }
-
-        .product-img {
-            width: 80px;
-            height: auto;
-            margin-right: 20px;
-            vertical-align: middle;
-        }
-
-        .product-info {
-            display: flex;
-            align-items: center;
-        }
-
-        .product-name {
-            flex: 1;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        .subtotal-item {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 5px;
-        }
-
-        .total-item {
-            display: flex;
-            justify-content: space-between;
-        }
-
-        .subtotal-label,
-        .total-label {
-            flex: 1;
-            text-align: right;
-            margin-right: 2px;
-        }
-
-        .subtotal-value,
-        .total-value {
-            flex: 0.1;
-            text-align: right;
-        }
-
-
-
-
-
-        @media(max-width: 768px) {
-            .container {
-                padding: 10px;
-            }
-
-            .product-img {
-                width: 60px;
-                margin-right: 10px;
-            }
-        }
-
-        .custom-breadcrumb {
-            text-align: center;
-            font-size: 14px;
-            color: black;
-            margin-bottom: 20px;
-        }
-
-        form {
-            display: inline-block;
-            text-align: left;
-        }
-
-        .voucher {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-top: 20px;
-        }
-
-        .voucher-row {
-            display: flex;
-            gap: 10px;
-            align-items: center;
-        }
-
-
-        .payment-button {
-            margin-top: 20px;
-            margin-bottom: 50px;
-            ;
-            padding: 10px;
-            background-color: #5E8A75;
-            color: #fff;
-            text-align: center;
-            text-decoration: none;
-            border-radius: 5px;
-            border: none;
-            cursor: pointer;
-            font-size: 16px;
-            width: 100%;
-        }
-
-        .payment-button :hover,
-        .payment-button :focus,
-        .payment-button :active {
-            background-color: #5E8A75;
-            color: #fff;
-            text-decoration: none;
-        }
-
-        .payment-button :hover,
-        .payment-button :focus,
-        .payment-button :active {
-            text-decoration: none;
-        }
-    </style>
 </head>
 
 <body style="background-color: #fff;">
-
     <input type="hidden" id="status" value="<?php echo isset($_SESSION['statusMessage']) ? $_SESSION['statusMessage'] : ''; ?>">
 
     <div class="container-checkOut">
@@ -324,14 +175,13 @@ if (is_post()) {
 
         <form method="POST" id="checkoutForm">
             <div class="address">
-                
                 <h3>Delivery Address</h3>
                 <?php $stm = $db->prepare('SELECT * FROM member WHERE member_id = ?');
                 $stm->execute([$_SESSION['member']['MEMBER_ID']]);
                 $member = $stm->fetch(); ?>
-                Name: <input type="text" name="name" id="name" value="<?php echo isset($_SESSION['recipientName']) ? $_SESSION['recipientName'] :  $member->NAME ; ?>">
-                Contact: <input type="text" name="contact" id="contact" value="<?php echo isset($_SESSION['recipientContact']) ? $_SESSION['recipientContact'] :  $member->CONTACT ; ?>">
-                Address: <input type="text" name="address" id="address" value="<?php echo isset($_SESSION['recipientAddress']) ? $_SESSION['recipientAddress'] :  $member->ADDRESS ; ?>" style="width: 500px;">
+                Name: <input type="text" name="name" id="name" value="<?php echo isset($_SESSION['recipientName']) ? $_SESSION['recipientName'] :  $member->NAME; ?>">
+                Contact: <input type="text" name="contact" id="contact" value="<?php echo isset($_SESSION['recipientContact']) ? $_SESSION['recipientContact'] :  $member->CONTACT; ?>">
+                Address: <input type="text" name="address" id="address" value="<?php echo isset($_SESSION['recipientAddress']) ? $_SESSION['recipientAddress'] :  $member->ADDRESS; ?>" style="width: 500px;">
                 <button type="submit" name="submitDeliveryDetails" value="Update">Update</button>
             </div>
             <table>
@@ -381,7 +231,6 @@ if (is_post()) {
                             <td colspan="4" class="no-products">No products available.</td>
                         </tr>
                     <?php endif ?>
-
                 </tbody>
 
             </table>
@@ -393,6 +242,7 @@ if (is_post()) {
                         name="voucher"
                         id="voucher"
                         placeholder="Voucher code"
+                        onkeypress="handleVoucherKeyPress(event)"
                         value="<?php echo isset($_SESSION['voucherCode']) ? $_SESSION['voucherCode'] : ''; ?>">
                     <input type="hidden" name="discount" id="discount" value="<?php echo isset($_SESSION['voucherAmount']) ? $_SESSION['voucherAmount'] : 0; ?>">
                     <button type="submit" name="submitVoucher" value="Apply">Apply</button>
@@ -450,8 +300,6 @@ if (is_post()) {
             calculateTotals();
         });
 
-
-
         function calculateTotals() {
             var unitPrices = document.querySelectorAll('.unit-price');
             var quantities = document.querySelectorAll('.quantity');
@@ -465,7 +313,7 @@ if (is_post()) {
                 document.getElementById('shipping-value').innerText = 'RM0.00';
                 document.getElementById('sst-value').innerText = 'RM0.00';
                 document.getElementById('total-value').innerText = 'RM0.00';
-                document.getElementById('discount-value').innerText = 'RM0.00'; // Display no discount
+                document.getElementById('discount-value').innerText = 'RM0.00';
                 return;
             }
 
@@ -511,6 +359,13 @@ if (is_post()) {
             document.getElementById('total-hidden').value = total.toFixed(2);
 
 
+        }
+
+        function handleVoucherKeyPress(event) {
+            if (event.key === 'Enter') {
+                event.preventDefault(); 
+                document.querySelector('form').submit(); 
+            }
         }
 
         var pStatus = document.getElementById("status").value;
