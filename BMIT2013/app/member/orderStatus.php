@@ -71,6 +71,11 @@ if (is_post()) {
         $stmt->execute([$review_id, $memberId, $orderID, $review, $rating]);
     }
 }
+
+if (is_get()) {
+    $keyword = req('keyword');
+    $_SESSION['searchOrder'] = $keyword;
+}
 ?>
 
 
@@ -81,6 +86,7 @@ if (is_post()) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
     <title>Order Status</title>
 
     <style>
@@ -288,11 +294,14 @@ if (is_post()) {
             Home / Order Status
         </div>
 
-        <!-- Search Bar -->
-        <div class="mb-3 search-container">
-            <label for="orderSearch" class="form-label">Search: </label>
-            <input type="text" class="form-control" id="orderSearch" placeholder="Enter Order Number">
-        </div>
+        <form method="get">
+            <!-- Search Bar -->
+            <div class="mb-3 search-container">
+                <input type="text" class="form-control" id="orderSearch" placeholder="Search by Order Number, Cancel Status or Status" name="keyword"
+                    value="<?php echo isset($_SESSION['searchOrder']) ? $_SESSION['searchOrder'] :  '' ?>">
+                <button type="submit">Search</button>
+            </div>
+        </form>
 
         <table id="orderTable">
             <thead>
@@ -312,17 +321,31 @@ if (is_post()) {
 
             <tbody>
                 <?php
-                $stm = $db->prepare('
-        SELECT * FROM orders
-        WHERE member_id = ?
-        ORDER BY orderdate DESC
-    ');
                 $memberId = $_SESSION['member']['MEMBER_ID'];
-                $stm->execute([$memberId]);
+
+                if (isset($_SESSION['searchOrder']) && !empty($_SESSION['searchOrder'])) {
+                    $searchOrder = '%' . $_SESSION['searchOrder'] . '%';
+                    $stm = $db->prepare('
+                    SELECT * FROM orders
+                    WHERE member_id = ? AND (order_id LIKE ? OR STATUS LIKE ? OR CANCELSTATUS LIKE ?)
+                    ORDER BY orderdate DESC
+                    ');
+                    $stm->execute([$memberId, $searchOrder, $searchOrder, $searchOrder]);
+                } else {
+                    $stm = $db->prepare('
+                    SELECT * FROM orders
+                    WHERE member_id = ?
+                    ORDER BY orderdate DESC
+                    ');
+                    $stm->execute([$memberId]);
+                }
+
                 $arr = $stm->fetchAll();
                 ?>
 
-                <?php if ($arr): ?>
+
+            <tbody>
+                <?php if (!empty($arr)): ?>
                     <?php foreach ($arr as $i) : ?>
                         <?php
                         $dateObj = new DateTime($i->ORDERDATE);
@@ -334,7 +357,7 @@ if (is_post()) {
                             <td><?= htmlspecialchars($i->PAYMENTMETHOD); ?></td>
                             <td><?= htmlspecialchars($date); ?></td>
                             <?php if ($i->COURIERSERVICE != null): ?>
-                            <td><?= htmlspecialchars($i->COURIERSERVICE); ?></td>
+                                <td><?= htmlspecialchars($i->COURIERSERVICE); ?></td>
                             <?php else: ?>
                                 <td>-</td>
                             <?php endif; ?>
@@ -355,7 +378,7 @@ if (is_post()) {
                                 </td>
                             <?php elseif ($i->CANCELSTATUS == "Decline"): ?>
                                 <td>
-                                    Rejected
+                                    Decline
                                 </td>
                             <?php elseif ($i->CANCELSTATUS == "Approved"): ?>
                                 <td>
@@ -415,14 +438,18 @@ if (is_post()) {
                         </tr>
                     <?php endforeach; ?>
                 <?php else: ?>
-                    <tr>
-                        <td colspan="6">No orders yet</td>
-                    </tr>
+                    <?php if (isset($_SESSION['searchOrder']) && !empty($_SESSION['searchOrder'])): ?>
+                        <tr id="search-wrong">
+                            <td colspan="6">No Orders Found</td>
+                        </tr>
+                    <?php else: ?>
+                        <tr>
+                            <td colspan="6">No orders yet</td>
+                        </tr>
+                    <?php endif; ?>
                 <?php endif; ?>
-                <tr hidden id="search-wrong">
-                    <td colspan="6">No Orders Found</td>
-                </tr>
             </tbody>
+
 
 
 
@@ -431,7 +458,7 @@ if (is_post()) {
         <!-------Order Details Model -->
         <div id="orderModal" class="order-modal" style="display: none;">
             <div class="order-modal-content">
-            <span class="close-btn" onclick="closeModal()">&times;</span>
+                <span class="close-btn" onclick="closeModal()">&times;</span>
                 <h2>Order Details</h2>
                 <table>
                     <thead>
@@ -504,47 +531,10 @@ if (is_post()) {
                 <?php endif; ?>
             </div>
         </div>
-
-
-
-
-
     </div>
-
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 
     <script>
         $(document).ready(function() {
-            // Search functionality for order table
-            $('#orderSearch').on('input', function() {
-                var searchText = $(this).val().toUpperCase().trim();
-                var found = false;
-
-                // Loop through the table rows
-                $('#orderTable tbody tr').each(function() {
-                    var orderNumber = $(this).find('.order-number').text().toUpperCase();
-
-                    if (orderNumber.includes(searchText)) {
-                        $(this).show();
-                        found = true;
-                    } else {
-                        $(this).hide();
-                    }
-                });
-
-
-                if (!found && searchText !== '') {
-                    $('#search-wrong').removeAttr('style').removeAttr('hidden').show();
-                } else {
-                    $('#search-wrong').hide();
-                }
-
-
-                if (searchText === '') {
-                    $('#search-wrong').hide();
-                }
-            });
-
             // Handle star clicks for rating
             $('.star').on('click', function() {
                 var ratingValue = $(this).data('value');
@@ -595,45 +585,45 @@ if (is_post()) {
                 }
             });
         });
-        
-        
-            // Show the modal when order data is available
-            <?php if (isset($orderItems)): ?>
-                document.getElementById('orderModal').style.display = 'flex';
-            <?php endif; ?>
 
-            // Close the modal when clicking the background (order-modal)
-            $('#orderModal').on('click', function(e) {
-                if (e.target === this) {
-                    closeModal();
-                }
-            });
 
-            // Close the modal function
-            function closeModal() {
-                document.getElementById('orderModal').style.display = 'none';
+        // Show the modal when order data is available
+        <?php if (isset($orderItems)): ?>
+            document.getElementById('orderModal').style.display = 'flex';
+        <?php endif; ?>
+
+        // Close the modal when clicking the background (order-modal)
+        $('#orderModal').on('click', function(e) {
+            if (e.target === this) {
+                closeModal();
             }
+        });
+
+        // Close the modal function
+        function closeModal() {
+            document.getElementById('orderModal').style.display = 'none';
+        }
 
 
-            ////////////////////////////////////////////////////
-            // Show the modal when View Review
-            <?php if (isset($r)): ?>
-                document.getElementById('viewReviewModal').style.display = 'flex';
-            <?php endif; ?>
+        ////////////////////////////////////////////////////
+        // Show the modal when View Review
+        <?php if (isset($r)): ?>
+            document.getElementById('viewReviewModal').style.display = 'flex';
+        <?php endif; ?>
 
-            // Close the modal when clicking the background (order-modal)
-            $('#viewReviewModal').on('click', function(e) {
-                if (e.target === this) {
-                    closeViewReviewModal();
-                }
-            });
-
-            // Close the modal function
-            function closeViewReviewModal() {
-                document.getElementById('viewReviewModal').style.display = 'none';
+        // Close the modal when clicking the background (order-modal)
+        $('#viewReviewModal').on('click', function(e) {
+            if (e.target === this) {
+                closeViewReviewModal();
             }
+        });
 
-            
+        // Close the modal function
+        function closeViewReviewModal() {
+            document.getElementById('viewReviewModal').style.display = 'none';
+        }
+
+
         // Function to open the review modal with the order ID
         function openReviewModal(orderID) {
             document.getElementById('reviewModal').style.display = 'flex';

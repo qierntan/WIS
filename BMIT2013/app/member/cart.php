@@ -207,13 +207,19 @@ if (is_get()) {
         </tr>
     <?php endforeach; ?>
 <?php else:  ?>
-    <!-- Display a message when no products are in the cart -->
-    <tr>
-        <td colspan="6" class="no-products">
-            No products available.
-            <a href="../product/product.php" style="color: red;">Go Shopping Now</a>
-        </td>
-    </tr>
+    <?php if (isset($_SESSION['searchCart']) && !empty($_SESSION['searchCart'])): ?>
+        <tr id="search-wrong">
+            <td colspan="6">No Orders Found</td>
+        </tr>
+    <?php else:  ?>
+        <!-- Display a message when no products are in the cart -->
+        <tr>
+            <td colspan="6" class="no-products">
+                No products available.
+                <a href="../product/product.php" style="color: red;">Go Shopping Now</a>
+            </td>
+        </tr>
+    <?php endif; ?>
 
 <?php endif; ?>
 
