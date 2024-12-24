@@ -9,24 +9,31 @@ $name = isset($_GET['name']) ? trim($_GET['name']) : ''; // Search by name
 $filterProdType = isset($_GET['prodType']) ? trim($_GET['prodType']) : 'all'; // Filter by prodType
 $sortOrder = isset($_GET['sortOrder']) ? trim($_GET['sortOrder']) : 'low'; // Default to "low-to-high"
 
-// Build SQL query
-$sql = "SELECT * FROM product WHERE 1=1";
+// Build SQL query with JOIN to fetch product and image
+$sql = "
+    SELECT p.*, 
+           pi.IMAGE AS image 
+    FROM product p
+    LEFT JOIN productimage pi 
+    ON p.PRODUCT_ID = pi.PRODUCT_ID 
+    AND pi.sequence = 'head'
+";
 
 // Add search condition for name if provided
 if (!empty($name)) {
-    $sql .= " AND NAME LIKE :name";
+    $sql .= " AND p.NAME LIKE :name";
 }
 
 // Add filter condition for prodType if provided and not "All"
 if ($filterProdType !== 'all') {
-    $sql .= " AND PRODTYPE = :prodType";
+    $sql .= " AND p.PRODTYPE = :prodType";
 }
 
 // Add sorting condition
 if ($sortOrder === 'low') {
-    $sql .= " ORDER BY PRICE ASC"; // Low to High
+    $sql .= " ORDER BY p.PRICE ASC"; // Low to High
 } elseif ($sortOrder === 'high') {
-    $sql .= " ORDER BY PRICE DESC"; // High to Low
+    $sql .= " ORDER BY p.PRICE DESC"; // High to Low
 }
 
 // Prepare and execute the query
@@ -82,8 +89,12 @@ $productList = $stm->fetchAll(PDO::FETCH_ASSOC);
                 <?php foreach ($productList as $product) { ?>
                     <a href="individualProduct.php?id=<?= urlencode($product['PRODUCT_ID']) ?>" class="individualProduct">
                         <div class="product">
-                            <img src="data:image/jpeg;base64,<?= base64_encode($product['IMAGE']) ?>" 
-                                 alt="<?= htmlspecialchars($product['NAME']) ?>">
+                            <?php if (!empty($product['image'])) { ?>
+                                <img src="data:image/jpeg;base64,<?= base64_encode($product['image']) ?>" 
+                                     alt="<?= htmlspecialchars($product['NAME']) ?>">
+                            <?php } else { ?>
+                                <img src="../images/placeholder.png" alt="No image available">
+                            <?php } ?>
                             <div class="product-details">
                                 <h3 class="product-title"><?= htmlspecialchars($product['NAME']) ?></h3>
                                 <h4 class="product-price">RM <?= number_format($product['PRICE'], 2) ?></h4>
