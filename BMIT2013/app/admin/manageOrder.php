@@ -7,7 +7,7 @@ include 'sideBar.php';
 
 <?php
 
-if (isset($_POST['orderNumber'])) {
+if ((post('orderNumber'))) {
     $orderNumber = req('orderNumber');
 
     // Fetch order items using the order number
@@ -299,9 +299,11 @@ if (isset($_POST['orderNumber'])) {
                                     <td><?= htmlspecialchars($date); ?></td>
                                     <td><?= $i->STATUS ?></td>
                                     <td class="action-buttons">
-                                        <a href="ManageOrder.php?orderNumber=<?= $i->ORDER_ID ?>&action=packaging">Packaging</a>
-                                        <a href="ManageOrder.php?orderNumber=<?= $i->ORDER_ID ?>&action=shipping">Shipping</a>
-                                        <a href="ManageOrder.php?orderNumber=<?= $i->ORDER_ID ?>&action=delivery">Delivery</a>
+                                        <form method="post">
+                                    <button type="submit" class="" name="Processing" value="Processing" >Processing</button>
+                                    <button type="submit" class="" name="Packing" value="Packing" >Packing</button>
+                                    <button type="submit" class="" name="Delivery" value="Delivery" >Out of Delivery</button>
+                                        </form>
                                     </td>
                                     <?php if ($i->CANCELSTATUS != null): ?>
                                     <td><?= $i->CANCELSTATUS ?></td>
