@@ -52,6 +52,11 @@ if (is_post()) {
     }
 }
 
+if (is_get()) {
+    $productName = req('keyword');
+    $_SESSION['searchCart'] = $productName;
+}
+
 ?>
 
 <!DOCTYPE html>
@@ -69,12 +74,21 @@ if (is_post()) {
 <body>
 
     <div class="container">
-        <form id="cartForm" method="post">
-            <h1>Shopping Cart</h1>
-            <div class="custom-breadcrumb">
-                Home / Shopping Cart
-            </div>
 
+        <h1>Shopping Cart</h1>
+        <div class="custom-breadcrumb">
+            Home / Shopping Cart
+        </div>
+
+        <form method="GET">
+            <!-- Search bar -->
+            <div class="search-bar">
+                <input type="text" name="keyword" placeholder="Search product by name" value="<?php echo isset($_SESSION['searchCart']) ? $_SESSION['searchCart'] :  '' ?>">
+                <button type="submit">Search</button>
+            </div>
+        </form>
+
+        <form id="cartForm" method="post">
             <!-- select all check -->
             <div class="select-all-checkbox">
                 <input type="checkbox" id="selectAllCheckbox" onchange="toggleSelectAll()">
@@ -94,14 +108,30 @@ if (is_post()) {
                 </thead>
                 <tbody>
                     <?php
-                    $stm = $db->prepare('
-                    SELECT i.*, p.name, pi.image, p.countinstock, p.price
-                    FROM cartitem AS i
-                    JOIN product AS p ON i.product_ID = p.product_id
-                    JOIN productimage AS pi ON p.product_id = pi.product_id
-                    WHERE i.cart_id = ? AND pi.sequence = "head"
-                ');
-                    $stm->execute([$member->CART_ID]);
+                    $searchKeyword = $_SESSION['searchCart'] ?? '';
+                    $searchKeyword = trim($searchKeyword); // Trim any leading/trailing spaces
+
+                    if (!empty($searchKeyword)) {
+                        $searchKeyword = '%' . $searchKeyword . '%'; // Add wildcards for the LIKE clause
+                        $stm = $db->prepare('
+                            SELECT i.*, p.name, pi.image, p.countinstock, p.price
+                            FROM cartitem AS i
+                            JOIN product AS p ON i.product_ID = p.product_id
+                            JOIN productimage AS pi ON p.product_id = pi.product_id
+                            WHERE i.cart_id = ? AND pi.sequence = "head" AND p.name LIKE ?
+                        ');
+                        $stm->execute([$member->CART_ID, $searchKeyword]);
+                    } else {
+                        $stm = $db->prepare('
+                            SELECT i.*, p.name, pi.image, p.countinstock, p.price
+                            FROM cartitem AS i
+                            JOIN product AS p ON i.product_ID = p.product_id
+                            JOIN productimage AS pi ON p.product_id = pi.product_id
+                            WHERE i.cart_id = ? AND pi.sequence = "head"
+                        ');
+                        $stm->execute([$member->CART_ID]);
+                    }
+
                     $arr = $stm->fetchAll();
                     ?>
                     <?php if ($arr != null): ?>
