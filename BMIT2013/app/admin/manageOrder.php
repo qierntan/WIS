@@ -349,7 +349,8 @@ if ((post('orderNumber'))) {
                     <tbody>
                         <?php
                         $stm = $db->prepare('
-            SELECT * FROM orders
+                        SELECT * FROM orders
+                        ORDER BY orderdate DESC
                         ');
                         $stm->execute();
                         $arr = $stm->fetchAll();

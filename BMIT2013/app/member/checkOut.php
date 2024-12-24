@@ -12,6 +12,17 @@ if ($_SESSION['member'] == null) {
 }
 
 if (is_post()) {
+
+    if(post('submitDeliveryDetails')){
+        $name = req('name');
+        $contact = req('contact');
+        $address = req('address');
+        $_SESSION['recipientName'] = $name;
+        $_SESSION['recipientContact'] = $contact;
+        $_SESSION['recipientAddress'] = $address;
+        redirect();
+    }
+
     if (isset($_POST['submitVoucher']) && $_POST['submitVoucher'] == 'Apply') {
         $voucherCode = req('voucher');
         $stm = $db->prepare('SELECT * FROM promotion WHERE code = ?');
@@ -313,13 +324,15 @@ if (is_post()) {
 
         <form method="POST" id="checkoutForm">
             <div class="address">
+                
                 <h3>Delivery Address</h3>
                 <?php $stm = $db->prepare('SELECT * FROM member WHERE member_id = ?');
                 $stm->execute([$_SESSION['member']['MEMBER_ID']]);
                 $member = $stm->fetch(); ?>
-                Name: <input type="text" name="name" id="name" value="<?= $member->NAME ?>">
-                Contact: <input type="text" name="contact" id="contact" value="<?= $member->CONTACT ?>">
-                Address: <input type="text" name="address" id="address" value="<?= $member->ADDRESS ?>" style="width: 500px;">
+                Name: <input type="text" name="name" id="name" value="<?php echo isset($_SESSION['recipientName']) ? $_SESSION['recipientName'] :  $member->NAME ; ?>">
+                Contact: <input type="text" name="contact" id="contact" value="<?php echo isset($_SESSION['recipientContact']) ? $_SESSION['recipientContact'] :  $member->CONTACT ; ?>">
+                Address: <input type="text" name="address" id="address" value="<?php echo isset($_SESSION['recipientAddress']) ? $_SESSION['recipientAddress'] :  $member->ADDRESS ; ?>" style="width: 500px;">
+                <button type="submit" name="submitDeliveryDetails" value="Update">Update</button>
             </div>
             <table>
                 <thead>

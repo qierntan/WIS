@@ -96,10 +96,14 @@ if (isset($_SESSION['Orders'])) {
             $stmOrderitems->execute([$orderitemID, $memberID, $productID, $orderID, $quantity, $subTotal]);
             $stmDeleteCartItem->execute([$value]);
             $_SESSION['chk-carts'] = null;
-            $_SESSION['Orders'] = null;
         }
 
         $db->commit();
+        $_SESSION['Orders']['orderID'] = $orderID;
+        $_SESSION['Orders']['orderDate'] = $orderDate;
+        $_SESSION['recipientName'] = '';
+        $_SESSION['recipientContact'] = '';
+        $_SESSION['recipientAddress'] = '';
     } catch (Exception $e) {
         $db->rollBack();
         echo "Failed to update product stock: " . $e->getMessage();
@@ -110,7 +114,8 @@ if (isset($_SESSION['Orders'])) {
 }
 
 // function of HOST image
-function uploadImageToImgBB($imageData, $apiKey) {
+function uploadImageToImgBB($imageData, $apiKey)
+{
     $base64Image = base64_encode($imageData);
 
     $ch = curl_init();
@@ -332,19 +337,41 @@ if (!$_err) {
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
         }
 
-        .receipt-header {
-            text-align: center;
-            font-size: 28px;
-            font-weight: bold;
-            margin-bottom: 20px;
-            color: #007bff;
+        .receipt-subheader-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
         }
 
         .receipt-subheader {
+            flex-grow: 1;
             text-align: center;
             font-size: 16px;
-            margin-bottom: 30px;
             color: #555;
+            margin-left: 180px;
+        }
+
+        .receipt-header {
+            flex-grow: 1;
+            text-align: center;
+            font-size: 16px;
+            color: blue;
+            margin: 0;
+        }
+
+        button {
+            background-color: #5E8A75;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 16px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #4a705e;
         }
 
         .receipt-details {
@@ -423,6 +450,16 @@ if (!$_err) {
         .footer a:hover {
             text-decoration: underline;
         }
+
+        button {
+            background-color: #5E8A75;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 16px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
     </style>
 </head>
 
@@ -430,10 +467,14 @@ if (!$_err) {
 
     <div class="receipt-container">
         <div class="receipt-header">
-            Order Receipt
+            <h1>Order Receipt</h1>
         </div>
-        <div class="receipt-subheader">
-            Thank you for your order! Below are your order details.
+
+        <div class="receipt-subheader-container">
+            <div class="receipt-subheader">
+                Thank you for your order! Below are your order details.
+            </div>
+            <button onclick="window.location.href='download_receipt.php'">Download PDF</button>
         </div>
 
         <div class="receipt-details">
@@ -479,8 +520,6 @@ if (!$_err) {
         </div>
 
         <div class="footer">
-            We appreciate your business! If you have any questions, please contact us.
-            <br>
             <a href="../index.php">Back to Homepage</a>
         </div>
     </div>
