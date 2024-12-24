@@ -5,9 +5,6 @@ if ($_SESSION['member'] == null) {
     redirect('memberLogin.php');
 }
 
-
-
-
 $stm = $db->prepare('SELECT * FROM cart WHERE member_id = ?');
 $stm->execute([$_SESSION['member']['MEMBER_ID']]);
 $member = $stm->fetch();
