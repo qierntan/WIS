@@ -101,9 +101,9 @@ if (isset($_SESSION['Orders'])) {
         $db->commit();
         $_SESSION['Orders']['orderID'] = $orderID;
         $_SESSION['Orders']['orderDate'] = $orderDate;
-        $_SESSION['recipientName'] = '';
-        $_SESSION['recipientContact'] = '';
-        $_SESSION['recipientAddress'] = '';
+        unset($_SESSION['recipientName']);
+        unset($_SESSION['recipientContact']);
+        unset($_SESSION['recipientAddress']);
     } catch (Exception $e) {
         $db->rollBack();
         echo "Failed to update product stock: " . $e->getMessage();
