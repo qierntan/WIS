@@ -50,24 +50,81 @@ if (is_post()) {
         $stm->execute([$password, $id, $id]);
 
         temp('info', 'Password updated successfully');
-        redirect('memberLogin.php');
     }
 }
 
 // ----------------------------------------------------------------------------
 ?>
 
-<form method="post" class="form">
-    <label for="password">Password</label>
-    <?= html_password('password', 'maxlength="100"') ?>
-    <?= err('password') ?>
+<!DOCTYPE html>
+<html lang="en">
 
-    <label for="confirm">Confirm</label>
-    <?= html_password('confirm', 'maxlength="100"') ?>
-    <?= err('confirm') ?>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reset Password</title>
+    <link rel="stylesheet" href="../../css/resetPassword.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
 
-    <section>
-        <button>Submit</button>
-        <button type="reset">Reset</button>
-    </section>
-</form>
+<body>
+    <div class="container">
+        <h1>Reset Password</h1>
+
+        <!-- Show error messages if validation fails -->
+        <?php if (isset($_err['password'])): ?>
+            <div class="error-message"><?= $_err['password']; ?></div>
+        <?php endif; ?>
+        <?php if (isset($_err['confirm'])): ?>
+            <div class="error-message"><?= $_err['confirm']; ?></div>
+        <?php endif; ?>
+
+        <form method="POST" action="">
+            <div class="form-group">
+                <div class="input-icon">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" name="password" placeholder="&nbsp &nbsp &nbsp New Password" required maxlength="100">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <div class="input-icon">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" name="confirm" placeholder="&nbsp &nbsp &nbsp Confirm Password" required maxlength="100">
+                </div>
+            </div>
+
+            <div class="form-group full">
+                <button type="submit" class="submitButton">Submit</button>
+            </div>
+        </form>
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Select all input fields with icons
+            const inputs = document.querySelectorAll('.input-icon input');
+
+            inputs.forEach(input => {
+                // Get the icon that corresponds to the input field
+                const icon = input.previousElementSibling; // <i> tag
+
+                // Add event listener for input event
+                input.addEventListener('input', function () {
+                    if (input.value.trim() !== '') {
+                        icon.style.display = 'none'; // Hide the icon when typing
+                    } else {
+                        icon.style.display = 'inline-block'; // Show the icon when input is empty
+                    }
+                });
+
+                // Check if the input is autofilled and hide the icon
+                if (input.value.trim() !== '') {
+                    icon.style.display = 'none';
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>

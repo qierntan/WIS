@@ -60,7 +60,7 @@ if (isset($_GET['token'])) {
 
     // Verify token
     $query = "SELECT * FROM MEMBER WHERE VERIFY_TOKEN = ?";
-    $stmt = $db->prepare($query); // Use $db here
+    $stmt = $db->prepare($query);
     $stmt->execute([$token]);
     $user = $stmt->fetch(); // Use fetch() for PDO
 
