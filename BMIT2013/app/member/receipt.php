@@ -254,11 +254,12 @@ $body = '
         </div>';
 
 $stm = $db->prepare('
-        SELECT i.*, p.name, p.image, o.*
+        SELECT i.*, p.name, pi.image, o.*
         FROM orderitem AS i
         INNER JOIN product AS p ON i.product_ID = p.product_id
         INNER JOIN orders AS o ON i.order_id = o.ORDER_ID
-        WHERE i.order_id = ?
+        INNER JOIN productimage AS pi ON i.product_id = pi.product_id
+        WHERE i.order_id = ? AND pi.sequence = "head"
         ');
 
 $stm->execute([$orderID]);
@@ -446,11 +447,12 @@ if (!$_err) {
 
         <?php
         $stm = $db->prepare('
-        SELECT i.*, p.name, p.image, o.*
+        SELECT i.*, p.name, pi.image, o.*
         FROM orderitem AS i
         INNER JOIN product AS p ON i.product_ID = p.product_id
         INNER JOIN orders AS o ON i.order_id = o.ORDER_ID
-        WHERE i.order_id = ?
+        INNER JOIN productimage AS pi ON i.product_id = pi.product_id
+        WHERE i.order_id = ? AND pi.sequence = "head"
         ');
 
         $stm->execute([$orderID]);

@@ -2,7 +2,7 @@
 $_title = 'Check Out Page';
 include '../_head.php';
 
-if($_SESSION['chk-carts'] == null){
+if ($_SESSION['chk-carts'] == null) {
     redirect('/');
 }
 
@@ -17,7 +17,7 @@ if (is_post()) {
         $stm = $db->prepare('SELECT * FROM promotion WHERE code = ?');
         $stm->execute([$voucherCode]);
         $voucher = $stm->fetch();
-        if ($voucher) {
+        if ($voucher->STATUS == 'Available') {
             $_SESSION['voucherCode'] = $voucher->CODE;
             $_SESSION['voucherAmount'] = $voucher->DISCOUNT;
             redirect();
@@ -102,7 +102,7 @@ if (is_post()) {
         ";
         exit;
     }
-    
+
 
     if ($paymentMethod == 'Stripe') {
         echo "<script>
@@ -155,6 +155,7 @@ if (is_post()) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Checkout</title>
+    <link rel="icon" href="../images/logo.jpg" />
     <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
 
     <style>
@@ -335,10 +336,12 @@ if (is_post()) {
                         <?php foreach ($_SESSION['chk-carts'] as $item) : ?>
                             <?php
                             $stm = $db->prepare('
-                            SELECT i.*, p.name, p.image, p.countinstock, p.price
-                            FROM cartitem AS i, product AS p
-                            WHERE i.product_ID = p.product_id 
-                            AND i.cartitem_id = ?
+                            SELECT i.*, p.name, pi.image, p.countinstock, p.price
+                            FROM cartitem AS i
+                            JOIN product AS p ON i.product_ID = p.product_id
+                            JOIN productimage AS pi ON p.product_id = pi.product_id
+                            WHERE i.cartitem_id = ? 
+                            AND pi.sequence = "head"
                             ');
                             $stm->execute([$item]);
                             $arr = $stm->fetch();
@@ -499,7 +502,7 @@ if (is_post()) {
 
         var pStatus = document.getElementById("status").value;
         if (pStatus === "voucherCodeError") {
-            swal("Sorry", "Invalid voucher code.", "error");
+            swal("Sorry", "Invalid voucher code or voucher not available.", "error");
         }
 
         <?php unset($_SESSION['statusMessage']); ?>

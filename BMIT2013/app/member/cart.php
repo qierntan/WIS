@@ -273,11 +273,12 @@ if (is_post()) {
                 <tbody>
                     <?php
                     $stm = $db->prepare('
-                        SELECT i.*, p.name, p.image, p.countinstock, p.price
-                        FROM cartitem AS i, product AS p
-                        WHERE i.product_ID = p.product_id 
-                        AND i.cart_id = ?
-                        ');
+                    SELECT i.*, p.name, pi.image, p.countinstock, p.price
+                    FROM cartitem AS i
+                    JOIN product AS p ON i.product_ID = p.product_id
+                    JOIN productimage AS pi ON p.product_id = pi.product_id
+                    WHERE i.cart_id = ? AND pi.sequence = "head"
+                ');
                     $stm->execute([$member->CART_ID]);
                     $arr = $stm->fetchAll();
                     ?>

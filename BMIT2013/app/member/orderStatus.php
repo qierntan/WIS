@@ -5,7 +5,6 @@ include '../_head.php';
 
 <?php
 if (is_post()) {
-
     if (post('orderDeliveredID')) {
         $orderID = req('orderDeliveredID');
         $stm = $db->prepare('
@@ -34,11 +33,12 @@ if (is_post()) {
 
         // Fetch order items using the order number
         $stm = $db->prepare('
-        SELECT i.*, p.name, p.image, o.*
+        SELECT i.*, p.name, pi.image, o.*
         FROM orderitem AS i
         INNER JOIN product AS p ON i.product_ID = p.product_id
         INNER JOIN orders AS o ON i.order_id = o.ORDER_ID
-        WHERE i.order_id = ?
+        INNER JOIN productimage AS pi ON i.product_id = pi.product_id
+        WHERE i.order_id = ? AND pi.sequence = "head"
     ');
         $stm->execute([$orderNumber]);
         $orderItems = $stm->fetchAll();
@@ -319,6 +319,7 @@ if (is_post()) {
                     <th>Total Price</th>
                     <th>PAYMENT METHOD</th>
                     <th>ORDER DATE</th>
+                    <th>COURIER SERVICE</th>
                     <th>STATUS</th>
                     <th>Cancel Order Status</th>
                     <th>Details</th>
@@ -350,6 +351,11 @@ if (is_post()) {
                             <td><?= number_format($i->TOTALAMOUNT, 2); ?></td>
                             <td><?= htmlspecialchars($i->PAYMENTMETHOD); ?></td>
                             <td><?= htmlspecialchars($date); ?></td>
+                            <?php if ($i->COURIERSERVICE != null): ?>
+                            <td><?= htmlspecialchars($i->COURIERSERVICE); ?></td>
+                            <?php else: ?>
+                                <td>-</td>
+                            <?php endif; ?>
                             <?php if ($i->CANCELSTATUS == "Requested" || $i->CANCELSTATUS == "Approve"): ?>
                                 <td>-</td>
                             <?php else: ?>
