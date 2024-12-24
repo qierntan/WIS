@@ -12,31 +12,33 @@ if ($_SESSION['member'] == null) {
 }
 
 if (is_post()) {
-    if (post('submitDeliveryDetails')) {
-        $name = req('name');
-        $contact = req('contact');
-        $address = req('address');
-        $_SESSION['recipientName'] = $name;
-        $_SESSION['recipientContact'] = $contact;
-        $_SESSION['recipientAddress'] = $address;
-        redirect();
-    }
-
-    if (isset($_POST['submitVoucher']) && $_POST['submitVoucher'] == 'Apply' || req('voucher')) {
-        $voucherCode = req('voucher');
-        $stm = $db->prepare('SELECT * FROM promotion WHERE code = ?');
-        $stm->execute([$voucherCode]);
-        $voucher = $stm->fetch();
-        if ($voucher->STATUS == 'Available') {
-            $_SESSION['voucherCode'] = $voucher->CODE;
-            $_SESSION['voucherAmount'] = $voucher->DISCOUNT;
+    if(!isset($_POST['payButton'])){
+        if (isset($_POST['submitDeliveryDetails'])) {
+            $name = req('name');
+            $contact = req('contact');
+            $address = req('address');
+            $_SESSION['recipientName'] = $name;
+            $_SESSION['recipientContact'] = $contact;
+            $_SESSION['recipientAddress'] = $address;
             redirect();
-        } else {
-            $_errMessage = "voucherCodeError";
-            $_SESSION['statusMessage'] = $_errMessage;
-            $_SESSION['voucherCode'] = "";
-            $_SESSION['voucherAmount'] = 0;
-            redirect();
+        }
+    
+        if (isset($_POST['submitVoucher']) || req('voucher')) {
+            $voucherCode = req('voucher');
+            $stm = $db->prepare('SELECT * FROM promotion WHERE code = ?');
+            $stm->execute([$voucherCode]);
+            $voucher = $stm->fetch();
+            if ($voucher->STATUS == 'Available') {
+                $_SESSION['voucherCode'] = $voucher->CODE;
+                $_SESSION['voucherAmount'] = $voucher->DISCOUNT;
+                redirect();
+            } else {
+                $_errMessage = "voucherCodeError";
+                $_SESSION['statusMessage'] = $_errMessage;
+                $_SESSION['voucherCode'] = "";
+                $_SESSION['voucherAmount'] = 0;
+                redirect();
+            }
         }
     }
 
@@ -286,7 +288,7 @@ if (is_post()) {
                 <input type="hidden" name="totalFee" id="total-hidden" value="">
             </div>
 
-            <button class="payment-button" id="payButton" type="submit">
+            <button class="payment-button" id="payButton" type="submit" name="payButton">
                 Pay Now
             </button>
 
@@ -363,8 +365,8 @@ if (is_post()) {
 
         function handleVoucherKeyPress(event) {
             if (event.key === 'Enter') {
-                event.preventDefault(); 
-                document.querySelector('form').submit(); 
+                event.preventDefault();
+                document.querySelector('form').submit();
             }
         }
 
