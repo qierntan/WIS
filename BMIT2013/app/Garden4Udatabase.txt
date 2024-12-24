@@ -34,11 +34,19 @@ CREATE TABLE `PRODUCT` (
    `PRODUCT_ID` VARCHAR(10) NOT NULL PRIMARY KEY,
    `NAME` VARCHAR(80),
    `PRODTYPE` VARCHAR(15),
-   `IMAGE` longblob,
    `DESCRIPTION` VARCHAR(255),
    `PRICE` DOUBLE,
    `PRODUCTSOLD` INT DEFAULT 0,
    `COUNTINSTOCK` INT DEFAULT 0
+);
+
+CREATE TABLE `PRODUCTIMAGE` (
+   `IMAGE_ID` VARCHAR(10) NOT NULL PRIMARY KEY,
+   `PRODUCT_ID` VARCHAR(10),
+   `IMAGE` longblob,
+   `SEQUENCE` int NOT NULL AUTO_INCREMENT UNIQUE KEY,
+   FOREIGN KEY (`PRODUCT_ID`) REFERENCES `PRODUCT`
+   (`PRODUCT_ID`)
 );
 
 CREATE TABLE `CART` (
@@ -125,18 +133,18 @@ CREATE TABLE `TOKEN` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- Insert data into `PRODUCT` table
-INSERT INTO `PRODUCT` (`PRODUCT_ID`, `NAME`, `PRODTYPE`, `IMAGE`, `DESCRIPTION`, `PRICE`, `PRODUCTSOLD`, `COUNTINSTOCK`) VALUES
-('P001', 'Asparagus High Rise', 'seeds', NULL, '1 g = 56 seeds.', 5.00, 0, 50),
-('P002', 'GE Grade A Water Convolvulus', 'seeds', NULL, '1 g = 24 seeds.', 5.00, 0, 50),
-('P003', 'Wrap Headed Mustard', 'seeds', NULL, '1 g = 526 seeds.', 5.00, 0, 50),
-('P004', 'F1 Mask Melon Sun Shine Sweet', 'seeds', NULL, '1 g = 55 seeds.', 5.00, 0, 50),
-('P005', 'American Coriander', 'seeds', NULL, '1 g = 109-115 seeds.', 5.00, 0, 50),
-('P006', 'Local Semi Red Rounded Leaf Amaranth', 'seeds', NULL, '1 g = 2000 seeds.', 5.00, 0, 50),
-('P007', 'Curly Dwarf Pak Choy', 'seeds', NULL, '1 g = 333 seeds.', 5.00, 0, 50),
-('P008', 'F1 Cluster Red Short Chilli', 'seeds', NULL, '1 g = 215 seeds.', 5.00, 0, 50),
-('P009', 'Red Flower French Bean', 'seeds', NULL, '1 g = 4 seeds.', 5.00, 0, 50),
-('P010', 'F1 Cauliflower Lowland', 'seeds', NULL, '1 g = 217 seeds.', 5.00, 0, 50),
-('P011', 'Wooden Axe', 'tools', NULL, 'Used for light splitting, chopping, driving tent pegs.', 15.00, 0, 50),
-('P012', 'Basic Trowel', 'tools', NULL, 'For planting and transplanting. Hanging hole for easy storage.', 8.00, 0, 50);
+INSERT INTO `PRODUCT` (`PRODUCT_ID`, `NAME`, `PRODTYPE`, `DESCRIPTION`, `PRICE`, `PRODUCTSOLD`, `COUNTINSTOCK`) VALUES
+('P001', 'Asparagus High Rise', 'seeds', '1 g = 56 seeds.', 5.00, 0, 50),
+('P002', 'GE Grade A Water Convolvulus', 'seeds', '1 g = 24 seeds.', 5.00, 0, 50),
+('P003', 'Wrap Headed Mustard', 'seeds', '1 g = 526 seeds.', 5.00, 0, 50),
+('P004', 'F1 Mask Melon Sun Shine Sweet', 'seeds', '1 g = 55 seeds.', 5.00, 0, 50),
+('P005', 'American Coriander', 'seeds', '1 g = 109-115 seeds.', 5.00, 0, 50),
+('P006', 'Local Semi Red Rounded Leaf Amaranth', 'seeds', '1 g = 2000 seeds.', 5.00, 0, 50),
+('P007', 'Curly Dwarf Pak Choy', 'seeds', '1 g = 333 seeds.', 5.00, 0, 50),
+('P008', 'F1 Cluster Red Short Chilli', 'seeds', '1 g = 215 seeds.', 5.00, 0, 50),
+('P009', 'Red Flower French Bean', 'seeds', '1 g = 4 seeds.', 5.00, 0, 50),
+('P010', 'F1 Cauliflower Lowland', 'seeds', '1 g = 217 seeds.', 5.00, 0, 50),
+('P011', 'Wooden Axe', 'tools', 'Used for light splitting, chopping, driving tent pegs.', 15.00, 0, 50),
+('P012', 'Basic Trowel', 'tools', 'For planting and transplanting. Hanging hole for easy storage.', 8.00, 0, 50);
 
 
