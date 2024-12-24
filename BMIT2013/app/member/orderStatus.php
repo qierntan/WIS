@@ -1,5 +1,4 @@
 <?php
-require '../_base.php';
 $_title = 'Order Status Page';
 include '../_head.php';
 ?>
@@ -7,7 +6,17 @@ include '../_head.php';
 <?php
 if (is_post()) {
 
-    if (isset($_POST['reviewView'])) {
+    if (post('orderDeliveredID')) {
+        $orderID = req('orderDeliveredID');
+        $stm = $db->prepare('
+        UPDATE orders
+        SET STATUS = "Order Received"
+        WHERE order_id = ?
+        ');
+        $stm->execute([$orderID]);
+    }
+
+    if (post('reviewView')) {
         $reviewid = req('reviewView');
 
         // Fetch order items using the order number
@@ -35,7 +44,7 @@ if (is_post()) {
         $orderItems = $stm->fetchAll();
     }
 
-    if (isset($_POST['cancel'])) {
+    if (post('cancel')) {
         $orderNumber = req('orderNum');
         $stm = $db->prepare('
     UPDATE orders
@@ -313,7 +322,7 @@ if (is_post()) {
                     <th>STATUS</th>
                     <th>Cancel Order Status</th>
                     <th>Details</th>
-                    <th>Review</th>
+                    <th>Action</th>
                     <th></th>
                 </tr>
             </thead>
@@ -360,9 +369,9 @@ if (is_post()) {
                                 <td>
                                     Rejected
                                 </td>
-                            <?php elseif ($i->CANCELSTATUS == "Approve"): ?>
+                            <?php elseif ($i->CANCELSTATUS == "Approved"): ?>
                                 <td>
-                                    Apprroved
+                                    Approved
                                 </td>
                             <?php else: ?>
                                 <td>-</td>
@@ -384,7 +393,7 @@ if (is_post()) {
 
                                 <!-- Review Button (Make or View Rate) -->
                                 <?php if ($review): ?>
-                                    <?php if ($review->REVIEWSTATUS == "Approve"): ?>
+                                    <?php if ($review->REVIEWSTATUS == "Approved"): ?>
                                         <form method="POST">
                                             <td>
                                                 <input type="hidden" name="reviewView" value="<?= htmlspecialchars($review->REVIEW_ID); ?>" />
@@ -397,7 +406,7 @@ if (is_post()) {
                                         </td>
                                     <?php elseif ($review->REVIEWSTATUS == "Decline"): ?>
                                         <td>
-                                            Rejected
+                                            Review has been rejected
                                         </td>
                                     <?php endif; ?>
                                 <?php else: ?>
@@ -405,6 +414,13 @@ if (is_post()) {
                                         <button type="button" onclick="openReviewModal('<?= htmlspecialchars($i->ORDER_ID); ?>')">Make Review</button>
                                     </td>
                                 <?php endif; ?>
+                            <?php elseif ($i->STATUS === 'Parcel has been delivered'): ?>
+                                <form method="POST" onsubmit="return confirmReceived();">
+                                    <td>
+                                        <input type="hidden" name="orderDeliveredID" value="<?= htmlspecialchars($i->ORDER_ID); ?>" />
+                                        <button type="submit" class="checkout-btn" title="Confirm Received">Confirm Received</button>
+                                    </td>
+                                </form>
                             <?php else: ?>
                                 <td style="padding-left: 38px;">-</td>
                             <?php endif; ?>
@@ -655,6 +671,10 @@ if (is_post()) {
         function confirmCancel() {
             var confirmed = window.confirm("Are you sure you want to cancel this order?");
             return confirmed;
+        }
+
+        function confirmReceived() {
+            return confirm("Confirm you have received the order in good condition?");
         }
     </script>
 

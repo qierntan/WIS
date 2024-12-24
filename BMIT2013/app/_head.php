@@ -1,10 +1,19 @@
 <?php
 session_start();  // Ensure session is started
+require '_base.php';
+if (isset($_SESSION['member']['MEMBER_ID'])) {
+    if (is_exists($_SESSION['member']['MEMBER_ID'], 'CART', 'MEMBER_ID') == false) {
+        $stm1 = $db->prepare('INSERT INTO CART (CART_ID, MEMBER_ID) VALUES (?, ?)');
+        $cart_id = 'C' . str_pad(rand(0, 9999), 4, '0', STR_PAD_LEFT);
+        $memberId = $_SESSION['member']['MEMBER_ID'];
+        $stm1->execute([$cart_id,  $memberId]);
+    }
+}
+
 ?>
 
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
