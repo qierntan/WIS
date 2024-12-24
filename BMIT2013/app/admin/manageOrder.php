@@ -7,6 +7,61 @@ include 'sideBar.php';
 
 <?php
 
+if(post('orderID_ReviewStatus')){
+    if(post('ApproveReview')){
+        $reviewStatus = 'Approved';
+
+    }else if(post('DeclineReview')){
+        $reviewStatus = 'Decline';
+    }
+
+    $orderNumber = req('orderID_ReviewStatus');
+    $stm = $db->prepare('
+    UPDATE review
+    SET REVIEWSTATUS = ?
+    WHERE order_id = ?
+    ');
+    $stm->execute([$reviewStatus, $orderNumber]);
+}
+
+if(post('orderID_cancelStatus')){
+    if(post('ApproveCancel')){
+        $status = '-';
+        $cancelStatus = 'Approved';
+
+    }else if('DECLINECancel'){
+        $status = 'Processing';
+        $cancelStatus = 'Decline';
+    }
+
+    $orderNumber = req('orderID_cancelStatus');
+    $stm = $db->prepare('
+    UPDATE orders
+    SET STATUS = ?, CANCELSTATUS = ?
+    WHERE order_id = ?
+    ');
+    $stm->execute([$status, $cancelStatus, $orderNumber]);
+}
+
+if (post('orderID_status')) {
+    if (post('Processing')) {
+        $status = 'Processing';
+    } else if (post('Packing')) {
+        $status = 'Packing';
+    } else if (post('Delivery')) {
+        $status = 'Parcel has been delivered';
+    }
+
+    $orderNumber = req('orderID_status');
+    $stm = $db->prepare('
+    UPDATE orders
+    SET STATUS = ?
+    WHERE order_id = ?
+    ');
+    $stm->execute([$status, $orderNumber]);
+}
+
+
 if ((post('orderNumber'))) {
     $orderNumber = req('orderNumber');
 
@@ -135,7 +190,7 @@ if ((post('orderNumber'))) {
             gap: 10px;
         }
 
-        .action-buttons a {
+        .action-buttons button {
             flex-grow: 1;
             padding: 8px 15px;
             background-color: #007bff;
@@ -149,12 +204,12 @@ if ((post('orderNumber'))) {
             cursor: pointer;
         }
 
-        .action-buttons a:hover {
+        .action-buttons button:hover {
             background-color: #0056b3;
             transform: scale(1.05);
         }
 
-        .action-buttons a:last-child {
+        .action-buttons button:last-child {
             flex-grow: 0;
             padding: 8px 15px;
         }
@@ -298,26 +353,36 @@ if ((post('orderNumber'))) {
                                     <td><?= $i->PAYMENTMETHOD ?></td>
                                     <td><?= htmlspecialchars($date); ?></td>
                                     <td><?= $i->STATUS ?></td>
+                                    <?php if ($i->STATUS != 'Order Received' && $i->CANCELSTATUS != 'Approved'
+                                    && $i->CANCELSTATUS != 'Requested'): ?>
                                     <td class="action-buttons">
                                         <form method="post">
-                                    <button type="submit" class="" name="Processing" value="Processing" >Processing</button>
-                                    <button type="submit" class="" name="Packing" value="Packing" >Packing</button>
-                                    <button type="submit" class="" name="Delivery" value="Delivery" >Out of Delivery</button>
+                                            <input type="hidden" name="orderID_status" value="<?= htmlspecialchars($i->ORDER_ID); ?>" />
+                                            <button type="submit" class="button" name="Processing" value="Processing">Processing</button>
+                                            <button type="submit" class="button" name="Packing" value="Packing">Packing</button>
+                                            <button type="submit" class="button" name="Delivery" value="Delivery">Out of Delivery</button>
                                         </form>
                                     </td>
-                                    <?php if ($i->CANCELSTATUS != null): ?>
-                                    <td><?= $i->CANCELSTATUS ?></td>
                                     <?php else: ?>
                                         <td>-</td>
                                     <?php endif ?>
                                     <?php if ($i->CANCELSTATUS != null): ?>
+                                        <td><?= $i->CANCELSTATUS ?></td>
+                                    <?php else: ?>
+                                        <td>-</td>
+                                    <?php endif ?>
+                                    <?php if ($i->CANCELSTATUS != null && $i->STATUS != 'Order Received'): ?>
                                         <td class="action-buttons">
-                                            <a href="ManageOrder.php?orderNumber=<?= $i->ORDER_ID ?>&action=ApproveCancel">Approve</a>
-                                            <a href="ManageOrder.php?orderNumber=<?= $i->ORDER_ID ?>&action=DeclineCancel">Decline</a>
+                                            <form method="post">
+                                                <input type="hidden" name="orderID_cancelStatus" value="<?= htmlspecialchars($i->ORDER_ID); ?>" />
+                                                <button type="submit" class="button" name="ApproveCancel" value="ApproveCancel">Approve</button>
+                                                <button type="submit" class="button" name="DeclineCancel" value="DeclineCancel">Decline</button>
+                                            </form>
                                         </td>
                                     <?php else: ?>
                                         <td>-</td>
                                     <?php endif ?>
+                                    
                                     <?php
                                     $stm = $db->prepare('
                                     SELECT * FROM review
@@ -333,15 +398,22 @@ if ((post('orderNumber'))) {
                                     <?php endif ?>
                                     <?php if ($r): ?>
                                         <?php if ($r->REVIEWSTATUS != null): ?>
+                                            <?php if ($i->CANCELSTATUS != 'Approved' && $i->STATUS == 'Order Received'): ?>
                                             <td class="action-buttons">
-                                                <a href="ManageOrder.php?orderNumber=<?= $i->ORDER_ID ?>&action=ApproveReview">Approve</a>
-                                                <a href="ManageOrder.php?orderNumber=<?= $i->ORDER_ID ?>&action=DeclineReview">Decline</a>
+                                                <form method="post">
+                                                    <input type="hidden" name="orderID_ReviewStatus" value="<?= htmlspecialchars($i->ORDER_ID); ?>" />
+                                                    <button type="submit" class="button" name="ApproveReview" value="Processing">Approve</button>
+                                                    <button type="submit" class="button" name="DeclineReview" value="Packing">Decline</button>
+                                                </form>
                                             </td>
-
+                                            <?php else: ?>
+                                        <td>-</td>
+                                    <?php endif ?>
                                         <?php endif ?>
                                     <?php else: ?>
                                         <td>-</td>
                                     <?php endif ?>
+                                    
                                 </tr>
                             <?php endforeach; ?>
                         <?php else: ?>

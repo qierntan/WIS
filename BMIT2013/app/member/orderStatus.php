@@ -369,9 +369,9 @@ if (is_post()) {
                                 <td>
                                     Rejected
                                 </td>
-                            <?php elseif ($i->CANCELSTATUS == "Approve"): ?>
+                            <?php elseif ($i->CANCELSTATUS == "Approved"): ?>
                                 <td>
-                                    Apprroved
+                                    Approved
                                 </td>
                             <?php else: ?>
                                 <td>-</td>
@@ -393,7 +393,7 @@ if (is_post()) {
 
                                 <!-- Review Button (Make or View Rate) -->
                                 <?php if ($review): ?>
-                                    <?php if ($review->REVIEWSTATUS == "Approve"): ?>
+                                    <?php if ($review->REVIEWSTATUS == "Approved"): ?>
                                         <form method="POST">
                                             <td>
                                                 <input type="hidden" name="reviewView" value="<?= htmlspecialchars($review->REVIEW_ID); ?>" />
@@ -406,7 +406,7 @@ if (is_post()) {
                                         </td>
                                     <?php elseif ($review->REVIEWSTATUS == "Decline"): ?>
                                         <td>
-                                            Rejected
+                                            Review has been rejected
                                         </td>
                                     <?php endif; ?>
                                 <?php else: ?>
