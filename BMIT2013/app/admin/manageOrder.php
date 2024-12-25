@@ -208,7 +208,7 @@ $arr = $stm->fetchAll();
                 <form method="GET" class="filter-form">
                     <!---- Search Bar -->
                     <div class="filter-field search-bar">
-                        <input type="text" name="keyword" placeholder="Search by Order Number or Member Name" value="<?php echo isset($_SESSION['adminSearch']) ? $_SESSION['adminSearch'] : ''; ?>" />
+                        <input type="text" name="keyword" placeholder="Enter Order Number or Member Name" value="<?php echo isset($_SESSION['adminSearch']) ? $_SESSION['adminSearch'] : ''; ?>" />
                     </div>
                     <!------ Order Status Filter -->
                     <div class="filter-field">
