@@ -1,0 +1,130 @@
+<?php
+session_start();  // Start the session
+require_once '../_base.php';  // Include database connection
+
+// Check if cookies are set and autofill the fields
+$rememberedEmail = isset($_COOKIE['remember_email']) ? $_COOKIE['remember_email'] : '';
+$rememberedPassword = isset($_COOKIE['remember_password']) ? $_COOKIE['remember_password'] : '';
+
+if (isset($_POST['login'])) {
+    $email = $_POST['email'];
+    $password = $_POST['password'];
+    $recaptchaResponse = $_POST['g-recaptcha-response']; // Get the reCAPTCHA response
+
+    // Verify the reCAPTCHA response
+    $recaptchaSecret = '6LdngJsqAAAAACps0_JYSsi91Tx4P_jxH8fKEHJM'; // Replace with your reCAPTCHA secret key
+    $recaptchaVerification = file_get_contents("https://www.google.com/recaptcha/api/siteverify?secret=$recaptchaSecret&response=$recaptchaResponse");
+    $recaptchaResult = json_decode($recaptchaVerification);
+
+    // Check if the reCAPTCHA was successful
+    if ($recaptchaResult->success) {
+        // If reCAPTCHA is verified, proceed with the login check       
+        $query = "SELECT * FROM ADMIN WHERE EMAIL = ? AND ROLE IN ('Admin', 'Superadmin')";
+        $stmt = $db->prepare($query);
+        $stmt->execute([$email]);
+
+        $user = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        // If user exists and password matches
+        if ($user && $password === $user['PASSWORD']) { // Adjust based on your password storage (plain/hash)
+            $_SESSION['admin'] = $user; // Store session for logged-in admin
+
+            // Set "Remember Me" cookie if checked
+            if (isset($_POST['remember_me']) && $_POST['remember_me'] == 'on') {
+                // Set cookies for email and password
+                setcookie('remember_email', $email, time() + (30 * 24 * 60 * 60), "/");  // Expires in 30 days
+                setcookie('remember_password', $password, time() + (30 * 24 * 60 * 60), "/");  // Expires in 30 days
+            }
+
+            // Redirect to the unified dashboard
+            header("Location: adminDashboard.php");
+            exit();
+        } else {
+            $loginError = "Invalid email or password.";
+        }
+    } else {
+        // If reCAPTCHA failed
+        $loginError = "Please verify that you are not a robot.";
+    }
+}
+?>
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login</title>
+    <link rel="stylesheet" href="../css/login.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert/dist/sweetalert.min.js"></script>
+    <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+</head>
+
+<body>
+    <div class="container">
+        <h1>Admin Login</h1>
+
+        <!-- Show error message if login fails -->
+        <?php if (isset($loginError)): ?>
+            <script>
+                swal("Error", "<?= $loginError; ?>", "error");
+            </script>
+        <?php endif; ?>
+
+        <form method="POST" action="">
+            <div class="form-group">
+                <div class="input-icon">
+                    <i class="fas fa-envelope"></i>
+                    <input type="email" name="email" placeholder="&nbsp &nbsp &nbsp Email"
+                        value="<?= htmlspecialchars($rememberedEmail); ?>" required>
+                </div>
+            </div>
+            <div class="form-group">
+                <div class="input-icon">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" name="password" placeholder="&nbsp &nbsp &nbsp Password"
+                        value="<?= htmlspecialchars($rememberedPassword); ?>" required>
+                </div>
+            </div>
+
+            <div class="form-group inline-options">
+                <label>
+                    <input type="checkbox" name="remember_me" <?= isset($_COOKIE['remember_email']) ? 'checked' : ''; ?> /> Remember Me
+                </label>
+                <p class="forgot-password">
+                    <a href="/admin/forgotpassword.php" style="margin-left: auto;">Forgot Password?</a>
+                </p>
+            </div>
+
+            <div class="form-group">
+                <div class="g-recaptcha" data-sitekey="6LdngJsqAAAAAGNAJkWLSYVsuoG2wAY5q0O9JsgC"
+                    style="margin-right:95px;"></div>
+            </div>
+            <div class="form-group full">
+                <button type="submit" name="login" class="loginButton">Login</button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const inputs = document.querySelectorAll('.input-icon input');
+
+            inputs.forEach(input => {
+                const icon = input.previousElementSibling; // <i> tag
+
+                input.addEventListener('input', function () {
+                    icon.style.display = input.value.trim() === '' ? 'inline-block' : 'none';
+                });
+
+                if (input.value.trim() !== '') {
+                    icon.style.display = 'none';
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>

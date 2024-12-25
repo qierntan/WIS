@@ -31,9 +31,9 @@ if (is_post()) {
         $token_id = uniqid('reset_'); // Or any other method for generating a unique token ID
         $expire = date('Y-m-d H:i:s', strtotime('+1 hour')); // Set token expiry time
 
-        // Insert the token into the TOKEN table
+        // Insert the token into the MEMBERTOKEN table
         $stmt = $db->prepare('
-            INSERT INTO TOKEN (ID, EXPIRE, MEMBER_ID) 
+            INSERT INTO MEMBERTOKEN (ID, EXPIRE, MEMBER_ID) 
             VALUES (?, ?, ?)
         ');
         $stmt->execute([$token_id, $expire, $member_id]);
