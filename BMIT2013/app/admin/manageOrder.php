@@ -4,7 +4,6 @@ require '../_base.php';
 $manageOrder = "active";
 include 'sideBar.php';
 
-// Handle POST request for updating order status
 if (is_post()) {
     if (post('orderID_COURIERSERVICE')) {
         if (post('J&T')) {
@@ -92,18 +91,17 @@ if (is_post()) {
 }
 
 $keyword = $_SESSION['adminSearch'] ?? '';
-$date = $_SESSION['searchDate'] ?? '';  
+$date = $_SESSION['searchDate'] ?? '';
 $status = $_SESSION['filterOrderStatus'] ?? '';
 
-// Handle GET request and update session variables
 if (is_get()) {
     $keyword = req('keyword') ?? '';
-    $status = req('OrderStatus') ?? 'All';  // Default to "All"
+    $status = req('OrderStatus') ?? 'All';
     $date = req('orderDate') ?? '';
 
     $_SESSION['adminSearch'] = $keyword;
     $_SESSION['filterOrderStatus'] = $status;
-    $_SESSION['searchDate'] = $date;  // Fixed the typo
+    $_SESSION['searchDate'] = $date;
 }
 
 
@@ -123,8 +121,8 @@ if ($keyword) {
 }
 
 // Add filtering for order status if it exists
-if ($status && $status !== "All") {  // "All" should fetch all statuses
-    $query .= " AND o.STATUS = ?"; // Specify the table alias for STATUS
+if ($status && $status !== "All") {
+    $query .= " AND o.STATUS = ?";
     $params[] = $status;
 }
 
@@ -147,7 +145,6 @@ $arr = $stm->fetchAll();
 
 ?>
 
-
 <!DOCTYPE html>
 <html lang="en">
 
@@ -155,205 +152,11 @@ $arr = $stm->fetchAll();
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Manage Order Status</title>
+    <link rel="stylesheet" href="../css/manageOrder.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
-    <style>
-        a {
-            text-decoration: none;
-            color: blue;
-        }
-
-        a:active {
-            color: darkblue;
-        }
-
-        /* CONTENT */
-        #content {
-            position: relative;
-            width: calc(100% - 280px);
-            left: 280px;
-            transition: .3s ease;
-        }
-
-        /* MAIN */
-        #content main {
-            width: 100%;
-            padding: 36px 24px;
-            max-height: calc(100vh - 56px);
-            overflow-y: auto;
-        }
-
-        #content main .head-title {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            grid-gap: 16px;
-            flex-wrap: wrap;
-        }
-
-        #content main .head-title .left h1 {
-            font-size: 36px;
-            font-weight: 600;
-            margin-bottom: 10px;
-            color: black;
-        }
-
-        #content main .head-title .left .breadcrumb {
-            display: flex;
-            align-items: center;
-            grid-gap: 16px;
-        }
-
-        #content main .head-title .left .breadcrumb li {
-            color: black;
-        }
-
-        #content main .head-title .left .breadcrumb li a {
-            color: black;
-            pointer-events: none;
-        }
-
-        #content main .head-title .left .breadcrumb li a.active {
-            color: blue;
-            pointer-events: unset;
-        }
-
-        h1 {
-            text-align: center;
-            color: #333;
-        }
-
-        /* Table Design */
-        table {
-            width: 100%;
-            margin-top: 20px;
-            margin-bottom: 50px;
-            border-collapse: collapse;
-            font-family: Arial, sans-serif;
-        }
-
-        th,
-        td {
-            padding: 12px;
-            text-align: left;
-            white-space: nowrap;
-            border-bottom: 1px solid #ddd;
-        }
-
-        th {
-            color: #333;
-            font-weight: bold;
-        }
-
-
-        td {
-            color: #333;
-            font-size: 14px;
-        }
-
-        .action-buttons {
-            display: flex;
-            justify-content: space-between;
-            width: 100%;
-            gap: 10px;
-        }
-
-        .action-buttons button {
-            flex-grow: 1;
-            padding: 8px 15px;
-            background-color: #007bff;
-            color: white;
-            text-align: center;
-            border-radius: 5px;
-            text-decoration: none;
-            font-size: 14px;
-            transition: background-color 0.3s, transform 0.3s;
-            border: none;
-            cursor: pointer;
-        }
-
-        .action-buttons button:hover {
-            background-color: #0056b3;
-            transform: scale(1.05);
-        }
-
-        .action-buttons button:last-child {
-            flex-grow: 0;
-            padding: 8px 15px;
-        }
-
-        .search-container {
-            margin-top: 20px;
-            margin-left: auto;
-            width: 300px;
-        }
-
-        #orderSearch {
-            width: 100%;
-            padding: 10px;
-            border-radius: 5px;
-            border: 1px solid #ccc;
-            box-sizing: border-box;
-        }
-
-        .product-img {
-            width: 80px;
-            height: auto;
-            margin-right: 20px;
-            vertical-align: middle;
-        }
-
-        .modal {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background-color: rgba(0, 0, 0, 0.7);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            z-index: 1000;
-        }
-
-        .modal-content {
-            background-color: #fff;
-            padding: 30px;
-            border-radius: 10px;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-            text-align: center;
-            max-width: 700px;
-            width: 100%;
-            overflow-y: auto;
-            max-height: 80vh;
-        }
-
-
-        .close {
-            position: absolute;
-            top: 10px;
-            right: 10px;
-            cursor: pointer;
-        }
-
-        .checkout-btn {
-            border: none;
-            background: none;
-            color: black;
-            font-weight: bold;
-            text-decoration: none;
-            font-size: 16px;
-            cursor: pointer;
-        }
-
-        .checkout-btn:hover {
-            color: blue;
-            text-decoration: underline;
-        }
-    </style>
 </head>
 
 <body style="background-color: #EEEEEE">
-
     <section id="content">
         <main>
             <div class="head-title">
@@ -369,33 +172,40 @@ $arr = $stm->fetchAll();
                         </li>
                     </ul>
                 </div>
-
             </div>
 
             <!-- Search and Filter Form -->
-            <form method="GET">
-                <input type="text" name="keyword" placeholder="Search by Order ID, Member Name"
-                    value="<?php echo isset($_SESSION['adminSearch']) ? $_SESSION['adminSearch'] :  '' ?>">
-                <select name="OrderStatus">
-                    <option value="All" <?= (!isset($_SESSION['filterOrderStatus']) || $_SESSION['filterOrderStatus'] == "All") ? 'selected' : '' ?>>
-                        All
-                    </option>
-                    <?php
-                    $orderStatuses = ["Pending", "Processing", "Packing", "Parcel has been delivered", "Order Received"];
-
-                    foreach ($orderStatuses as $status): ?>
-                        <option value="<?= htmlspecialchars($status) ?>" <?= (isset($_SESSION['filterOrderStatus']) && $_SESSION['filterOrderStatus'] == $status) ? 'selected' : '' ?>>
-                            <?= htmlspecialchars(ucfirst($status)) ?>
-                        </option>
-                    <?php endforeach; ?>
-                </select>
-
-
-                <input type="date" name="orderDate" value="<?php echo isset($_SESSION['searchDate']) ? $_SESSION['searchDate'] : '' ?>">
-                <button type="submit">Search</button>
-            </form>
-
-
+            <div class="filter-container">
+                <form method="GET" class="filter-form">
+                    <div class="filter-field">
+                        <input
+                            type="text"
+                            name="keyword"
+                            placeholder="Search by Order Number or Member Name"
+                            value="<?php echo isset($_SESSION['adminSearch']) ? $_SESSION['adminSearch'] : ''; ?>" />
+                    </div>
+                    <div class="filter-field">
+                        <select name="OrderStatus">
+                            <option value="All" <?= (!isset($_SESSION['filterOrderStatus']) || $_SESSION['filterOrderStatus'] == "All") ? 'selected' : '' ?>>All</option>
+                            <?php
+                            $orderStatuses = ["Pending", "Processing", "Packing", "Parcel has been delivered", "Order Received"];
+                            foreach ($orderStatuses as $status): ?>
+                                <option value="<?= htmlspecialchars($status) ?>" <?= (isset($_SESSION['filterOrderStatus']) && $_SESSION['filterOrderStatus'] == $status) ? 'selected' : '' ?>>
+                                    <?= htmlspecialchars(ucfirst($status)) ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                    <div class="filter-field">
+                        <input
+                            type="date"
+                            name="orderDate"
+                            value="<?php echo isset($_SESSION['searchDate']) ? $_SESSION['searchDate'] : ''; ?>">
+                    </div>
+                    <button type="submit" class="filter-btn">Search</button>
+                </form>
+            </div>
+            
             <!-- Table Displaying Orders -->
             <div class="table-data">
                 <table id="orderTable">
@@ -414,7 +224,6 @@ $arr = $stm->fetchAll();
                             <th>COURIER SERVICE ACTION</th>
                             <th>REVIEW STATUS</th>
                             <th>REVIEW ACTION</th>
-
                         </tr>
                     </thead>
                     <tbody>
@@ -476,7 +285,8 @@ $arr = $stm->fetchAll();
                                     <?php if ($i->CANCELSTATUS == null || $i->CANCELSTATUS == 'Decline'): ?>
                                         <td class="action-buttons">
                                             <form method="post">
-                                                <input type="hidden" name="orderID_COURIERSERVICE" value="<?= htmlspecialchars($i->ORDER_ID); ?>" />
+                                                <input type="hidden" name="orderID_COURIERSERVICE"
+                                                    value="<?= htmlspecialchars($i->ORDER_ID); ?>" />
                                                 <button type="submit" class="button" name="J&T" value="J&T">J&T</button>
                                                 <button type="submit" class="button" name="NinjaVan" value="NinjaVan">Ninja Van</button>
                                             </form>
@@ -484,7 +294,6 @@ $arr = $stm->fetchAll();
                                     <?php else: ?>
                                         <td>-</td>
                                     <?php endif ?>
-
 
                                     <?php
                                     $stm = $db->prepare('
@@ -523,9 +332,6 @@ $arr = $stm->fetchAll();
                                 <td colspan="11">No Orders Found</td>
                             </tr>
                         <?php endif; ?>
-
-
-
                     </tbody>
                 </table>
             </div>
@@ -562,12 +368,10 @@ $arr = $stm->fetchAll();
         </main>
     </section>
 
-
     <script>
         // Show the modal when order data is available
         <?php if (isset($orderItems)): ?>
             document.getElementById('orderDetailsModal').style.display = 'flex';
-
         <?php endif; ?>
 
         // Close the modal when clicking the background (order-modal)

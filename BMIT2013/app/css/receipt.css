@@ -121,20 +121,19 @@ button:hover {
 }
 
 .footer a {
-    color: #007bff;
-    text-decoration: none;
+    display: inline-block; 
+    padding: 10px 20px; 
+    background-color: #5E8A75;
+    color: #fff; 
+    border: none; 
+    border-radius: 5px; 
+    text-decoration: none; 
+    font-size: 14px; 
+    transition: background-color 0.3s ease, transform 0.3s ease;
+    cursor: pointer; 
 }
 
 .footer a:hover {
-    text-decoration: underline;
-}
-
-button {
-    background-color: #5E8A75;
-    color: white;
-    border: none;
-    padding: 12px 24px;
-    font-size: 16px;
-    border-radius: 8px;
-    cursor: pointer;
+    background-color: #4a705e;
+    transform: scale(1.05); /* Slight zoom effect */
 }
