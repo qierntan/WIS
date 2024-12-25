@@ -27,7 +27,6 @@ if (is_post()) {
         $r = $stm->fetch();
     }
 
-
     if (isset($_POST['orderNumber'])) {
         $orderNumber = req('orderNumber');
 
@@ -47,14 +46,12 @@ if (is_post()) {
     if (post('cancel')) {
         $orderNumber = req('orderNum');
         $stm = $db->prepare('
-    UPDATE orders
-    SET CANCELSTATUS = "Requested", STATUS = "-"
-    WHERE order_id = ?
-');
+        UPDATE orders
+        SET CANCELSTATUS = "Requested", STATUS = "-"
+        WHERE order_id = ?
+        ');
         $stm->execute([$orderNumber]);
     }
-
-
 
     if (isset($_POST['rating'])) {
         // Sanitize the inputs
@@ -75,7 +72,6 @@ if (is_post()) {
 $keyword = req('keyword') ?? '';
 $orderStatus = req('OrderStatus') ?? 'All';
 $cancelStatus = req('OrderCancelStatus') ?? 'All';
-
 
 if (is_get()) {
     $keyword = req('keyword') ?? '';
@@ -133,8 +129,6 @@ $stm->execute($params);
 $arr = $stm->fetchAll();
 ?>
 
-
-
 <!DOCTYPE html>
 <html lang="en">
 
@@ -142,209 +136,13 @@ $arr = $stm->fetchAll();
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <link rel="stylesheet" href="../css/orderStatus.css">
     <title>Order Status</title>
-
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 0;
-            padding: 0;
-            background-color: #f5f5f5;
-            display: flex;
-            flex-direction: column;
-        }
-
-        h1 {
-            text-align: center;
-            color: #333;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 20px;
-            margin-bottom: 100px;
-        }
-
-        th,
-        td {
-            padding: 10px;
-            text-align: left;
-            border-bottom: 1px solid #ddd;
-        }
-
-        th {
-            background-color: #f2f2f2;
-        }
-
-        .product-img {
-            width: 80px;
-            height: auto;
-            margin-right: 20px;
-            vertical-align: middle;
-        }
-
-        .custom-breadcrumb {
-            text-align: center;
-            font-size: 14px;
-            color: black;
-            margin-bottom: 0px;
-        }
-
-        @media(max-width: 768px) {
-            .container {
-                padding: 10px;
-            }
-
-            .product-img {
-                width: 60px;
-                margin-right: 10px;
-            }
-        }
-
-        .search-container {
-            display: flex;
-            align-items: center;
-            width: 250px;
-            margin-left: auto;
-            padding: 0px;
-            border-radius: 5px;
-        }
-
-        .search-container .form-label {
-            margin-right: 10px;
-        }
-
-        .product-img {
-            width: 80px;
-            height: auto;
-            margin-right: 20px;
-            vertical-align: middle;
-        }
-
-        .order-modal {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background-color: rgba(0, 0, 0, 0.7);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            z-index: 1000;
-        }
-
-        .order-modal-content {
-            background-color: #fff;
-            padding: 30px;
-            border-radius: 10px;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-            text-align: center;
-            max-width: 500px;
-            width: 100%;
-            overflow-y: auto;
-            max-height: 80vh;
-        }
-
-        h2 {
-            font-size: 1.5rem;
-            margin-bottom: 20px;
-            color: #333;
-        }
-
-        textarea {
-            width: 100%;
-            height: 100px;
-            padding: 10px;
-            border: 1px solid #ddd;
-            border-radius: 5px;
-            margin-bottom: 20px;
-            font-size: 16px;
-        }
-
-        .star-rating {
-            display: flex;
-            justify-content: center;
-            margin-bottom: 20px;
-        }
-
-        .star-rating .star {
-            font-size: 30px;
-            color: #ddd;
-            cursor: pointer;
-            transition: color 0.3s;
-        }
-
-        .star-rating .star:hover,
-        .star-rating .star.selected {
-            color: #ffcc00;
-        }
-
-        .submit-btn {
-            background-color: #4CAF50;
-            color: #fff;
-            border: none;
-            padding: 12px 20px;
-            font-size: 16px;
-            border-radius: 5px;
-            cursor: pointer;
-        }
-
-        .submit-btn:hover {
-            background-color: #45a049;
-        }
-
-        /* Textarea Styling */
-        #viewdes {
-            width: 100%;
-            height: 100px;
-            padding: 10px;
-            margin-bottom: 20px;
-            border: 1px solid #ccc;
-            border-radius: 5px;
-            resize: none;
-            font-size: 14px;
-            color: #555;
-            background-color: #f9f9f9;
-            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
-            overflow-y: auto;
-        }
-
-        /* Star Rating Styling */
-        .viewstar-rating {
-            display: flex;
-            justify-content: center;
-            gap: 5px;
-        }
-
-        .viewstar {
-            font-size: 32px;
-            cursor: pointer;
-            transition: transform 0.2s ease;
-        }
-
-        .viewstar.yellow {
-            color: #FFD700;
-            /* Gold color */
-        }
-
-        .viewstar.gray {
-            color: #ccc;
-            /* Gray color */
-        }
-
-        .viewstar:hover {
-            transform: scale(1.2);
-        }
-    </style>
 </head>
 
 <body>
-
     <div class="container">
         <h1>Order Status</h1>
-
         <div class="custom-breadcrumb">
             Home / Order Status
         </div>
@@ -428,7 +226,7 @@ $arr = $stm->fetchAll();
                             <?php if ($i->STATUS == "Pending"): ?>
                                 <form method="post" onsubmit="return confirmCancel()">
                                     <input type="hidden" name="orderNum" value="<?= htmlspecialchars($i->ORDER_ID); ?>" />
-                                    <td><button type="submit" name="cancel" value="cancel">Cancel</button></td>
+                                    <td><button type="submit" name="cancel" value="cancel" class="cancel-btn">Cancel</button></td>
                                 </form>
                             <?php elseif ($i->CANCELSTATUS == "Requested"): ?>
                                 <td>
@@ -449,7 +247,7 @@ $arr = $stm->fetchAll();
                             <form method="POST">
                                 <td>
                                     <input type="hidden" name="orderNumber" value="<?= htmlspecialchars($i->ORDER_ID); ?>" />
-                                    <button type="submit" class="checkout-btn" title="View Order" style="margin-left: 16px;">&#8505;</button>
+                                    <button type="submit" class="details-btn" title="View Order" style="margin-left: 16px;">&#8505;</button>
                                 </td>
                             </form>
                             <?php if ($i->STATUS === 'Order Received'): ?>
@@ -466,7 +264,7 @@ $arr = $stm->fetchAll();
                                         <form method="POST">
                                             <td>
                                                 <input type="hidden" name="reviewView" value="<?= htmlspecialchars($review->REVIEW_ID); ?>" />
-                                                <button type="submit" class="checkout-btn" title="View Review">View Review</button>
+                                                <button type="submit" class="view-review-btn" title="View Review">View Review</button>
                                             </td>
                                         </form>
                                     <?php elseif ($review->REVIEWSTATUS == "Requested"): ?>
@@ -480,14 +278,14 @@ $arr = $stm->fetchAll();
                                     <?php endif; ?>
                                 <?php else: ?>
                                     <td>
-                                        <button type="button" onclick="openReviewModal('<?= htmlspecialchars($i->ORDER_ID); ?>')">Make Review</button>
+                                        <button type="button" class="make-review-btn" onclick="openReviewModal('<?= htmlspecialchars($i->ORDER_ID); ?>')">Make Review</button>
                                     </td>
                                 <?php endif; ?>
                             <?php elseif ($i->STATUS === 'Parcel has been delivered'): ?>
                                 <form method="POST" onsubmit="return confirmReceived();">
                                     <td>
                                         <input type="hidden" name="orderDeliveredID" value="<?= htmlspecialchars($i->ORDER_ID); ?>" />
-                                        <button type="submit" class="checkout-btn" title="Confirm Received">Confirm Received</button>
+                                        <button type="submit" class="confirm-btn" title="Confirm Received">Confirm Received</button>
                                     </td>
                                 </form>
                             <?php else: ?>
@@ -523,13 +321,9 @@ $arr = $stm->fetchAll();
                                 </td>
                             </tr>
                         <?php endif; ?>
-
-
-
                     <?php endif; ?>
                 <?php endif; ?>
             </tbody>
-
         </table>
 
         <!-------Order Details Model -->
@@ -562,7 +356,7 @@ $arr = $stm->fetchAll();
             </div>
         </div>
 
-        <!----Rating Model---->
+        <!----Make Review Model---->
         <div id="reviewModal" class="order-modal" style="display: none;">
             <div class="order-modal-content">
                 <span class="close-btn" onclick="closeReviewModal()">&times;</span>
@@ -583,8 +377,6 @@ $arr = $stm->fetchAll();
             </div>
         </div>
 
-
-
         <!-------View Review Model -->
         <div id="viewReviewModal" class="order-modal" style="display: none;">
             <div class="order-modal-content">
@@ -597,7 +389,7 @@ $arr = $stm->fetchAll();
                         disabled><?= $r->DESCRIPTION ?></textarea>
                     <div class="viewstar-rating">
                         <?php
-                        $rating = $r->RATING; // Assume $r->RATING is the rating value
+                        $rating = $r->RATING;
                         for ($i = 1; $i <= 5; $i++): ?>
                             <span
                                 class="viewstar <?= $i <= $rating ? 'yellow' : 'gray' ?>">
@@ -663,7 +455,6 @@ $arr = $stm->fetchAll();
             });
         });
 
-
         // Show the modal when order data is available
         <?php if (isset($orderItems)): ?>
             document.getElementById('orderModal').style.display = 'flex';
@@ -681,41 +472,38 @@ $arr = $stm->fetchAll();
             document.getElementById('orderModal').style.display = 'none';
         }
 
-
-        ////////////////////////////////////////////////////
         // Show the modal when View Review
         <?php if (isset($r)): ?>
             document.getElementById('viewReviewModal').style.display = 'flex';
         <?php endif; ?>
 
-        // Close the modal when clicking the background (order-modal)
+        // Close the modal when clicking the background (View Review modal)
         $('#viewReviewModal').on('click', function(e) {
             if (e.target === this) {
                 closeViewReviewModal();
             }
         });
 
-        // Close the modal function
+        // Close the View Review modal function
         function closeViewReviewModal() {
             document.getElementById('viewReviewModal').style.display = 'none';
         }
 
 
-        // Function to open the review modal with the order ID
+        // Function to open the make review modal with the order ID
         function openReviewModal(orderID) {
             document.getElementById('reviewModal').style.display = 'flex';
             document.getElementById('orderID').value = orderID; // Set order ID in the hidden input
         }
 
-
-        // Close the modal when clicking the background (review modal)
+        // Close the modal when clicking the background (make review modal)
         $('#reviewModal').on('click', function(e) {
             if (e.target === this) {
                 closeReviewModal();
             }
         });
 
-        // Function to close the review modal
+        // Function to close the make review modal
         function closeReviewModal() {
             document.getElementById('reviewModal').style.display = 'none';
             $('.star').css('color', 'gray');
@@ -734,13 +522,7 @@ $arr = $stm->fetchAll();
         }
     </script>
 
-    <script>
-
-    </script>
-
     <?php include '../_foot.php'; ?>
-
-
 </body>
 
 </html>
