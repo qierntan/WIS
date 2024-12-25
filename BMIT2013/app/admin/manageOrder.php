@@ -41,18 +41,20 @@ if (is_post()) {
         if (post('ApproveCancel')) {
             $status = '-';
             $cancelStatus = 'Approved';
+            $courierService = '-';
         } else if ('DECLINECancel') {
             $status = 'Processing';
             $cancelStatus = 'Decline';
+            $courierService = 'Pending';
         }
 
         $orderNumber = req('orderID_cancelStatus');
         $stm = $db->prepare('
         UPDATE orders
-        SET STATUS = ?, CANCELSTATUS = ?
+        SET STATUS = ?, CANCELSTATUS = ?, COURIERSERVICE = ?
         WHERE order_id = ?
         ');
-        $stm->execute([$status, $cancelStatus, $orderNumber]);
+        $stm->execute([$status, $cancelStatus, $courierService, $orderNumber]);
     }
 
     if (post('orderID_status')) {
@@ -94,18 +96,21 @@ $keyword = $_SESSION['adminSearch'] ?? '';
 $date = $_SESSION['searchDate'] ?? '';
 $status = $_SESSION['filterOrderStatus'] ?? '';
 $cancelStatus = $_SESSION['filterOrderCancelStatus'] ?? '';
+$courierServiceStatus = $_SESSION['filterOrderCourierServiceStatus'] ?? '';
 $reviewStatus = $_SESSION['filterOrderReviewStatus'] ?? '';
 
 if (is_get()) {
     $keyword = req('keyword') ?? '';
     $status = req('OrderStatus') ?? 'All';
     $cancelStatus = req('OrderCancelStatus') ?? 'All';
+    $courierServiceStatus = req('OrderCourierServiceStatus') ?? 'All';
     $reviewStatus = req('OrderReviewStatus') ?? 'All';
     $date = req('orderDate') ?? '';
 
     $_SESSION['adminSearch'] = $keyword;
     $_SESSION['filterOrderStatus'] = $status;
     $_SESSION['filterOrderCancelStatus'] = $cancelStatus;
+    $_SESSION['filterOrderCourierServiceStatus'] = $courierServiceStatus;
     $_SESSION['filterOrderReviewStatus'] = $reviewStatus;
     $_SESSION['searchDate'] = $date;
 }
@@ -143,6 +148,11 @@ if ($cancelStatus && $cancelStatus !== "All") {
 if ($reviewStatus && $reviewStatus !== "All") {
     $query .= " AND r.REVIEWSTATUS = ?";
     $params[] = $reviewStatus;
+}
+
+if ($courierServiceStatus && $courierServiceStatus !== "All") {
+    $query .= " AND o.COURIERSERVICE = ?";
+    $params[] = $courierServiceStatus;
 }
 
 // Add filtering for order date if it exists
@@ -231,6 +241,23 @@ $arr = $stm->fetchAll();
                             <?php endforeach; ?>
                         </select>
                     </div>
+                    <!-----Courier Service Filter ---->
+                    <div class="filter-field">
+                        <select name="OrderCourierServiceStatus" id="OrderCourierServiceStatus">
+                            <option value="" disabled <?= (!isset($_SESSION['filterOrderCourierServiceStatus'])) ? 'selected' : '' ?>>Select Courier Service Status</option>
+                            <option value="All" <?= (!isset($_SESSION['filterOrderCourierServiceStatus']) || $_SESSION['filterOrderCourierServiceStatus'] == "All") ? 'selected' : '' ?>>
+                                All
+                            </option>
+                            <?php
+                            $orderCourierServiceStatuses = ["Pending", "J&T", "Ninja Van"];
+
+                            foreach ($orderCourierServiceStatuses as $status): ?>
+                                <option value="<?= htmlspecialchars($status) ?>" <?= (isset($_SESSION['filterOrderCourierServiceStatus']) && $_SESSION['filterOrderCourierServiceStatus'] == $status) ? 'selected' : '' ?>>
+                                    <?= htmlspecialchars(ucfirst($status)) ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
                     <!-----Review Filter---->
                     <div class="filter-field">
                         <select name="OrderReviewStatus" id="OrderReviewStatus">
@@ -239,9 +266,9 @@ $arr = $stm->fetchAll();
                                 All
                             </option>
                             <?php
-                            $orderCancelStatuses = ["Requested", "Approved", "Decline"];
+                            $orderReviewStatuses = ["Requested", "Approved", "Decline"];
 
-                            foreach ($orderCancelStatuses as $status): ?>
+                            foreach ($orderReviewStatuses as $status): ?>
                                 <option value="<?= htmlspecialchars($status) ?>" <?= (isset($_SESSION['filterOrderReviewStatus']) && $_SESSION['filterOrderReviewStatus'] == $status) ? 'selected' : '' ?>>
                                     <?= htmlspecialchars(ucfirst($status)) ?>
                                 </option>
@@ -262,24 +289,55 @@ $arr = $stm->fetchAll();
             <!-- Table Displaying Orders -->
             <div class="table-data">
                 <table id="orderTable">
+
                     <thead>
                         <tr>
                             <th>ORDER NUMBER</th>
                             <th>MEMBER NAME</th>
                             <th>ORDER DATE</th>
-                            <th>STATUS</th>
-                            <th>STATUS ACTION</th>
-                            <th>CANCEL ORDER STATUS</th>
-                            <th>CANCEL ORDER ACTION</th>
-                            <th>COURIER SERVICE</th>
-                            <th>COURIER SERVICE ACTION</th>
-                            <th>REVIEW STATUS</th>
-                            <th>REVIEW ACTION</th>
+                            <?php if (
+                                $_SESSION['filterOrderStatus'] == 'All' && $_SESSION['filterOrderStatus'] == 'All'
+                                && $_SESSION['filterOrderStatus'] == 'All' && ($_SESSION['filterOrderCancelStatus'] == 'All') &&
+                                $_SESSION['filterOrderCourierServiceStatus'] == 'All' && $_SESSION['filterOrderReviewStatus'] == 'All'
+                            ): ?>
+                                <th>STATUS</th>
+                                <th>CANCEL ORDER STATUS</th>
+                                <th>COURIER SERVICE</th>
+                                <th>REVIEW STATUS</th>
+                            <?php endif ?>
+
+                            <?php if ($_SESSION['filterOrderStatus'] != 'All'): ?>
+                                <th>STATUS</th>
+                                <th>STATUS ACTION</th>
+                            <?php endif ?>
+
+                            <?php if ($_SESSION['filterOrderCancelStatus'] != "All"): ?>
+                                <th>CANCEL ORDER STATUS</th>
+                                <th>CANCEL ORDER ACTION</th>
+                            <?php endif ?>
+
+                            <?php if ($_SESSION['filterOrderCourierServiceStatus'] != "All"): ?>
+                                <th>COURIER SERVICE</th>
+                                <th>COURIER SERVICE ACTION</th>
+                            <?php endif ?>
+
+                            <?php if ($_SESSION['filterOrderReviewStatus'] != "All"): ?>
+                                <th>REVIEW STATUS</th>
+                                <th>REVIEW ACTION</th>
+                            <?php endif ?>
                         </tr>
                     </thead>
                     <tbody>
                         <?php if ($arr): ?>
                             <?php foreach ($arr as $i): ?>
+                                <?php
+                                $stm = $db->prepare('
+                                    SELECT * FROM review
+                                    WHERE order_id = ?
+                                                ');
+                                $stm->execute([$i->ORDER_ID]);
+                                $r = $stm->fetch();
+                                ?>
                                 <?php $dateObj = new DateTime($i->ORDERDATE);
                                 $date = $dateObj->format('Y-m-d'); ?>
                                 <tr>
@@ -292,80 +350,105 @@ $arr = $stm->fetchAll();
 
                                     <td><?= $i->name ?></td>
                                     <td><?= htmlspecialchars($date); ?></td>
-                                    <td><?= $i->STATUS ?></td>
-                                    <td class="action-buttons">
-                                        <form method="post">
-                                            <input type="hidden" name="orderID_status" value="<?= htmlspecialchars($i->ORDER_ID); ?>" />
-                                            <button type="submit" class="button" name="Processing" value="Processing">Processing</button>
-                                            <button type="submit" class="button" name="Packing" value="Packing">Packing</button>
-                                            <button type="submit" class="button" name="Delivery" value="Delivery">Out of Delivery</button>
-                                        </form>
-                                    </td>
-                                    <?php if ($i->CANCELSTATUS != null): ?>
-                                        <td><?= $i->CANCELSTATUS ?></td>
-                                    <?php else: ?>
-                                        <td>-</td>
-                                    <?php endif ?>
-                                    <?php if ($i->CANCELSTATUS != null && $i->STATUS != 'Order Received'): ?>
-                                        <td class="action-buttons">
-                                            <form method="post">
-                                                <input type="hidden" name="orderID_cancelStatus" value="<?= htmlspecialchars($i->ORDER_ID); ?>" />
-                                                <button type="submit" class="button" name="ApproveCancel" value="ApproveCancel">Approve</button>
-                                                <button type="submit" class="button" name="DeclineCancel" value="DeclineCancel">Decline</button>
-                                            </form>
-                                        </td>
-                                    <?php else: ?>
-                                        <td>-</td>
-                                    <?php endif ?>
-
-                                    <?php if ($i->COURIERSERVICE != null): ?>
-                                        <td><?= $i->COURIERSERVICE ?></td>
-                                    <?php else: ?>
-                                        <td>-</td>
-                                    <?php endif ?>
-
-                                    <?php if ($i->CANCELSTATUS == null || $i->CANCELSTATUS == 'Decline'): ?>
-                                        <td class="action-buttons">
-                                            <form method="post">
-                                                <input type="hidden" name="orderID_COURIERSERVICE"
-                                                    value="<?= htmlspecialchars($i->ORDER_ID); ?>" />
-                                                <button type="submit" class="button" name="J&T" value="J&T">J&T</button>
-                                                <button type="submit" class="button" name="NinjaVan" value="NinjaVan">Ninja Van</button>
-                                            </form>
-                                        </td>
-                                    <?php else: ?>
-                                        <td>-</td>
-                                    <?php endif ?>
-
-                                    <?php
-                                    $stm = $db->prepare('
-                                    SELECT * FROM review
-                                    WHERE order_id = ?
-                                                ');
-                                    $stm->execute([$i->ORDER_ID]);
-                                    $r = $stm->fetch();
-                                    ?>
-                                    <?php if ($r): ?>
-                                        <td><?= $r->REVIEWSTATUS ?></td>
-                                    <?php else: ?>
-                                        <td>-</td>
-                                    <?php endif ?>
-                                    <?php if ($r): ?>
-                                        <?php if ($r->REVIEWSTATUS != null): ?>
-                                            <?php if ($i->CANCELSTATUS != 'Approved' && $i->STATUS == 'Order Received'): ?>
-                                                <td class="action-buttons">
-                                                    <form method="post">
-                                                        <input type="hidden" name="orderID_ReviewStatus" value="<?= htmlspecialchars($i->ORDER_ID); ?>" />
-                                                        <button type="submit" class="button" name="ApproveReview" value="Processing">Approve</button>
-                                                        <button type="submit" class="button" name="DeclineReview" value="Packing">Decline</button>
-                                                    </form>
-                                                </td>
-                                            <?php else: ?>
-                                                <td>-</td>
-                                            <?php endif ?>
+                                    <?php if (
+                                        $_SESSION['filterOrderStatus'] == 'All' && $_SESSION['filterOrderStatus'] == 'All'
+                                        && $_SESSION['filterOrderStatus'] == 'All' && ($_SESSION['filterOrderCancelStatus'] == 'All') &&
+                                        $_SESSION['filterOrderCourierServiceStatus'] == 'All' && $_SESSION['filterOrderReviewStatus'] == 'All'
+                                    ): ?>
+                                        <td><?= $i->STATUS ?></td>
+                                        <?php if ($i->CANCELSTATUS != null): ?>
+                                            <td><?= $i->CANCELSTATUS ?></td>
+                                        <?php else: ?>
+                                            <td>-</td>
                                         <?php endif ?>
-                                    <?php else: ?>
-                                        <td>-</td>
+
+                                        <?php if ($i->COURIERSERVICE != null): ?>
+                                            <td><?= $i->COURIERSERVICE ?></td>
+                                        <?php else: ?>
+                                            <td>-</td>
+                                        <?php endif ?>
+
+                                        <?php if ($r): ?>
+                                            <td><?= $r->REVIEWSTATUS ?></td>
+                                        <?php else: ?>
+                                            <td>-</td>
+                                        <?php endif ?>
+                                    <?php endif ?>
+
+                                    <?php if ($_SESSION['filterOrderStatus'] != 'All'): ?>
+                                        <td><?= $i->STATUS ?></td>
+                                        <td class="action-buttons">
+                                            <form method="post">
+                                                <input type="hidden" name="orderID_status" value="<?= htmlspecialchars($i->ORDER_ID); ?>" />
+                                                <button type="submit" class="button" name="Processing" value="Processing">Processing</button>
+                                                <button type="submit" class="button" name="Packing" value="Packing">Packing</button>
+                                                <button type="submit" class="button" name="Delivery" value="Delivery">Out of Delivery</button>
+                                            </form>
+                                        </td>
+                                    <?php endif ?>
+
+                                    <?php if ($_SESSION['filterOrderCancelStatus'] != 'All'): ?>
+                                        <?php if ($i->CANCELSTATUS != null): ?>
+                                            <td><?= $i->CANCELSTATUS ?></td>
+                                        <?php else: ?>
+                                            <td>-</td>
+                                        <?php endif ?>
+                                        <?php if ($i->CANCELSTATUS != null && $i->STATUS != 'Order Received'): ?>
+                                            <td class="action-buttons">
+                                                <form method="post">
+                                                    <input type="hidden" name="orderID_cancelStatus" value="<?= htmlspecialchars($i->ORDER_ID); ?>" />
+                                                    <button type="submit" class="button" name="ApproveCancel" value="ApproveCancel">Approve</button>
+                                                    <button type="submit" class="button" name="DeclineCancel" value="DeclineCancel">Decline</button>
+                                                </form>
+                                            </td>
+                                        <?php else: ?>
+                                            <td>-</td>
+                                        <?php endif ?>
+                                    <?php endif ?>
+
+                                    <?php if ($_SESSION['filterOrderCourierServiceStatus'] != 'All'): ?>
+                                        <?php if ($i->COURIERSERVICE != null): ?>
+                                            <td><?= $i->COURIERSERVICE ?></td>
+                                        <?php else: ?>
+                                            <td>-</td>
+                                        <?php endif ?>
+                                        <?php if ($i->CANCELSTATUS == null || $i->CANCELSTATUS == 'Decline'): ?>
+                                            <td class="action-buttons">
+                                                <form method="post">
+                                                    <input type="hidden" name="orderID_COURIERSERVICE"
+                                                        value="<?= htmlspecialchars($i->ORDER_ID); ?>" />
+                                                    <button type="submit" class="button" name="J&T" value="J&T">J&T</button>
+                                                    <button type="submit" class="button" name="NinjaVan" value="NinjaVan">Ninja Van</button>
+                                                </form>
+                                            </td>
+                                        <?php else: ?>
+                                            <td>-</td>
+                                        <?php endif ?>
+                                    <?php endif ?>
+
+                                    <?php if ($r): ?>
+                                        <?php if ($_SESSION['filterOrderReviewStatus'] != 'All'): ?>
+                                            <?php if ($r->REVIEWSTATUS != null): ?>
+                                                <?php if ($r): ?>
+                                                    <td><?= $r->REVIEWSTATUS ?></td>
+                                                <?php else: ?>
+                                                    <td>-</td>
+                                                <?php endif ?>
+                                                <?php if ($i->CANCELSTATUS != 'Approved' && $i->STATUS == 'Order Received'): ?>
+                                                    <td class="action-buttons">
+                                                        <form method="post">
+                                                            <input type="hidden" name="orderID_ReviewStatus" value="<?= htmlspecialchars($i->ORDER_ID); ?>" />
+                                                            <button type="submit" class="button" name="ApproveReview" value="Processing">Approve</button>
+                                                            <button type="submit" class="button" name="DeclineReview" value="Packing">Decline</button>
+                                                        </form>
+                                                    </td>
+                                                <?php else: ?>
+                                                    <td>-</td>
+                                                <?php endif ?>
+                                            <?php endif ?>
+                                        <?php else: ?>
+                                            <td>-</td>
+                                        <?php endif ?>
                                     <?php endif ?>
                                 </tr>
                             <?php endforeach; ?>
@@ -382,7 +465,7 @@ $arr = $stm->fetchAll();
             <div id="orderDetailsModal" class="modal" style="display: none;">
                 <div class="modal-content">
                     <span class="close-btn" onclick="closeModal()">&times;</span>
-                    <h2>Order Details:  <?= $orderItems[0]->ORDER_ID ?></h2>
+                    <h2>Order Details: <?= $orderItems[0]->ORDER_ID ?></h2>
                     <table>
                         <thead>
                             <tr>
