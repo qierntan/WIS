@@ -6,7 +6,7 @@ include '../_base.php';
 $id = req('id');
 
 // TODO: (2) Is token id valid?
-if (!is_exists($id, 'TOKEN', 'ID')) {
+if (!is_exists($id, 'MEMBERTOKEN', 'ID')) {
     temp('info', 'Invalid token. Try again');
     // redirect('resetPassword.php');
 }
@@ -37,9 +37,9 @@ if (is_post()) {
         $stm = $db->prepare('
             UPDATE MEMBER
             SET password = SHA1(?)
-            WHERE MEMBER_ID = (SELECT MEMBER_ID FROM TOKEN WHERE ID = ?);
+            WHERE MEMBER_ID = (SELECT MEMBER_ID FROM MEMBERTOKEN WHERE ID = ?);
 
-            DELETE FROM TOKEN WHERE ID = ?;
+            DELETE FROM MEMBERTOKEN WHERE ID = ?;
         ');
         $stm->execute([$password, $id, $id]);
 

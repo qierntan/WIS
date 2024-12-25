@@ -35,16 +35,7 @@ if (isset($_POST['login'])) {
                 setcookie('remember_username', $username, time() + (30 * 24 * 60 * 60), "/");  // Expires in 30 days
                 setcookie('remember_password', $password, time() + (30 * 24 * 60 * 60), "/");  // Expires in 30 days
             }
-
-            // Redirect based on the role
-            if ($user['ROLE'] == 'admin') {
-                header("Location: ../admin/dashboard.php");
-            } elseif ($user['ROLE'] == 'subadmin') {
-                header("Location: ../subadmin/dashboard.php");
-            } else {
-                header("Location: ../index.php"); // Redirect to homepage for members
-            }
-
+            header("Location: ../index.php");
             exit();
         } else {
             $loginError = "Invalid username or password.";
@@ -62,7 +53,7 @@ if (isset($_POST['login'])) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login</title>
-    <link rel="stylesheet" href="../../css/memberLogin.css">
+    <link rel="stylesheet" href="../../css/login.css">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert/dist/sweetalert.min.js"></script>
@@ -84,13 +75,15 @@ if (isset($_POST['login'])) {
             <div class="form-group">
                 <div class="input-icon">
                     <i class="fas fa-user"></i>
-                    <input type="text" name="username" placeholder="&nbsp &nbsp &nbsp Username" value="<?= htmlspecialchars($rememberedUsername); ?>" required>
+                    <input type="text" name="username" placeholder="&nbsp &nbsp &nbsp Username"
+                        value="<?= htmlspecialchars($rememberedUsername); ?>" required>
                 </div>
             </div>
             <div class="form-group">
                 <div class="input-icon">
                     <i class="fas fa-lock"></i>
-                    <input type="password" name="password" placeholder="&nbsp &nbsp &nbsp Password" value="<?= htmlspecialchars($rememberedPassword); ?>" required>
+                    <input type="password" name="password" placeholder="&nbsp &nbsp &nbsp Password"
+                        value="<?= htmlspecialchars($rememberedPassword); ?>" required>
                 </div>
             </div>
 
@@ -102,7 +95,7 @@ if (isset($_POST['login'])) {
                     <a href="forgotpassword.php" style="margin-left: auto;">Forgot Password?</a>
                 </p>
             </div>
-            
+
             <div class="form-group">
                 <div class="g-recaptcha" data-sitekey="6LdngJsqAAAAAGNAJkWLSYVsuoG2wAY5q0O9JsgC"
                     style="margin-right:95px;"></div>
