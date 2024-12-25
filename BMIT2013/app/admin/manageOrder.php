@@ -293,21 +293,14 @@ $arr = $stm->fetchAll();
                                     <td><?= $i->name ?></td>
                                     <td><?= htmlspecialchars($date); ?></td>
                                     <td><?= $i->STATUS ?></td>
-                                    <?php if (
-                                        $i->STATUS != 'Order Received' && $i->CANCELSTATUS != 'Approved'
-                                        && $i->CANCELSTATUS != 'Requested'
-                                    ): ?>
-                                        <td class="action-buttons">
-                                            <form method="post">
-                                                <input type="hidden" name="orderID_status" value="<?= htmlspecialchars($i->ORDER_ID); ?>" />
-                                                <button type="submit" class="button" name="Processing" value="Processing">Processing</button>
-                                                <button type="submit" class="button" name="Packing" value="Packing">Packing</button>
-                                                <button type="submit" class="button" name="Delivery" value="Delivery">Out of Delivery</button>
-                                            </form>
-                                        </td>
-                                    <?php else: ?>
-                                        <td>-</td>
-                                    <?php endif ?>
+                                    <td class="action-buttons">
+                                        <form method="post">
+                                            <input type="hidden" name="orderID_status" value="<?= htmlspecialchars($i->ORDER_ID); ?>" />
+                                            <button type="submit" class="button" name="Processing" value="Processing">Processing</button>
+                                            <button type="submit" class="button" name="Packing" value="Packing">Packing</button>
+                                            <button type="submit" class="button" name="Delivery" value="Delivery">Out of Delivery</button>
+                                        </form>
+                                    </td>
                                     <?php if ($i->CANCELSTATUS != null): ?>
                                         <td><?= $i->CANCELSTATUS ?></td>
                                     <?php else: ?>
