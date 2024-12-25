@@ -154,7 +154,7 @@ $arr = $stm->fetchAll();
                     value="<?php echo isset($_SESSION['searchOrder']) ? $_SESSION['searchOrder'] :  '' ?>">
                 <!----- Order Status Filtter---->
                 <select name="OrderStatus">
-                <option value="" disabled <?= (!isset($_SESSION['filterOrderStatus'])) ? 'selected' : '' ?>>Select Order Status</option>
+                    <option value="" disabled <?= (!isset($_SESSION['filterOrderStatus'])) ? 'selected' : '' ?>>Select Order Status</option>
                     <option value="All" <?= (!isset($_SESSION['filterOrderStatus']) || $_SESSION['filterOrderStatus'] == "All") ? 'selected' : '' ?>>
                         All
                     </option>
@@ -167,9 +167,9 @@ $arr = $stm->fetchAll();
                         </option>
                     <?php endforeach; ?>
                 </select>
-                        <!--- Order Cacel Status Filter -->
+                <!--- Order Cacel Status Filter -->
                 <select name="OrderCancelStatus">
-                <option value="" disabled <?= (!isset($_SESSION['filterOrderCancelStatus'])) ? 'selected' : '' ?>>Select Cancel Order Status</option>
+                    <option value="" disabled <?= (!isset($_SESSION['filterOrderCancelStatus'])) ? 'selected' : '' ?>>Select Cancel Order Status</option>
                     <option value="All" <?= (!isset($_SESSION['filterOrderCancelStatus']) || $_SESSION['filterOrderCancelStatus'] == "All") ? 'selected' : '' ?>>
                         All
                     </option>
@@ -226,10 +226,11 @@ $arr = $stm->fetchAll();
                             <?php endif; ?>
                             <!-- Cancel Order (if Pending) -->
                             <?php if ($i->STATUS == "Pending"): ?>
-                                <form method="post" onsubmit="return confirmCancel()">
+                                <form method="POST" onsubmit="return confirmCancel('<?= $i->ORDER_ID ?>');">
                                     <input type="hidden" name="orderNum" value="<?= htmlspecialchars($i->ORDER_ID); ?>" />
                                     <td><button type="submit" name="cancel" value="cancel" class="cancel-btn">Cancel</button></td>
                                 </form>
+
                             <?php elseif ($i->CANCELSTATUS == "Requested"): ?>
                                 <td>
                                     Requested
@@ -332,7 +333,7 @@ $arr = $stm->fetchAll();
         <div id="orderModal" class="order-modal" style="display: none;">
             <div class="order-modal-content">
                 <span class="close-btn" onclick="closeModal()">&times;</span>
-                <h2>Order Details</h2>
+                <h2>Order Details: <?= $orderItems[0]->ORDER_ID ?></h2>
                 <table>
                     <thead>
                         <tr>
@@ -513,11 +514,11 @@ $arr = $stm->fetchAll();
             document.getElementById('reviewText').value = '';
         }
 
-        // Confirm cancel action
-        function confirmCancel() {
-            var confirmed = window.confirm("Are you sure you want to cancel this order?");
+        function confirmCancel(orderId) {
+            var confirmed = window.confirm("Are you sure you want to cancel this order number: " + orderId + "?");
             return confirmed;
         }
+
 
         function confirmReceived() {
             return confirm("Confirm you have received the order in good condition?");

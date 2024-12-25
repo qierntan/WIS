@@ -382,7 +382,7 @@ $arr = $stm->fetchAll();
             <div id="orderDetailsModal" class="modal" style="display: none;">
                 <div class="modal-content">
                     <span class="close-btn" onclick="closeModal()">&times;</span>
-                    <h2>Order Details</h2>
+                    <h2>Order Details:  <?= $orderItems[0]->ORDER_ID ?></h2>
                     <table>
                         <thead>
                             <tr>
