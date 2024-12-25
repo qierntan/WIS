@@ -242,13 +242,6 @@ textarea {
     border-bottom: 1px solid #ddd;
 }
 
-.no-products {
-    text-align: center;
-    padding: 20px;
-    font-size: 16px;
-    color: #555;
-}
-
 /* Cancel Order Button */
 .cancel-btn {
     background-color: #FF0000;

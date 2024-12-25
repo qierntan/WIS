@@ -114,7 +114,7 @@ if (isset($_SESSION['Orders'])) {
 }
 
 // function of HOST image
-function uploadImageToImgBB($imageData, $imgbbApiKey)
+function uploadImageToImgBB($imageData, $apiKey)
 {
     $base64Image = base64_encode($imageData);
 
@@ -122,7 +122,7 @@ function uploadImageToImgBB($imageData, $imgbbApiKey)
     curl_setopt($ch, CURLOPT_URL, 'https://api.imgbb.com/1/upload');
     curl_setopt($ch, CURLOPT_POST, 1);
     curl_setopt($ch, CURLOPT_POSTFIELDS, array(
-        'key' => $imgbbApiKey,
+        'key' => $apiKey,
         'image' => $base64Image,
     ));
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);

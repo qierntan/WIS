@@ -39,7 +39,13 @@ if (is_post()) {
         $stm->execute([$cartItemId]);
         $result = $stm->fetch();
         if ($qty > 0 && is_numeric($qty)) {
-            if ($result->COUNTINSTOCK >= $qty) {
+            if ($qty <= $result->COUNTINSTOCK) {
+                // Allow update if the new quantity does not exceed the stock
+                $stm = $db->prepare('UPDATE cartitem SET quantity = ? WHERE cartitem_id = ?');
+                $stm->execute([$qty, $cartItemId]);
+                redirect();
+            } elseif ($qty < $result->quantity) {
+                // Allow decrease operation even if the cartItem quantity exceeds stock
                 $stm = $db->prepare('UPDATE cartitem SET quantity = ? WHERE cartitem_id = ?');
                 $stm->execute([$qty, $cartItemId]);
                 redirect();
@@ -47,7 +53,7 @@ if (is_post()) {
                 $_qtyerr = "Not enough stock...";
             }
         } else {
-            $_qtyerr = "Please enter a valid quantity.";
+            $_qtyerr = "Invalid quantity...";
         }
     }
 }

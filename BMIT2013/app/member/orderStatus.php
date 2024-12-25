@@ -316,7 +316,7 @@ $arr = $stm->fetchAll();
                         <?php else: ?>
                             <!-- No orders exist at all -->
                             <tr>
-                                <td colspan="9" class="no-products">
+                                <td colspan="9">
                                     No order yet..
                                 </td>
                             </tr>
