@@ -35,8 +35,8 @@ if (isset($_SESSION['Orders'])) {
     INSERT INTO ORDERS
     (ORDER_ID, MEMBER_ID, PAYMENTMETHOD, STATUS, SHIPPINGADDRESS,
     RECIPIENTNAME, RECIPIENTCONTACT, DELIVERYCHARGE,
-    SUBTOTAL, DISCOUNT, TOTALAMOUNT)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    SUBTOTAL, DISCOUNT, TOTALAMOUNT, COURIERSERVICE)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     ');
 
     $stmOrderitems = $db->prepare('
@@ -64,7 +64,8 @@ if (isset($_SESSION['Orders'])) {
                 $deliveryCharge,
                 $subtotal,
                 $discount,
-                $totalAmount
+                $totalAmount,
+                'Pending'
             ]
         );
 
