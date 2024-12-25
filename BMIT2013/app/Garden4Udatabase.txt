@@ -128,7 +128,7 @@ CREATE TABLE `ADMINTOKEN` (
 -- Insert data into `PRODUCT` table
 INSERT INTO `PRODUCT` (`PRODUCT_ID`, `NAME`, `PRODTYPE`, `DESCRIPTION`, `PRICE`, `PRODUCTSOLD`, `COUNTINSTOCK`) VALUES
 ('P001', 'Asparagus High Rise', 'seeds', '1 g = 56 seeds.', 5.00, 2, 50),
-('P002', 'GE Grade A Water Convolvulus', 'seeds', '1 g = 24 seeds.', 5.00, 2, 50),
+('P002', 'GE Grade A Water Convolvulus', 'seeds', '1 g = 24 seeds.', 5.00, 3, 50),
 ('P003', 'Wrap Headed Mustard', 'seeds', '1 g = 526 seeds.', 5.00, 0, 50),
 ('P004', 'F1 Mask Melon Sun Shine Sweet', 'seeds', '1 g = 55 seeds.', 5.00, 0, 50),
 ('P005', 'American Coriander', 'seeds', '1 g = 109-115 seeds.', 5.00, 0, 50),
