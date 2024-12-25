@@ -3,11 +3,11 @@ session_start();  // Start the session
 require_once '../_base.php';  // Include database connection
 
 // Check if cookies are set and autofill the fields
-$rememberedUsername = isset($_COOKIE['remember_username']) ? $_COOKIE['remember_username'] : '';
+$rememberedEmail = isset($_COOKIE['remember_email']) ? $_COOKIE['remember_email'] : '';
 $rememberedPassword = isset($_COOKIE['remember_password']) ? $_COOKIE['remember_password'] : '';
 
 if (isset($_POST['login'])) {
-    $username = $_POST['username'];
+    $email = $_POST['email'];
     $password = $_POST['password'];
     $recaptchaResponse = $_POST['g-recaptcha-response']; // Get the reCAPTCHA response
 
@@ -19,9 +19,9 @@ if (isset($_POST['login'])) {
     // Check if the reCAPTCHA was successful
     if ($recaptchaResult->success) {
         // If reCAPTCHA is verified, proceed with the login check       
-        $query = "SELECT * FROM MEMBER WHERE USERNAME = ? AND STATUS = 'Active'";
+        $query = "SELECT * FROM MEMBER WHERE EMAIL = ? AND STATUS = 'Active'";
         $stmt = $db->prepare($query);
-        $stmt->execute([$username]);
+        $stmt->execute([$email]);
 
         $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
@@ -31,14 +31,14 @@ if (isset($_POST['login'])) {
 
             // Set "Remember Me" cookie if checked
             if (isset($_POST['remember_me']) && $_POST['remember_me'] == 'on') {
-                // Set cookies for username and password
-                setcookie('remember_username', $username, time() + (30 * 24 * 60 * 60), "/");  // Expires in 30 days
+                // Set cookies for email and password
+                setcookie('remember_email', $email, time() + (30 * 24 * 60 * 60), "/");  // Expires in 30 days
                 setcookie('remember_password', $password, time() + (30 * 24 * 60 * 60), "/");  // Expires in 30 days
             }
             header("Location: ../index.php");
             exit();
         } else {
-            $loginError = "Invalid username or password.";
+            $loginError = "Invalid email or password.";
         }
     } else {
         // If reCAPTCHA failed
@@ -74,9 +74,9 @@ if (isset($_POST['login'])) {
         <form method="POST" action="">
             <div class="form-group">
                 <div class="input-icon">
-                    <i class="fas fa-user"></i>
-                    <input type="text" name="username" placeholder="&nbsp &nbsp &nbsp Username"
-                        value="<?= htmlspecialchars($rememberedUsername); ?>" required>
+                    <i class="fas fa-envelope"></i>
+                    <input type="text" name="email" placeholder="&nbsp &nbsp &nbsp Email"
+                        value="<?= htmlspecialchars($rememberedEmail); ?>" required>
                 </div>
             </div>
             <div class="form-group">
@@ -89,7 +89,7 @@ if (isset($_POST['login'])) {
 
             <div class="form-group inline-options">
                 <label>
-                    <input type="checkbox" name="remember_me" <?= isset($_COOKIE['remember_username']) ? 'checked' : ''; ?> /> Remember Me
+                    <input type="checkbox" name="remember_me" <?= isset($_COOKIE['remember_email']) ? 'checked' : ''; ?> /> Remember Me
                 </label>
                 <p class="forgot-password">
                     <a href="forgotpassword.php" style="margin-left: auto;">Forgot Password?</a>

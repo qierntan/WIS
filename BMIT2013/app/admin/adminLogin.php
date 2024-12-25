@@ -3,8 +3,8 @@ session_start();  // Start the session
 require_once '../_base.php';  // Include database connection
 
 // Check if cookies are set and autofill the fields
-$rememberedEmail = isset($_COOKIE['remember_email']) ? $_COOKIE['remember_email'] : '';
-$rememberedPassword = isset($_COOKIE['remember_password']) ? $_COOKIE['remember_password'] : '';
+$rememberedAdminEmail = isset($_COOKIE['remember_adminemail']) ? $_COOKIE['remember_adminemail'] : '';
+$rememberedAdminPassword = isset($_COOKIE['remember_adminpassword']) ? $_COOKIE['remember_adminpassword'] : '';
 
 if (isset($_POST['login'])) {
     $email = $_POST['email'];
@@ -26,14 +26,14 @@ if (isset($_POST['login'])) {
         $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
         // If user exists and password matches
-        if ($user && $password === $user['PASSWORD']) { // Adjust based on your password storage (plain/hash)
+        if ($user && sha1($password) === $user['PASSWORD']) { // Adjust based on your password storage (plain/hash)
             $_SESSION['admin'] = $user; // Store session for logged-in admin
 
             // Set "Remember Me" cookie if checked
             if (isset($_POST['remember_me']) && $_POST['remember_me'] == 'on') {
                 // Set cookies for email and password
-                setcookie('remember_email', $email, time() + (30 * 24 * 60 * 60), "/");  // Expires in 30 days
-                setcookie('remember_password', $password, time() + (30 * 24 * 60 * 60), "/");  // Expires in 30 days
+                setcookie('remember_adminemail', $email, time() + (30 * 24 * 60 * 60), "/");  // Expires in 30 days
+                setcookie('remember_adminpassword', $password, time() + (30 * 24 * 60 * 60), "/");  // Expires in 30 days
             }
 
             // Redirect to the unified dashboard
@@ -78,23 +78,23 @@ if (isset($_POST['login'])) {
                 <div class="input-icon">
                     <i class="fas fa-envelope"></i>
                     <input type="email" name="email" placeholder="&nbsp &nbsp &nbsp Email"
-                        value="<?= htmlspecialchars($rememberedEmail); ?>" required>
+                        value="<?= htmlspecialchars($rememberedAdminEmail); ?>" required>
                 </div>
             </div>
             <div class="form-group">
                 <div class="input-icon">
                     <i class="fas fa-lock"></i>
                     <input type="password" name="password" placeholder="&nbsp &nbsp &nbsp Password"
-                        value="<?= htmlspecialchars($rememberedPassword); ?>" required>
+                        value="<?= htmlspecialchars($rememberedAdminPassword); ?>" required>
                 </div>
             </div>
 
             <div class="form-group inline-options">
                 <label>
-                    <input type="checkbox" name="remember_me" <?= isset($_COOKIE['remember_email']) ? 'checked' : ''; ?> /> Remember Me
+                    <input type="checkbox" name="remember_me" <?= isset($_COOKIE['remember_adminemail']) ? 'checked' : ''; ?> /> Remember Me
                 </label>
                 <p class="forgot-password">
-                    <a href="/admin/forgotpassword.php" style="margin-left: auto;">Forgot Password?</a>
+                    <a href="/admin/adminForgotpassword.php" style="margin-left: auto;">Forgot Password?</a>
                 </p>
             </div>
 
