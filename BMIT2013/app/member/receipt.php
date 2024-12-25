@@ -20,7 +20,7 @@ if (isset($_SESSION['Orders'])) {
     $totalAmount = $_SESSION['Orders']['total'];
     $selectedOrderItem = $_SESSION['Orders']['orderItems'];
     $orderID = 'O' . rand(1000, 9999);
-    $orderDate = date('Y-m-d H:i:s');
+    $orderDate = date('Y-m-d');
     $memberID = $_SESSION['member']['MEMBER_ID'];
 
 

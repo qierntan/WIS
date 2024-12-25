@@ -1,4 +1,5 @@
 <?php
+ob_start();
 $_title = 'Check Out Page';
 include '../_head.php';
 
@@ -153,6 +154,7 @@ if (is_post()) {
         </script>";
     }
 }
+ob_end_flush();
 ?>
 
 <!DOCTYPE html>

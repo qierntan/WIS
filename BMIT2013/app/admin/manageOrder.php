@@ -413,7 +413,7 @@ $arr = $stm->fetchAll();
                         </tbody>
                     </table>
                     <div class="order-summary">
-                        <p><strong>Total Price:</strong> <?= number_format($i->TOTALAMOUNT, 2); ?></p>
+                        <p><strong>Order Total</strong> <?= number_format($i->TOTALAMOUNT, 2); ?></p>
                         <p><strong>Payment Method:</strong> <?= htmlspecialchars($i->PAYMENTMETHOD); ?></p>
                     </div>
                 </div>

@@ -78,9 +78,10 @@ if (isset($_SESSION['member']['MEMBER_ID'])) {
                 <div class="dropdown">
                     <a class="dropdown-toggle text-dark" href="#" role="button" id="profileDropdown"
                         data-bs-toggle="dropdown" aria-expanded="false">
-                        <?php if (isset($_SESSION['member']['IMAGE'])): ?>
-                            <img src="data:image/jpg;base64,<?= $_SESSION['member']['IMAGE']; ?>" alt="Profile Image"
-                                class="profile-image ms-4" width="40" height="40" />
+                        <?php if (isset($_SESSION['member']['IMAGE']) && !empty($_SESSION['member']['IMAGE'])): ?>
+                            <?php $image = $_SESSION['member']['IMAGE']; ?>
+                            <img src="data:image/jpg;charset=utf8;base64,<?= base64_encode($image);?>" alt="Profile Image"
+                                class="profile-image"/>
                         <?php else: ?>
                             <img src="/images/default.png" alt="Profile Image" class="profile-image ms-4" width="40" height="40"
                                 style="margin-right:30px;" />

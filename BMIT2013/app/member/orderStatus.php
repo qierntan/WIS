@@ -190,7 +190,7 @@ $arr = $stm->fetchAll();
             <thead>
                 <tr>
                     <th>Order Number</th>
-                    <th>Total Price</th>
+                    <th>Order Total</th>
                     <th>PAYMENT METHOD</th>
                     <th>ORDER DATE</th>
                     <th>COURIER SERVICE</th>
