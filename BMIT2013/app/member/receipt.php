@@ -33,10 +33,10 @@ if (isset($_SESSION['Orders'])) {
 
     $stmOrders = $db->prepare('
     INSERT INTO ORDERS
-    (ORDER_ID, MEMBER_ID, PAYMENTMETHOD, ORDERDATE, STATUS, SHIPPINGADDRESS,
+    (ORDER_ID, MEMBER_ID, PAYMENTMETHOD, STATUS, SHIPPINGADDRESS,
     RECIPIENTNAME, RECIPIENTCONTACT, DELIVERYCHARGE,
     SUBTOTAL, DISCOUNT, TOTALAMOUNT)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     ');
 
     $stmOrderitems = $db->prepare('
@@ -57,7 +57,6 @@ if (isset($_SESSION['Orders'])) {
                 $orderID,
                 $memberID,
                 $paymentMethod,
-                $orderDate,
                 'Pending',
                 $shippingAddress,
                 $name,
@@ -309,6 +308,11 @@ if (!$_err) {
     $m->isHTML(true);
     $m->send();
 }
+
+unset($_SESSION['recipientName']);
+unset($_SESSION['recipientContact']);
+unset($_SESSION['recipientAddress']);
+unset($_SESSION['voucherCode']);
 ?>
 
 <!DOCTYPE html>
