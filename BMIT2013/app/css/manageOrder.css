@@ -194,8 +194,7 @@ td {
 /* Filter Container */
 .filter-container {
     display: flex;
-    justify-content: center;
-    align-items: center;
+    justify-content: center; 
     margin: 20px 0;
     padding: 20px;
     background: #f9f9f9;
@@ -203,38 +202,43 @@ td {
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
 }
 
-/* Filter Form */
+/* Filter Form Layout */
 .filter-form {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 20px;
+    display: flex;                 
+    justify-content: space-between; 
+    align-items: center;            
+    gap: 15px;                     
     width: 100%;
-    max-width: 900px;
+    max-width: 1200px;              
 }
 
 /* Filter Fields */
 .filter-field {
     flex: 1;
-    min-width: 200px;
     text-align: center;
 }
 
+/* Specific width for the search bar to fit placeholder text */
+.filter-field.search-bar {
+    flex: 2;                       
+    min-width: 300px;              
+}
+
+/* Input and Select Styling */
 .filter-field input,
 .filter-field select {
     width: 100%;
-    max-width: 300px;
     padding: 10px;
     border: 1px solid #ccc;
     border-radius: 5px;
-    font-size: 14px;
-    transition: border-color 0.3s ease;
+    font-size: 14px;               
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
 .filter-field input:focus,
 .filter-field select:focus {
     border-color: #007bff;
+    box-shadow: 0 0 8px #007bff;
 }
 
 /* Filter Button */
@@ -242,15 +246,25 @@ td {
     background-color: #007bff;
     color: #fff;
     border: none;
-    padding: 10px 20px;
-    font-size: 14px;
+    padding: 10px 20px;             
+    font-size: 16px;                
     border-radius: 5px;
     cursor: pointer;
     transition: background-color 0.3s ease, transform 0.3s ease;
-    align-self: center;
+    text-align: center;
 }
 
+/* Button Hover Effect */
 .filter-btn:hover {
     background-color: #0056b3;
     transform: scale(1.05);
 }
+
+.filter-btn:focus {
+    outline: none;
+    box-shadow: 0 0 8px #007bff;
+}
+
+
+
+

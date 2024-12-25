@@ -93,21 +93,28 @@ if (is_post()) {
 $keyword = $_SESSION['adminSearch'] ?? '';
 $date = $_SESSION['searchDate'] ?? '';
 $status = $_SESSION['filterOrderStatus'] ?? '';
+$cancelStatus = $_SESSION['filterOrderCancelStatus'] ?? '';
+$reviewStatus = $_SESSION['filterOrderReviewStatus'] ?? '';
 
 if (is_get()) {
     $keyword = req('keyword') ?? '';
     $status = req('OrderStatus') ?? 'All';
+    $cancelStatus = req('OrderCancelStatus') ?? 'All';
+    $reviewStatus = req('OrderReviewStatus') ?? 'All';
     $date = req('orderDate') ?? '';
 
     $_SESSION['adminSearch'] = $keyword;
     $_SESSION['filterOrderStatus'] = $status;
+    $_SESSION['filterOrderCancelStatus'] = $cancelStatus;
+    $_SESSION['filterOrderReviewStatus'] = $reviewStatus;
     $_SESSION['searchDate'] = $date;
 }
 
 
 // // Base query
-$query = "SELECT o.*, m.name FROM orders AS o ";
+$query = "SELECT o.*, m.name, r.reviewstatus FROM orders AS o ";
 $query .= "JOIN member AS m ON o.MEMBER_ID = m.member_id ";
+$query .= "LEFT JOIN (SELECT order_id, MAX(REVIEWSTATUS) as reviewstatus FROM review GROUP BY order_id) AS r ON o.ORDER_ID = r.order_id ";
 $query .= "WHERE 1";
 
 // Initialize the $params array
@@ -124,6 +131,18 @@ if ($keyword) {
 if ($status && $status !== "All") {
     $query .= " AND o.STATUS = ?";
     $params[] = $status;
+}
+
+// Add filtering for order cancel status if it exists
+if ($cancelStatus && $cancelStatus !== "All") {
+    $query .= " AND o.CANCELSTATUS = ?";
+    $params[] = $cancelStatus;
+}
+
+// Add filtering for order review status if it exists
+if ($reviewStatus && $reviewStatus !== "All") {
+    $query .= " AND r.REVIEWSTATUS = ?";
+    $params[] = $reviewStatus;
 }
 
 // Add filtering for order date if it exists
@@ -177,16 +196,15 @@ $arr = $stm->fetchAll();
             <!-- Search and Filter Form -->
             <div class="filter-container">
                 <form method="GET" class="filter-form">
-                    <div class="filter-field">
-                        <input
-                            type="text"
-                            name="keyword"
-                            placeholder="Search by Order Number or Member Name"
-                            value="<?php echo isset($_SESSION['adminSearch']) ? $_SESSION['adminSearch'] : ''; ?>" />
+                    <!---- Search Bar -->
+                    <div class="filter-field search-bar">
+                        <input type="text" name="keyword" placeholder="Search by Order Number or Member Name" value="<?php echo isset($_SESSION['adminSearch']) ? $_SESSION['adminSearch'] : ''; ?>" />
                     </div>
+                    <!------ Order Status Filter -->
                     <div class="filter-field">
-                        <select name="OrderStatus">
-                            <option value="All" <?= (!isset($_SESSION['filterOrderStatus']) || $_SESSION['filterOrderStatus'] == "All") ? 'selected' : '' ?>>All</option>
+                        <select id="OrderStatus" name="OrderStatus">
+                            <option value="" disabled <?= (!isset($_SESSION['filterOrderStatus'])) ? 'selected' : '' ?>>Select Order Status</option>
+                            <option value="All" <?= (isset($_SESSION['filterOrderStatus']) && $_SESSION['filterOrderStatus'] == "All") ? 'selected' : '' ?>>All</option>
                             <?php
                             $orderStatuses = ["Pending", "Processing", "Packing", "Parcel has been delivered", "Order Received"];
                             foreach ($orderStatuses as $status): ?>
@@ -196,6 +214,41 @@ $arr = $stm->fetchAll();
                             <?php endforeach; ?>
                         </select>
                     </div>
+                    <!---Order Cancel Status---->
+                    <div class="filter-field">
+                        <select name="OrderCancelStatus" id="OrderCancelStatus">
+                            <option value="" disabled <?= (!isset($_SESSION['filterOrderCancelStatus'])) ? 'selected' : '' ?>>Select Cancel Order Status</option>
+                            <option value="All" <?= (!isset($_SESSION['filterOrderCancelStatus']) || $_SESSION['filterOrderCancelStatus'] == "All") ? 'selected' : '' ?>>
+                                All
+                            </option>
+                            <?php
+                            $orderCancelStatuses = ["Requested", "Approved", "Decline"];
+
+                            foreach ($orderCancelStatuses as $status): ?>
+                                <option value="<?= htmlspecialchars($status) ?>" <?= (isset($_SESSION['filterOrderCancelStatus']) && $_SESSION['filterOrderCancelStatus'] == $status) ? 'selected' : '' ?>>
+                                    <?= htmlspecialchars(ucfirst($status)) ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                    <!-----Review Filter---->
+                    <div class="filter-field">
+                        <select name="OrderReviewStatus" id="OrderReviewStatus">
+                            <option value="" disabled <?= (!isset($_SESSION['filterOrderReviewStatus'])) ? 'selected' : '' ?>>Select Review Status</option>
+                            <option value="All" <?= (!isset($_SESSION['filterOrderReviewStatus']) || $_SESSION['filterOrderReviewStatus'] == "All") ? 'selected' : '' ?>>
+                                All
+                            </option>
+                            <?php
+                            $orderCancelStatuses = ["Requested", "Approved", "Decline"];
+
+                            foreach ($orderCancelStatuses as $status): ?>
+                                <option value="<?= htmlspecialchars($status) ?>" <?= (isset($_SESSION['filterOrderReviewStatus']) && $_SESSION['filterOrderReviewStatus'] == $status) ? 'selected' : '' ?>>
+                                    <?= htmlspecialchars(ucfirst($status)) ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                    <!-----Date Filter--->
                     <div class="filter-field">
                         <input
                             type="date"
@@ -205,16 +258,14 @@ $arr = $stm->fetchAll();
                     <button type="submit" class="filter-btn">Search</button>
                 </form>
             </div>
-            
+
             <!-- Table Displaying Orders -->
             <div class="table-data">
                 <table id="orderTable">
                     <thead>
                         <tr>
                             <th>ORDER NUMBER</th>
-                            <th>MEMBER Name</th>
-                            <th>TOTAL AMOUNT</th>
-                            <th>PAYMENT METHOD</th>
+                            <th>MEMBER NAME</th>
                             <th>ORDER DATE</th>
                             <th>STATUS</th>
                             <th>STATUS ACTION</th>
@@ -240,8 +291,6 @@ $arr = $stm->fetchAll();
                                     </td>
 
                                     <td><?= $i->name ?></td>
-                                    <td><?= $i->TOTALAMOUNT ?></td>
-                                    <td><?= $i->PAYMENTMETHOD ?></td>
                                     <td><?= htmlspecialchars($date); ?></td>
                                     <td><?= $i->STATUS ?></td>
                                     <?php if (
@@ -347,7 +396,7 @@ $arr = $stm->fetchAll();
                                 <th>Product Image</th>
                                 <th>Product Name</th>
                                 <th>Quantity</th>
-                                <th>Total Price</th>
+                                <th>Subtotal</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -363,6 +412,10 @@ $arr = $stm->fetchAll();
                             <?php endif; ?>
                         </tbody>
                     </table>
+                    <div class="order-summary">
+                        <p><strong>Total Price:</strong> <?= number_format($i->TOTALAMOUNT, 2); ?></p>
+                        <p><strong>Payment Method:</strong> <?= htmlspecialchars($i->PAYMENTMETHOD); ?></p>
+                    </div>
                 </div>
             </div>
         </main>

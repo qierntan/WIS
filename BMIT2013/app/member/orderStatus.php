@@ -154,6 +154,7 @@ $arr = $stm->fetchAll();
                     value="<?php echo isset($_SESSION['searchOrder']) ? $_SESSION['searchOrder'] :  '' ?>">
                 <!----- Order Status Filtter---->
                 <select name="OrderStatus">
+                <option value="" disabled <?= (!isset($_SESSION['filterOrderStatus'])) ? 'selected' : '' ?>>Select Order Status</option>
                     <option value="All" <?= (!isset($_SESSION['filterOrderStatus']) || $_SESSION['filterOrderStatus'] == "All") ? 'selected' : '' ?>>
                         All
                     </option>
@@ -166,13 +167,14 @@ $arr = $stm->fetchAll();
                         </option>
                     <?php endforeach; ?>
                 </select>
-
+                        <!--- Order Cacel Status Filter -->
                 <select name="OrderCancelStatus">
+                <option value="" disabled <?= (!isset($_SESSION['filterOrderCancelStatus'])) ? 'selected' : '' ?>>Select Cancel Order Status</option>
                     <option value="All" <?= (!isset($_SESSION['filterOrderCancelStatus']) || $_SESSION['filterOrderCancelStatus'] == "All") ? 'selected' : '' ?>>
                         All
                     </option>
                     <?php
-                    $orderCancelStatuses = ["Approved", "Decline"];
+                    $orderCancelStatuses = ["Requested", "Approved", "Decline"];
 
                     foreach ($orderCancelStatuses as $status): ?>
                         <option value="<?= htmlspecialchars($status) ?>" <?= (isset($_SESSION['filterOrderCancelStatus']) && $_SESSION['filterOrderCancelStatus'] == $status) ? 'selected' : '' ?>>
@@ -230,7 +232,7 @@ $arr = $stm->fetchAll();
                                 </form>
                             <?php elseif ($i->CANCELSTATUS == "Requested"): ?>
                                 <td>
-                                    Requested Cancel order...
+                                    Requested
                                 </td>
                             <?php elseif ($i->CANCELSTATUS == "Decline"): ?>
                                 <td>
