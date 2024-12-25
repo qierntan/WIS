@@ -73,8 +73,8 @@ if (is_post()) {
 }
 
 $keyword = req('keyword') ?? '';
-    $orderStatus = req('OrderStatus') ?? 'All';
-    $cancelStatus = req('OrderCancelStatus') ?? 'All';
+$orderStatus = req('OrderStatus') ?? 'All';
+$cancelStatus = req('OrderCancelStatus') ?? 'All';
 
 
 if (is_get()) {
@@ -84,7 +84,6 @@ if (is_get()) {
     $_SESSION['filterOrderCancelStatus'] = $cancelStatus;
     $_SESSION['filterOrderStatus'] = $orderStatus;
     $_SESSION['searchOrder'] = $keyword;
-
 }
 
 // Base query
@@ -355,8 +354,8 @@ $arr = $stm->fetchAll();
             <div class="mb-3 search-container">
                 <input type="text" class="form-control" id="orderSearch" placeholder="Search by Order Number" name="keyword"
                     value="<?php echo isset($_SESSION['searchOrder']) ? $_SESSION['searchOrder'] :  '' ?>">
-                    <!----- Order Status Filtter---->
-                    <select name="OrderStatus">
+                <!----- Order Status Filtter---->
+                <select name="OrderStatus">
                     <option value="All" <?= (!isset($_SESSION['filterOrderStatus']) || $_SESSION['filterOrderStatus'] == "All") ? 'selected' : '' ?>>
                         All
                     </option>
@@ -402,7 +401,7 @@ $arr = $stm->fetchAll();
                     <th></th>
                 </tr>
             </thead>
-        
+
             <tbody>
                 <?php if (!empty($arr)): ?>
                     <?php foreach ($arr as $i) : ?>
@@ -502,9 +501,31 @@ $arr = $stm->fetchAll();
                             <td colspan="6">No Orders Found</td>
                         </tr>
                     <?php else: ?>
-                        <tr>
-                            <td colspan="6">No orders yet</td>
-                        </tr>
+                        <?php
+                        if (!empty($_SESSION['searchOrder']) && $_SESSION['searchOrder'] !== ''): ?>
+                            <!-- No orders matching the search keyword -->
+                            <tr id="search-wrong">
+                                <td colspan="9">No Orders Found</td>
+                            </tr>
+                        <?php elseif (
+                            (!empty($_SESSION['filterOrderStatus']) && $_SESSION['filterOrderStatus'] !== 'All') ||
+                            (!empty($_SESSION['filterOrderCancelStatus']) && $_SESSION['filterOrderCancelStatus'] !== 'All')
+                        ): ?>
+                            <!-- No orders matching the filters -->
+                            <tr id="filter-wrong">
+                                <td colspan="9">No Orders Found</td>
+                            </tr>
+                        <?php else: ?>
+                            <!-- No orders exist at all -->
+                            <tr>
+                                <td colspan="9" class="no-products">
+                                    No order yet..
+                                </td>
+                            </tr>
+                        <?php endif; ?>
+
+
+
                     <?php endif; ?>
                 <?php endif; ?>
             </tbody>

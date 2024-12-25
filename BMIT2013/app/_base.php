@@ -311,3 +311,8 @@ define('STRIPE_SECRET_KEY', 'sk_test_51QRVuBCZjeQ5zPAE1bDm7TsEKEFKVXGbtkWWivl1Tr
 define('STRIPE_PUBLISHABLE_KEY', 'pk_test_51QRVuBCZjeQ5zPAEctkgC51LYtfzpvXs2led9k6wDn2oOk8mUZ9v7XC72ZJtpCozNJEhwetiQU5C0x8Kel168bEe00ID7EbjcE'); 
 define('STRIPE_SUCCESS_URL', 'http://localhost:8001/member/receipt.php'); //Payment success URL 
 define('STRIPE_CANCEL_URL', 'http://localhost:8001/member/payment-cancel.php'); //Payment cancel URL 
+
+//=============================================================================
+// Imgbb
+//==============================================================================
+$imgbbApiKey = '54b46e5e22ea05ffac9826399b189053';
