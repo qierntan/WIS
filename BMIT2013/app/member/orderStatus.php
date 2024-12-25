@@ -372,7 +372,7 @@ $arr = $stm->fetchAll();
                         <span class="star" data-value="5">&#9733;</span>
                     </div>
                     <input type="hidden" name="rating" id="ratingValue" />
-                    <button type="submit">Submit Review</button>
+                    <button type="submit" class="confirm-btn">Submit Review</button>
                 </form>
             </div>
         </div>
