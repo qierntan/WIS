@@ -72,10 +72,66 @@ if (is_post()) {
     }
 }
 
+$keyword = req('keyword') ?? '';
+    $orderStatus = req('OrderStatus') ?? 'All';
+    $cancelStatus = req('OrderCancelStatus') ?? 'All';
+
+
 if (is_get()) {
-    $keyword = req('keyword');
+    $keyword = req('keyword') ?? '';
+    $orderStatus = req('OrderStatus') ?? 'All';
+    $cancelStatus = req('OrderCancelStatus') ?? 'All';
+    $_SESSION['filterOrderCancelStatus'] = $cancelStatus;
+    $_SESSION['filterOrderStatus'] = $orderStatus;
     $_SESSION['searchOrder'] = $keyword;
+
 }
+
+// Base query
+$query = "SELECT o.*, m.name FROM orders AS o ";
+$query .= "JOIN member AS m ON o.MEMBER_ID = m.member_id ";
+$query .= "WHERE 1=1";
+
+// Initialize the $params array
+$params = [];
+
+// Add filtering for member ID from session
+if (isset($_SESSION['member']['MEMBER_ID'])) {
+    $memberId = $_SESSION['member']['MEMBER_ID'];
+    $query .= " AND o.MEMBER_ID = ?";
+    $params[] = $memberId;
+}
+
+// Add filtering for keyword if it exists
+if (!empty($_SESSION['searchOrder'])) {
+    $keyword = '%' . $_SESSION['searchOrder'] . '%';
+    $query .= " AND (o.ORDER_ID LIKE ? OR m.name LIKE ?)";
+    $params[] = $keyword;
+    $params[] = $keyword;
+}
+
+// Add filtering for order status if it exists and is not "All"
+if (!empty($_SESSION['filterOrderStatus']) && $_SESSION['filterOrderStatus'] !== "All") {
+    $status = $_SESSION['filterOrderStatus'];
+    $query .= " AND o.STATUS = ?";
+    $params[] = $status;
+}
+
+// Add filtering for cancel status if it exists and is not "All"
+if (!empty($_SESSION['filterOrderCancelStatus']) && $_SESSION['filterOrderCancelStatus'] !== "All") {
+    $cancelStatus = $_SESSION['filterOrderCancelStatus'];
+    $query .= " AND o.CANCELSTATUS = ?";
+    $params[] = $cancelStatus;
+}
+
+$query .= " ORDER BY o.ORDERDATE DESC";
+
+// Prepare and execute the query
+$stm = $db->prepare($query);
+$stm->execute($params);
+
+// Fetch the results
+$arr = $stm->fetchAll();
 ?>
 
 
@@ -297,8 +353,36 @@ if (is_get()) {
         <form method="get">
             <!-- Search Bar -->
             <div class="mb-3 search-container">
-                <input type="text" class="form-control" id="orderSearch" placeholder="Search by Order Number, Cancel Status or Status" name="keyword"
+                <input type="text" class="form-control" id="orderSearch" placeholder="Search by Order Number" name="keyword"
                     value="<?php echo isset($_SESSION['searchOrder']) ? $_SESSION['searchOrder'] :  '' ?>">
+                    <!----- Order Status Filtter---->
+                    <select name="OrderStatus">
+                    <option value="All" <?= (!isset($_SESSION['filterOrderStatus']) || $_SESSION['filterOrderStatus'] == "All") ? 'selected' : '' ?>>
+                        All
+                    </option>
+                    <?php
+                    $orderStatuses = ["Pending", "Processing", "Packing", "Parcel has been delivered", "Order Received"];
+
+                    foreach ($orderStatuses as $status): ?>
+                        <option value="<?= htmlspecialchars($status) ?>" <?= (isset($_SESSION['filterOrderStatus']) && $_SESSION['filterOrderStatus'] == $status) ? 'selected' : '' ?>>
+                            <?= htmlspecialchars(ucfirst($status)) ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+
+                <select name="OrderCancelStatus">
+                    <option value="All" <?= (!isset($_SESSION['filterOrderCancelStatus']) || $_SESSION['filterOrderCancelStatus'] == "All") ? 'selected' : '' ?>>
+                        All
+                    </option>
+                    <?php
+                    $orderCancelStatuses = ["Approved", "Decline"];
+
+                    foreach ($orderCancelStatuses as $status): ?>
+                        <option value="<?= htmlspecialchars($status) ?>" <?= (isset($_SESSION['filterOrderCancelStatus']) && $_SESSION['filterOrderCancelStatus'] == $status) ? 'selected' : '' ?>>
+                            <?= htmlspecialchars(ucfirst($status)) ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
                 <button type="submit">Search</button>
             </div>
         </form>
@@ -318,32 +402,7 @@ if (is_get()) {
                     <th></th>
                 </tr>
             </thead>
-
-            <tbody>
-                <?php
-                $memberId = $_SESSION['member']['MEMBER_ID'];
-
-                if (isset($_SESSION['searchOrder']) && !empty($_SESSION['searchOrder'])) {
-                    $searchOrder = '%' . $_SESSION['searchOrder'] . '%';
-                    $stm = $db->prepare('
-                    SELECT * FROM orders
-                    WHERE member_id = ? AND (order_id LIKE ? OR STATUS LIKE ? OR CANCELSTATUS LIKE ?)
-                    ORDER BY orderdate DESC
-                    ');
-                    $stm->execute([$memberId, $searchOrder, $searchOrder, $searchOrder]);
-                } else {
-                    $stm = $db->prepare('
-                    SELECT * FROM orders
-                    WHERE member_id = ?
-                    ORDER BY orderdate DESC
-                    ');
-                    $stm->execute([$memberId]);
-                }
-
-                $arr = $stm->fetchAll();
-                ?>
-
-
+        
             <tbody>
                 <?php if (!empty($arr)): ?>
                     <?php foreach ($arr as $i) : ?>
@@ -449,9 +508,6 @@ if (is_get()) {
                     <?php endif; ?>
                 <?php endif; ?>
             </tbody>
-
-
-
 
         </table>
 
