@@ -1,4 +1,5 @@
 <?php
+$_title = "Product";
 include "../_base.php";
 include '../_head.php';
 
@@ -46,14 +47,24 @@ if (!$indProduct) {
 <body>
 <div class="cart-container">
     <div class="product-details">
-        <?php
-        foreach($indProduct as $imgProduct) {?>
-        <div class="product-image">
-            <img class="product-image" id="productImage" 
-                 src="data:image/jpeg;base64,<?= base64_encode($imgProduct->image) ?>" 
-                 alt="<?= htmlspecialchars($imgProduct->NAME) ?>">
+        <div class="product-image-slideshow">
+            <div class="slideshow-container">
+                <?php foreach ($indProduct as $key => $imgProduct) { ?>
+                    <div class="slide fade">
+                        <img 
+                            src="data:image/jpeg;base64,<?= base64_encode($imgProduct->image) ?>" 
+                            alt="<?= htmlspecialchars($imgProduct->NAME) ?>">
+                    </div>
+                <?php } ?>
+                <a class="prev" onclick="changeSlide(-1)">&#10094;</a>
+                <a class="next" onclick="changeSlide(1)">&#10095;</a>
+            </div>
+            <div class="dot-container">
+                <?php foreach ($indProduct as $key => $imgProduct) { ?>
+                    <span class="dot" onclick="setCurrentSlide(<?= $key + 1 ?>)"></span>
+                <?php } ?>
+            </div>
         </div>
-        <?php } ?>
         <div class="product-info">
             <h1 class="product-title"><?= htmlspecialchars($imgProduct->NAME) ?></h1>
             <h2 class="product-price">RM <?= number_format($imgProduct->PRICE, 2) ?></h2>
@@ -68,15 +79,44 @@ if (!$indProduct) {
                 </form>
             </div>
         </div>
-        
     </div>
 </div>
+
+<script>
+    let slideIndex = 1;
+showSlides(slideIndex);
+
+function changeSlide(n) {
+    showSlides(slideIndex += n);
+}
+
+function setCurrentSlide(n) {
+    showSlides(slideIndex = n);
+}
+
+function showSlides(n) {
+    let slides = document.getElementsByClassName("slide");
+    let dots = document.getElementsByClassName("dot");
+    
+    if (n > slides.length) { slideIndex = 1; }
+    if (n < 1) { slideIndex = slides.length; }
+    
+    for (let i = 0; i < slides.length; i++) {
+        slides[i].style.display = "none";
+    }
+    
+    for (let i = 0; i < dots.length; i++) {
+        dots[i].className = dots[i].className.replace(" active", "");
+    }
+    
+    slides[slideIndex - 1].style.display = "block";
+    dots[slideIndex - 1].className += " active";
+}
+
+</script>
 </body>
 </html>
 
 <?php 
-
 include "../_foot.php";
-
 ?>
-
