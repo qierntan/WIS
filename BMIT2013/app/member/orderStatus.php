@@ -242,7 +242,7 @@ $totalPages = ceil($totalRows / $rowsPerPage);
                         // Determine the next sort order based on the current sort order
                         $nextSortOrder = ($sortColumn == 'o.ORDERDATE' && $sortOrder == 'asc') ? 'desc' : 'asc';
                         ?>
-                        <a href="?keyword=<?= urlencode($keyword); ?>&OrderStatus=<?= urlencode($orderStatus); ?>&OrderCancelStatus=<?= urlencode($cancelStatus); ?>&sort=o.ORDERDATE&order=<?= $nextSortOrder; ?>&page=<?= $page; ?>" class="sortable <?= ($sortColumn == 'o.ORDERDATE' && $sortOrder) ? $sortOrder : 'desc'; ?>">
+                        <a href="?keyword=<?= $_SESSION['searchOrder'] ?>&OrderStatus=<?= urlencode($orderStatus); ?>&OrderCancelStatus=<?= urlencode($cancelStatus); ?>&sort=o.ORDERDATE&order=<?= $nextSortOrder; ?>&page=<?= $page; ?>" class="sortable <?= ($sortColumn == 'o.ORDERDATE' && $sortOrder) ? $sortOrder : 'desc'; ?>">
                             <?= $sortColumn == 'o.ORDERDATE' ? ($sortOrder == 'asc' ? '▲' : '▼') : '▼'; ?>
                         </a>
                     </th>

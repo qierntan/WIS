@@ -369,7 +369,7 @@ $arr = $stm->fetchAll();
                     <?php
                     $nextSortOrder = ($sortColumn == 'o.ORDERDATE' && $sortOrder == 'asc') ? 'desc' : 'asc';
                     ?>
-                    <a href="?OrderStatus=<?= $_SESSION['filterOrderStatus']; ?>&OrderCancelStatus=<?= urlencode($cancelStatus); ?>&OrderCourierServiceStatus=<?= urlencode($courierServiceStatus); ?>&OrderReviewStatus=<?= urlencode($reviewStatus); ?>&orderDate=<?= urlencode($date); ?>&sort=o.ORDERDATE&order=<?= $nextSortOrder; ?>&page=<?= $page; ?>" class="sortable <?= ($sortColumn == 'o.ORDERDATE' && $sortOrder) ? $sortOrder : 'desc'; ?>">
+                    <a href="?keyword=<?= $_SESSION['adminSearch'] ?>&OrderStatus=<?= $_SESSION['filterOrderStatus']; ?>&OrderCancelStatus=<?= urlencode($cancelStatus); ?>&OrderCourierServiceStatus=<?= urlencode($courierServiceStatus); ?>&OrderReviewStatus=<?= urlencode($reviewStatus); ?>&orderDate=<?= urlencode($date); ?>&sort=o.ORDERDATE&order=<?= $nextSortOrder; ?>&page=<?= $page; ?>" class="sortable <?= ($sortColumn == 'o.ORDERDATE' && $sortOrder) ? $sortOrder : 'desc'; ?>">
                         <?= $sortColumn == 'o.ORDERDATE' ? ($sortOrder == 'asc' ? '▲' : '▼') : '▼'; ?>
                     </a>
                 </th>
