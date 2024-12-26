@@ -1,5 +1,7 @@
 <?php
-
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 // Check if the admin is logged in
 if (!isset($_SESSION['admin'])) {
     // Redirect to login page if not logged in
@@ -39,6 +41,13 @@ $adminName = $_SESSION['admin']['NAME'];
                         <span class="text">Dashboard</span>
                     </a>
                 </li> -->
+
+                <li class="?">
+                    <a id="manage-admin-link" href="hehe.php">
+                        <i class='bx bxs-user-circle'></i>
+                        <span class="text">Manage Admin</span>
+                    </a>
+                </li>
 
                 <li class="?">
                     <a id="manage-user-link" href="hehe.php">
