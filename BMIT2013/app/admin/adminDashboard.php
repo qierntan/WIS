@@ -59,6 +59,26 @@ for ($i = 0; $i < 5; $i++) {
     $yearsArray[] = $currentYear - (4 - $i);
 }
 
+// Fetch the total number of active members
+$totalMembersQuery = "SELECT COUNT(*) AS totalActiveMembers FROM MEMBER WHERE STATUS = 'Active'";
+$stmtMembers = $db->query($totalMembersQuery);
+$totalMembers = $stmtMembers->fetch(PDO::FETCH_OBJ)->totalActiveMembers;
+
+// Fetch the total number of admins
+$totalAdminsQuery = "SELECT COUNT(*) AS totalAdmins FROM ADMIN WHERE ROLE = 'Admin'";
+$stmtAdmins = $db->query($totalAdminsQuery);
+$totalAdmins = $stmtAdmins->fetch(PDO::FETCH_OBJ)->totalAdmins;
+
+// Fetch the total sales for the selected year
+$totalSalesQuery = "
+    SELECT SUM(TOTALAMOUNT) AS totalSales 
+    FROM ORDERS 
+    WHERE YEAR(ORDERDATE) = :selectedYear
+";
+$stmtSales = $db->prepare($totalSalesQuery);
+$stmtSales->bindParam(':selectedYear', $selectedYear, PDO::PARAM_INT);
+$stmtSales->execute();
+$totalSales = $stmtSales->fetch(PDO::FETCH_OBJ)->totalSales;
 ?>
 
 <!DOCTYPE html>
@@ -110,6 +130,40 @@ for ($i = 0; $i < 5; $i++) {
             padding: 8px 12px;
             font-size: 16px;
         }
+
+        /* Styling for the stats boxes */
+        .stats-boxes {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding: 10px;
+        }
+
+        .stats-box {
+            background-color: #f8f8f8;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            width: 30%;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .stats-box:hover {
+            background-color: #e0e0e0;
+        }
+
+        .stats-box h3 {
+            margin: 0;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .stats-box p {
+            font-size: 16px;
+            margin-top: 5px;
+        }
     </style>
 </head>
 
@@ -119,8 +173,24 @@ for ($i = 0; $i < 5; $i++) {
 
     <!-- Main Content -->
     <main>
+        <!-- Stats Boxes -->
+        <div class="stats-boxes" style="margin-left: 280px;">
+            <a href="activeMembersPage.php" class="stats-box" style="color:black;">
+                <h3><?php echo $totalMembers; ?></h3>
+                <p>Total Active Members</p>
+            </a>
+            <a href="adminsPage.php" class="stats-box" style="color:black;">
+                <h3><?php echo $totalAdmins; ?></h3>
+                <p>Total Admins</p>
+            </a>
+            <a href="salesPage.php?year=<?php echo $selectedYear; ?>" class="stats-box" style="color:black;">
+                <h3><?php echo number_format($totalSales, 2); ?></h3>
+                <p>Total Sales for <?php echo $selectedYear; ?></p>
+            </a>
+        </div>
+
         <!-- Year Selection -->
-        <div class="year-selector" style="margin-left:1050px;">
+        <div class="year-selector" style="margin-left:1050px; margin-top: 70px;">
             <label for="yearSelect">Select Year: </label>
             <select id="yearSelect" onchange="window.location.href = 'adminDashboard.php?year=' + this.value;">
                 <!-- Years will be populated dynamically by PHP -->
