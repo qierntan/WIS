@@ -4,13 +4,74 @@ require '../_base.php';
 $manageProduct = "active";
 include 'sideBar.php';
 
-$stm = $db->prepare('SELECT * FROM product p JOIN productimage pi ON p.PRODUCT_ID = pi.PRODUCT_ID');
+// Fetch the original product list
+$stm = $db->prepare('SELECT * FROM product p JOIN productimage pi ON p.PRODUCT_ID = pi.PRODUCT_ID WHERE pi.SEQUENCE = "head"');
 $stm->execute();
-$productListt = $stm->fetchAll(PDO::FETCH_ASSOC); // Fetch as an associative array
+$productListt = $stm->fetchAll(PDO::FETCH_ASSOC);
+
+// Fetch head images
+$stm = $db->prepare('SELECT * FROM productimage pi JOIN product p ON pi.PRODUCT_ID = p.PRODUCT_ID WHERE pi.SEQUENCE = "head"');
+$stm->execute();
+$headImage = $stm->fetchAll(PDO::FETCH_ASSOC);
+
+// Fetch continue images
+$stm = $db->prepare('SELECT * FROM productimage pi JOIN product p ON pi.PRODUCT_ID = p.PRODUCT_ID WHERE pi.SEQUENCE = "continue"');
+$stm->execute();
+$continueImage = $stm->fetchAll(PDO::FETCH_ASSOC);
+
+// Handle form submissions
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'add') {
+    $productName = $_POST['name'] ?? '';
+    $price = $_POST['price'] ?? 0;
+    $description = $_POST['description'] ?? '';
+    $countInStock = $_POST['countInStock'] ?? 0;
+    $prodType = $_POST['prodType'] ?? '';
+
+    // Handle uploaded images
+    $headImage = $_FILES['headImage'] ?? null;
+    $continueImages = [$_FILES['contImage1'] ?? null, $_FILES['contImage2'] ?? null, $_FILES['contImage3'] ?? null];
+
+    if (empty($productName) || empty($description)) {
+        $_SESSION['ProductMessage'] = 'Product name or Description are required.';
+    } elseif ($price <= 0 || $countInStock <= 0) {
+        $_SESSION['ProductMessage'] = 'Price or Count In Stock need to be greater than 1.';
+    } else {
+        try {
+            // Insert product into the database
+            $stm = $db->prepare('INSERT INTO product (NAME, PRICE, DESCRIPTION, COUNTINSTOCK, PRODTYPE) VALUES (?, ?, ?, ?, ?)');
+            $stm->execute([$productName, $price, $description, $countInStock, $prodType]);
+
+            $productId = $db->lastInsertId(); // Get the inserted product ID
+
+            // Insert head image
+            if ($headImage && $headImage['error'] === 0) {
+                $headImageData = file_get_contents($headImage['tmp_name']);
+                $stm = $db->prepare('INSERT INTO productimage (PRODUCT_ID, IMAGE, SEQUENCE) VALUES (?, ?, "head")');
+                $stm->execute([$productId, $headImageData]);
+            }
+
+            // Insert continue images
+            foreach ($continueImages as $index => $continueImage) {
+                if ($continueImage && $continueImage['error'] === 0) {
+                    $imageData = file_get_contents($continueImage['tmp_name']);
+                    $stm = $db->prepare('INSERT INTO productimage (PRODUCT_ID, IMAGE, SEQUENCE) VALUES (?, ?, "continue")');
+                    $stm->execute([$productId, $imageData]);
+                }
+            }
+
+            $_SESSION['ProductMessage'] = 'Product added successfully';
+        } catch (Exception $e) {
+            $_SESSION['ProductMessage'] = 'Error adding product: ' . $e->getMessage();
+        }
+    }
+
+    exit;
+}
 
 $productMessage = $_SESSION['ProductMessage'] ?? null;
 $role = $_SESSION['role'] ?? null;
 ?>
+
 
 <!DOCTYPE html>
 <html>
@@ -107,11 +168,17 @@ $role = $_SESSION['role'] ?? null;
             <input type="hidden" name="action" value="add">
             <label for="productName">Product Name:</label>
             <input type="text" id="name" name="name" required><br>
-            <label for="imageUrl">Image:</label>
-            <input type="file" id="image" name="image"><br>
+            <label for="imageUrl">Head Image:</label>
+            <input type="file" id="headImage" name="headImage"><br>
+            <label for="imageUrl">Continue Image 1 :</label>
+            <input type="file" id="continueImage" name="contImage1">
+            <label for="imageUrl">Continue Image 2 :</label>
+            <input type="file" id="continueImage" name="contImage2">
+            <label for="imageUrl">Continue Image 3 :</label>
+            <input type="file" id="continueImage" name="contImage3"><br>
             <label for="productPrice">Price:</label>
             <input type="number" id="price" name="price" step="0.01" required><br>
-            <label for="description">Description:</label><br>
+            <label for="description">Description:</label>
             <textarea id="description" name="description" rows="4" cols="50" required></textarea><br>
             <label for="productCountInStock">Count in Stock:</label>
             <input type="number" id="countInStock" name="countInStock" required><br>
@@ -133,7 +200,7 @@ $role = $_SESSION['role'] ?? null;
 <div id="updateModal" class="modal" style="display: none;">
     <div class="modal-content">
         <span class="close-button" onclick="hideUpdateForm()">&times;</span>
-        <form id="updateForm" action="ManageProduct.php" method="POST" enctype="multipart/form-data" class="update-form">
+        <form id="updateForm"  method="POST" enctype="multipart/form-data" class="update-form">
             <input type="hidden" name="action" value="update">
             <input type="hidden" id="productId" name="Id">
             <label for="productName">Product Name :</label>
