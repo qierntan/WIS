@@ -16,7 +16,7 @@ table {
     width: 100%;
     border-collapse: collapse;
     margin-top: 20px;
-    margin-bottom: 100px;
+    margin-bottom: 20px;
 }
 
 th,
@@ -321,3 +321,38 @@ textarea {
 .confirm-btn:hover {
     background-color: #4A7560;
 }
+
+.sortable {
+    cursor: pointer;
+    padding-left: 10px;
+    text-decoration: none;
+    color: #5E8A75;
+}
+
+.sortable:hover {
+    color: #4A7560;
+}
+
+.pagination {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 20px;
+}
+
+.pagination a, .pagination span {
+    margin: 0 5px;
+    padding: 5px 10px;
+    text-decoration: none;
+    color: #000;
+    border: 1px solid #ddd;
+}
+
+.pagination a:hover {
+    background-color: #ddd;
+}
+
+.pagination span {
+    background-color: #f1f1f1;
+    border: 1px solid #ccc;
+}
+
