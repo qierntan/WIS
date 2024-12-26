@@ -191,6 +191,7 @@ ob_end_flush();
             <table>
                 <thead>
                     <tr>
+                        <th>No.</th>
                         <th>Product Ordered</th>
                         <th>Unit Price</th>
                         <th>Quantity</th>
@@ -200,6 +201,7 @@ ob_end_flush();
                 <tbody>
 
                     <?php if ($_SESSION['chk-carts']  != null): ?>
+                        <?php $num = 0; ?>
                         <?php foreach ($_SESSION['chk-carts'] as $item) : ?>
                             <?php
                             $stm = $db->prepare('
@@ -215,6 +217,7 @@ ob_end_flush();
                             ?>
                             <input type="checkbox" hidden="true" class="product-checkbox" name="cartChkBox[]" checked value="<?= $arr->CARTITEM_ID ?>">
                             <tr>
+                            <td><?= $num += 1 ?></td>
                                 <td>
                                     <div class="product-info">
                                         <img class="product-img" src="data:image/jpg;charset=utf8;base64,<?php echo base64_encode($arr->image); ?>" />

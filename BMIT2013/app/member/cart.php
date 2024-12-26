@@ -30,7 +30,6 @@ if (is_post()) {
         $stm = $db->prepare('DELETE FROM cartitem WHERE cartitem_id = ?');
         $stm->execute([$cartItemId]);
         redirect();
-        
     } else {
         $stm = $db->prepare('
         SELECT ci.quantity, p.COUNTINSTOCK
@@ -45,12 +44,10 @@ if (is_post()) {
                 // Allow update if the new quantity does not exceed the stock
                 $stm = $db->prepare('UPDATE cartitem SET quantity = ? WHERE cartitem_id = ?');
                 $stm->execute([$qty, $cartItemId]);
-               
             } elseif ($qty < $result->quantity) {
                 // Allow decrease operation even if the cartItem quantity exceeds stock
                 $stm = $db->prepare('UPDATE cartitem SET quantity = ? WHERE cartitem_id = ?');
                 $stm->execute([$qty, $cartItemId]);
-               
             } else {
                 $_qtyerr = "Not enough stock...";
             }
@@ -152,7 +149,10 @@ ob_end_flush();
                                     <?php if ($i->QUANTITY > $i->countinstock): ?>
                                         Out Of Stock
                                     <?php else: ?>
-                                        <input type="checkbox" class="product-checkbox" name="cartChkBox[]" value="<?= $i->CARTITEM_ID ?>">
+                                        <label class="custom-checkbox">
+                                            <input type="checkbox" class="product-checkbox" name="cartChkBox[]" value="<?= $i->CARTITEM_ID ?>">
+                                            <span class="checkmark"></span>
+                                        </label>
                                     <?php endif ?>
 
                                 </td>
