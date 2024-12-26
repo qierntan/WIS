@@ -38,11 +38,24 @@ if (is_post()) {
     }
 
     if (post('orderID_cancelStatus')) {
+
+        $orderId = req('orderID_cancelStatus');
+        $stm = $db->prepare('
+        SELECT oi.*, o.*, p.*
+        FROM ORDERITEM AS oi
+        JOIN ORDERS AS o ON o.order_id = oi.order_id
+        JOIN PRODUCT AS p ON oi.product_id = p.product_id
+        WHERE o.order_id = ?
+        ');
+        $stm->execute([$orderId]);
+        $arrayOrderItem = $stm->fetchAll();
+
+
         if (post('ApproveCancel')) {
             $status = '-';
             $cancelStatus = 'Approved';
             $courierService = '-';
-        } else if ('DECLINECancel') {
+        } else {
             $status = 'Processing';
             $cancelStatus = 'Decline';
             $courierService = 'Pending';
@@ -56,26 +69,32 @@ if (is_post()) {
         ');
         $stm->execute([$status, $cancelStatus, $courierService, $orderNumber]);
 
-        if ($cancelStatus == 'Approved') {
-            $orderitemId = req('orderitemID');
-            $stm = $db->prepare('
-            SELECT ci.*, p.COUNTINSTOCK, p.PRODUCT_ID 
-            FROM orderitem AS ci
-            JOIN product AS p ON ci.PRODUCT_ID = p.PRODUCT_ID 
-            WHERE ci.ORDERITEM_ID = ?
-        ');
-            $stm->execute([$orderitemId]);
-            $r = $stm->fetch();
+        // if pass in is approved and database is not approved
+        if ($cancelStatus == 'Approved' && $arrayOrderItem[0]->CANCELSTATUS != 'Approved') {
+            foreach ($arrayOrderItem as $item) {
+                $itemId = $item->PRODUCT_ID;
+                $newCountInStock = $item->COUNTINSTOCK + $item->QTY;
+                $stm = $db->prepare('
+                UPDATE product
+                SET COUNTINSTOCK = ?
+                WHERE PRODUCT_ID = ?
+                ');
+                $stm->execute([$newCountInStock, $itemId]);
+            }
+        }
 
-            $productId = $r->PRODUCT_ID;
-            $newCountInStock = $r->COUNTINSTOCK + 1;
-
-            $stm = $db->prepare('
-        UPDATE product
-        SET COUNTINSTOCK = ?
-        WHERE PRODUCT_ID = ?
-        ');
-            $stm->execute([$newCountInStock, $productId]);
+        // if pass in is decline and database is not decline
+        if ($cancelStatus == 'Decline' && $arrayOrderItem[0]->CANCELSTATUS != 'Decline') {
+            foreach ($arrayOrderItem as $item) {
+                $itemId = $item->PRODUCT_ID;
+                $newCountInStock = $item->COUNTINSTOCK - $item->QTY;
+                $stm = $db->prepare('
+                UPDATE product
+                SET COUNTINSTOCK = ?
+                WHERE PRODUCT_ID = ?
+                ');
+                $stm->execute([$newCountInStock, $itemId]);
+            }
         }
     }
 
