@@ -63,18 +63,6 @@ CREATE TABLE `CARTITEM` (
 );
    
 
-CREATE TABLE `ORDERITEM` (
-   `ORDERITEM_ID` VARCHAR(10) NOT NULL PRIMARY KEY,
-   `MEMBER_ID` VARCHAR(10),
-   `PRODUCT_ID` VARCHAR(10),
-   `ORDER_ID` VARCHAR(10),
-   `QTY` INT DEFAULT 0,
-   `TOTALPRICE` DOUBLE,
-   FOREIGN KEY (`MEMBER_ID`) REFERENCES `MEMBER`(`MEMBER_ID`),
-   FOREIGN KEY (`PRODUCT_ID`) REFERENCES `PRODUCT`(`PRODUCT_ID`),
-   FOREIGN KEY (`ORDER_ID`) REFERENCES `ORDERS`(`ORDER_ID`)
-);
-
 CREATE TABLE `ORDERS` (
    `ORDER_ID` VARCHAR(10) NOT NULL PRIMARY KEY,
    `MEMBER_ID` VARCHAR(10),
@@ -92,6 +80,19 @@ CREATE TABLE `ORDERS` (
    `TOTALAMOUNT` DOUBLE,
    `COURIERSERVICE` VARCHAR(10),
    FOREIGN KEY (`MEMBER_ID`) REFERENCES `MEMBER`(`MEMBER_ID`)
+);
+
+
+CREATE TABLE `ORDERITEM` (
+   `ORDERITEM_ID` VARCHAR(10) NOT NULL PRIMARY KEY,
+   `MEMBER_ID` VARCHAR(10),
+   `PRODUCT_ID` VARCHAR(10),
+   `ORDER_ID` VARCHAR(10),
+   `QTY` INT DEFAULT 0,
+   `TOTALPRICE` DOUBLE,
+   FOREIGN KEY (`MEMBER_ID`) REFERENCES `MEMBER`(`MEMBER_ID`),
+   FOREIGN KEY (`PRODUCT_ID`) REFERENCES `PRODUCT`(`PRODUCT_ID`),
+   FOREIGN KEY (`ORDER_ID`) REFERENCES `ORDERS`(`ORDER_ID`)
 );
 
 CREATE TABLE `PROMOTION` (
@@ -145,10 +146,8 @@ INSERT INTO `PRODUCT` (`PRODUCT_ID`, `NAME`, `PRODTYPE`, `DESCRIPTION`, `PRICE`,
 ('P011', 'Wooden Axe', 'tools', 'Used for light splitting, chopping, driving tent pegs.', 15.00, 0, 50),
 ('P012', 'Basic Trowel', 'tools', 'For planting and transplanting. Hanging hole for easy storage.', 8.00, 0, 50);
 
-INSERT INTO `ADMIN` (`ADMIN_ID`, `NAME`, `CONTACT`, `EMAIL`, `ADDRESS`, `GENDER`, `JOINDATE`, `SALARY`, `PASSWORD`, `ROLE`, `IMAGE`)
-VALUES ('A001', 'Qi Ern', '1234567890', 'tanqe-wm22@student.tarc.edu.my', '123 Elm Street', 'Male', '2024-01-15', 5000.0, SHA1('admin123'), 'Superadmin', NULL);
-INSERT INTO `ADMIN` (`ADMIN_ID`, `NAME`, `CONTACT`, `EMAIL`, `ADDRESS`, `GENDER`, `JOINDATE`, `SALARY`, `PASSWORD`, `ROLE`, `IMAGE`)
-VALUES ('A002', 'Yee Ching', '0987654321', 'yeeching@gmail.com', '456 Maple Avenue', 'Female', '2024-02-01', 4500.0, SHA1('admin456'), 'Admin', NULL);
-INSERT INTO `ADMIN` (`ADMIN_ID`, `NAME`, `CONTACT`, `EMAIL`, `ADDRESS`, `GENDER`, `JOINDATE`, `SALARY`, `PASSWORD`, `ROLE`, `IMAGE`)
-VALUES ('A003', 'Jian Quan', '1122334455', 'jianquan@gmail.com', '789 Oak Lane', 'Male', '2024-03-10', 4000.0, SHA1('admin789'), 'Admin', NULL);
+INSERT INTO `ADMIN` (`ADMIN_ID`, `NAME`, `CONTACT`, `EMAIL`, `ADDRESS`, `GENDER`, `JOINDATE`, `SALARY`, `PASSWORD`, `ROLE`, `IMAGE`) VALUES 
+('A001', 'Qi Ern', '1234567890', 'tanqe-wm22@student.tarc.edu.my', '123 Elm Street', 'Male', '2024-01-15', 5000.0, SHA1('admin123'), 'Superadmin', NULL),
+('A002', 'Yee Ching', '0987654321', 'yeeching@gmail.com', '456 Maple Avenue', 'Female', '2024-02-01', 4500.0, SHA1('admin456'), 'Admin', NULL),
+('A003', 'Jian Quan', '1122334455', 'jianquan@gmail.com', '789 Oak Lane', 'Male', '2024-03-10', 4000.0, SHA1('admin789'), 'Admin', NULL);
 
