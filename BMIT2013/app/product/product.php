@@ -4,43 +4,50 @@ $_title = 'Index';
 include '../_head.php';
 
 if(is_post()){
+    if (!isset($_SESSION['member']['MEMBER_ID'])) {
+        // Redirect to login if user is not logged in
+        header('Location: login.php');
+        exit();
+    }
+
     $productId = req('productId');
     $memberId = $_SESSION['member']['MEMBER_ID'];
 
     $stm = $db->prepare('
-            SELECT * FROM cart
-            WHERE member_id = ?
-        ');
-        $stm->execute([$memberId]);
-        $r = $stm->fetch();
-        $cartId = $r->CART_ID;
-    
+        SELECT * FROM cart
+        WHERE member_id = ?
+    ');
+    $stm->execute([$memberId]);
+    $r = $stm->fetch();
+    $cartId = $r->CART_ID;
+
     $stm = $db->prepare('
         SELECT ci.*, c.*
         FROM cartItem AS ci
         JOIN cart AS c ON ci.CART_ID = c.CART_ID
         WHERE ci.PRODUCT_ID = ? AND c.MEMBER_ID = ?
-        ');
-        $stm->execute([$productId, $memberId]);
-        $result = $stm->fetch();
+    ');
+    $stm->execute([$productId, $memberId]);
+    $result = $stm->fetch();
 
-        if($result){
-            $newQty = $result->QUANTITY+1;
-            $stm = $db->prepare('
+    if($result){
+        $newQty = $result->QUANTITY+1;
+        $stm = $db->prepare('
             UPDATE cartitem 
             SET quantity = ?
             WHERE product_id = ?
         ');
         $stm->execute([$newQty, $productId]);
-        }else{
-            $cartItemId = 'CI' . rand(1000, 9999);
-            $stm = $db->prepare('
+    }else{
+        $cartItemId = 'CI' . rand(1000, 9999);
+        $stm = $db->prepare('
             INSERT INTO cartitem (CARTITEM_ID, CART_ID, PRODUCT_ID, QUANTITY) VALUES (?, ?, ?, ?) 
         ');
         $stm->execute([$cartItemId, $cartId, $productId, 1]);
-        }
-        redirect();
-}
+    }
+    redirect();
+} 
+
 
 // Retrieve search and filter input
 $name = isset($_GET['name']) ? trim($_GET['name']) : ''; // Search by name
@@ -90,6 +97,8 @@ $stm->execute();
 
 // Fetch the filtered product list
 $productList = $stm->fetchAll(PDO::FETCH_ASSOC);
+
+$_SESSION['productList'] = $productList;
 ?>
 
 <!DOCTYPE html>
@@ -99,11 +108,20 @@ $productList = $stm->fetchAll(PDO::FETCH_ASSOC);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert/dist/sweetalert.min.js"></script>
     <link rel="stylesheet" href="../css/product.css">
     <title>All Products</title>
 </head>
 
 <body>
+
+    <!-- Show error message if login fails -->
+    <?php if (isset($addError)): ?>
+            <script>
+                swal("Error", "<?= $addError; ?>", "error");
+            </script>
+        <?php endif; ?>
+
     <h1>All Products</h1>
     <div class="container">
         <!-- Search and Filter Form -->
