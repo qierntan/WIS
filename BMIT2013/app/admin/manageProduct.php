@@ -1,8 +1,13 @@
 <?php
-
+session_start();
+require '../_base.php';
+$manageProduct = "active";
 include 'sideBar.php';
 
-$productList = $_SESSION['productList'] ?? []; // Assuming productList is stored in the session
+$stm = $db->prepare('SELECT * FROM product p JOIN productimage pi ON p.PRODUCT_ID = pi.PRODUCT_ID');
+$stm->execute();
+$productListt = $stm->fetchAll(PDO::FETCH_ASSOC); // Fetch as an associative array
+
 $productMessage = $_SESSION['ProductMessage'] ?? null;
 $role = $_SESSION['role'] ?? null;
 ?>
@@ -52,32 +57,32 @@ $role = $_SESSION['role'] ?? null;
                 <table>
                     <thead>
                         <tr>
-                            <th>Image</th>
+                            <th>IMAGE</th>
                             <th>ID</th>
-                            <th>Name</th>
-                            <th>Price</th>
-                            <th>Description</th>
-                            <th>Count In Stock</th>
-                            <th>Product Type</th>
+                            <th>NAME</th>
+                            <th>PRICE</th>
+                            <th>DESCRIPTION</th>
+                            <th>COUNT IN STOCK</th>
+                            <th>PRODUCT TYPE</th>
                             <th>Action</th>
                         </tr>
                     </thead>
                     <tbody class="mProduct">
-                        <?php foreach ($productList as $product) { ?>
+                        <?php foreach ($productListt as $product) { ?>
                         <tr>
-                            <td><img class="product-image" src="data:image/jpeg;base64,<?= $product['image'] ?>" alt="<?= $product['name'] ?>"></td>
-                            <td class="productId"><?= $product['id'] ?></td>
-                            <td><?= $product['name'] ?></td>
-                            <td><?= $product['price'] ?></td>
-                            <td><?= $product['description'] ?></td>
-                            <td><?= $product['countInStock'] ?></td>
-                            <td><?= $product['prodType'] ?></td>
+                            <td><img class="product-image" src="data:image/jpeg;base64,<?= base64_encode($product['IMAGE']) ?>" alt="<?= htmlspecialchars($product['NAME']) ?>"></td>
+                            <td class="productId"><?= $product['PRODUCT_ID'] ?></td>
+                            <td><?= $product['NAME'] ?></td>
+                            <td><?= $product['PRICE'] ?></td>
+                            <td><?= $product['DESCRIPTION'] ?></td>
+                            <td><?= $product['COUNTINSTOCK'] ?></td>
+                            <td><?= $product['PRODTYPE'] ?></td>
                             <td>
-                                <button onclick="showEditForm('<?= $product['id'] ?>', '<?= $product['name'] ?>', '<?= $product['price'] ?>', '<?= $product['description'] ?>', '<?= $product['countInStock'] ?>', '<?= $product['prodType'] ?>')" class="edit-button"> Edit</button>
+                                <button onclick="showEditForm('<?= $product['PRODUCT_ID'] ?>', '<?= $product['NAME'] ?>', '<?= $product['PRICE'] ?>', '<?= $product['DESCRIPTION'] ?>', '<?= $product['COUNTINSTOCK'] ?>', '<?= $product['PRODTYPE'] ?>')" class="edit-button"> Edit</button>
                                 <?php if (!$role || $role !== 'staff') { ?>
                                 <form action="ManageProduct.php" method="post" style="display:inline;">
                                     <input type="hidden" name="action" value="delete">
-                                    <input type="hidden" name="productId" value="<?= $product['id'] ?>">
+                                    <input type="hidden" name="productId" value="<?= $product['PRODUCT_ID'] ?>">
                                     <button onclick="return confirmDeleteMsg()" class="delete-button"> Delete</button>
                                 </form>
                                 <?php } ?>
