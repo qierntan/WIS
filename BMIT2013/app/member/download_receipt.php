@@ -1,6 +1,9 @@
 <?php
 require '../_base.php';
 require '../lib/dompdf/vendor/autoload.php'; 
+if ($_SESSION['member'] == null) {
+    redirect('memberLogin.php');
+}
 
 use Dompdf\Dompdf;
 

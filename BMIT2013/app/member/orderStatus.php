@@ -1,6 +1,9 @@
 <?php
 $_title = 'Order Status Page';
 include '../_head.php';
+if ($_SESSION['member'] == null) {
+    redirect('memberLogin.php');
+}
 ?>
 
 <?php

@@ -1,5 +1,8 @@
 <?php
 require '../_base.php';
+if ($_SESSION['member'] == null) {
+    redirect('memberLogin.php');
+}
 session_start();
 
 if (!isset($_SESSION['Orders']) || $_SESSION['chk-carts'] == null) {

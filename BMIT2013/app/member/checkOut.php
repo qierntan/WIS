@@ -3,6 +3,10 @@ ob_start();
 $_title = 'Check Out Page';
 include '../_head.php';
 
+if ($_SESSION['member'] == null) {
+    redirect('memberLogin.php');
+}
+
 if ($_SESSION['chk-carts'] == null) {
     redirect('/');
 }

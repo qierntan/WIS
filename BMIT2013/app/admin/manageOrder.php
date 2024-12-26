@@ -1,6 +1,9 @@
 <?php
 session_start();
 require '../_base.php';
+if ($_SESSION['admin'] == null) {
+    redirect('adminLogin.php');
+}
 $manageOrder = "active";
 include 'sideBar.php';
 
