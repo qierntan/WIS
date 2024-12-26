@@ -1,14 +1,15 @@
 <?php
 require '../_base.php';
 require '../lib/dompdf/vendor/autoload.php'; 
+// Start a session to access order details
+session_start();
 if ($_SESSION['member'] == null) {
     redirect('memberLogin.php');
 }
 
 use Dompdf\Dompdf;
 
-// Start a session to access order details
-session_start();
+
 
 if (!isset($_SESSION['Orders'])) {
     echo "No order details available.";
