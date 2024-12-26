@@ -185,7 +185,7 @@ $totalSales = $stmtSales->fetch(PDO::FETCH_OBJ)->totalSales;
                 <h3><?php echo $totalMembers; ?></h3>
                 <p>Total Active Members</p>
             </a>
-            <a href="adminsPage.php" class="stats-box" style="color:black;">
+            <a href="manageAdmin.php" class="stats-box" style="color:black;">
                 <h3><?php echo $totalAdmins; ?></h3>
                 <p>Total Admins</p>
             </a>

@@ -91,7 +91,7 @@ $role = $_SESSION['role'] ?? null;
     <main>
         <div class="head-title">
             <div class="left">
-                <h1>Manage Product</h1>
+                <h1 style="font-weight: bold;">Manage Product</h1>
                 <ul class="breadcrumb">
                     <li>
                         <a class="active" href="adminHome.php">Dashboard</a>
@@ -109,7 +109,7 @@ $role = $_SESSION['role'] ?? null;
                 </ul>
             </div>
             <!-- Add Product Button -->
-            <button onclick="showAddForm()" class="add-user-button">Add Product</button>
+            <button onclick="showAddForm()" class="add-user-button">+ Add Product</button>
         </div>
 
         <!-- Table Displaying Products -->
