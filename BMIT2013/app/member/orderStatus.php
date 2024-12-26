@@ -237,12 +237,12 @@ $totalPages = ceil($totalRows / $rowsPerPage);
                     <th>Order Total</th>
                     <th>PAYMENT METHOD</th>
                     <th>
-                        ORDERDATE
+                        ORDER DATE
                         <?php
                         // Determine the next sort order based on the current sort order
                         $nextSortOrder = ($sortColumn == 'o.ORDERDATE' && $sortOrder == 'asc') ? 'desc' : 'asc';
                         ?>
-                        <a href="?OrderStatus=<?= urlencode($orderStatus); ?>&sort=o.ORDERDATE&order=<?= $nextSortOrder; ?>&page=<?= $page; ?>" class="sortable <?= ($sortColumn == 'o.ORDERDATE' && $sortOrder) ? $sortOrder : 'desc'; ?>">
+                        <a href="?keyword=<?= urlencode($keyword); ?>&OrderStatus=<?= urlencode($orderStatus); ?>&OrderCancelStatus=<?= urlencode($cancelStatus); ?>&sort=o.ORDERDATE&order=<?= $nextSortOrder; ?>&page=<?= $page; ?>" class="sortable <?= ($sortColumn == 'o.ORDERDATE' && $sortOrder) ? $sortOrder : 'desc'; ?>">
                             <?= $sortColumn == 'o.ORDERDATE' ? ($sortOrder == 'asc' ? '▲' : '▼') : '▼'; ?>
                         </a>
                     </th>
@@ -386,19 +386,19 @@ $totalPages = ceil($totalRows / $rowsPerPage);
         <!-- Pagination links -->
         <div class="pagination">
             <?php if ($page > 1): ?>
-                <a href="?OrderStatus=<?= urlencode($orderStatus) ?>&sort=<?= urlencode($sortColumn) ?>&order=<?= urlencode($sortOrder) ?>&page=<?= $page - 1 ?>">Previous</a>
+                <a href="?OrderStatus=<?= urlencode($orderStatus) ?>&OrderCancelStatus=<?= urlencode($cancelStatus); ?>&sort=<?= urlencode($sortColumn) ?>&order=<?= urlencode($sortOrder) ?>&page=<?= $page - 1 ?>">Previous</a>
             <?php endif; ?>
 
             <?php for ($i = 1; $i <= $totalPages; $i++): ?>
                 <?php if ($i == $page): ?>
                     <span><?= $i ?></span>
                 <?php else: ?>
-                    <a href="?OrderStatus=<?= urlencode($orderStatus) ?>&sort=<?= urlencode($sortColumn) ?>&order=<?= urlencode($sortOrder) ?>&page=<?= $i ?>"><?= $i ?></a>
+                    <a href="?OrderStatus=<?= urlencode($orderStatus) ?>&OrderCancelStatus=<?= urlencode($cancelStatus); ?>&sort=<?= urlencode($sortColumn) ?>&order=<?= urlencode($sortOrder) ?>&page=<?= $i ?>"><?= $i ?></a>
                 <?php endif; ?>
             <?php endfor; ?>
 
             <?php if ($page < $totalPages): ?>
-                <a href="?OrderStatus=<?= urlencode($orderStatus) ?>&sort=<?= urlencode($sortColumn) ?>&order=<?= urlencode($sortOrder) ?>&page=<?= $page + 1 ?>">Next</a>
+                <a href="?OrderStatus=<?= urlencode($orderStatus) ?>&OrderCancelStatus=<?= urlencode($cancelStatus); ?>&sort=<?= urlencode($sortColumn) ?>&order=<?= urlencode($sortOrder) ?>&page=<?= $page + 1 ?>">Next</a>
             <?php endif; ?>
         </div>
 
