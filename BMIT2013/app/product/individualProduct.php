@@ -1,6 +1,5 @@
 <?php
 $_title = "Product";
-include "../_base.php";
 include '../_head.php';
 
 // Get product ID from the URL

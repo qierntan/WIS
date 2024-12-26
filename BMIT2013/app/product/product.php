@@ -3,6 +3,37 @@
 $_title = 'Index';
 include '../_head.php';
 
+if(is_post()){
+    $productId = req('productId');
+    $memberId = $_SESSION['member']['MEMBER_ID'];
+
+    //$arr = $_db->query('SELECT * FROM cartItem WHERE PRODUCT_ID = ? AND '); 
+    $stm = $db->prepare('
+        SELECT ci.*, c.*
+        FROM cartItem AS ci
+        JOIN cart AS c ON ci.cart_id = c.cart_id
+        WHERE ci.product_id = ? AND c.member_id = ?
+        ');
+        $stm->execute([$productId, $memberId]);
+        $result = $stm->fetch();
+
+        if($result){
+            $newQty = $result->QTY++;
+            $stm = $db->prepare('
+            UPDATE cartitem 
+            SET QTY = ?
+            WHERE product_id = ?
+        ');
+        $stm->execute([$newQty, $productId]);
+        }else{
+            $newQty = $result->QTY++;
+            $stm = $db->prepare('
+            INSERT INTO cartitem (CARTITEM_ID, CART_ID, PRODUCT_ID) 
+        ');
+        $stm->execute([$newQty, $productId]);
+        }
+}
+
 // Retrieve search and filter input
 $name = isset($_GET['name']) ? trim($_GET['name']) : ''; // Search by name
 $filterProdType = isset($_GET['prodType']) ? trim($_GET['prodType']) : 'all'; // Filter by prodType
@@ -99,7 +130,10 @@ $productList = $stm->fetchAll(PDO::FETCH_ASSOC);
                                 <h3 class="product-title"><?= htmlspecialchars($product['NAME']) ?></h3>
                                 <h4 class="product-price">RM <?= number_format($product['PRICE'], 2) ?></h4>
                             </div>
-                            <button>Add to Cart</button>
+                            <form method="post">
+                            <input type="text" hidden  value="<?= urlencode($product['PRODUCT_ID']) ?>" name="productId"/>   
+                            <button type="submit">Add to Cart</button>
+                            </form>
                         </div>
                     </a>
                 <?php } ?>
