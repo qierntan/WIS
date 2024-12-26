@@ -11,17 +11,32 @@ $adminName = $_SESSION['admin']['NAME'];
 
 include('../_base.php'); // Adjust the path accordingly
 
-// Fetch Monthly Sales Data
+// Get the selected year (default to current year if not set)
+$selectedYear = isset($_GET['year']) ? $_GET['year'] : date('Y');
+
+// Define all months of the year
+$months = [];
+for ($i = 1; $i <= 12; $i++) {
+    $months[] = str_pad($i, 2, '0', STR_PAD_LEFT);  // Format months as "01", "02", ..., "12"
+}
+
+// Initialize the salesData array with 0 sales for each month
+$salesData = array_fill_keys($months, 0);
+
 $salesQuery = "
-    SELECT DATE_FORMAT(ORDERDATE, '%Y-%m') AS Month, SUM(TOTALAMOUNT) AS TotalSales 
+    SELECT DATE_FORMAT(ORDERDATE, '%m') AS Month, SUM(TOTALAMOUNT) AS TotalSales 
     FROM ORDERS 
+    WHERE YEAR(ORDERDATE) = :selectedYear
     GROUP BY Month 
     ORDER BY Month;
 ";
-$salesResult = $db->query($salesQuery);
-$salesData = [];
-while ($row = $salesResult->fetch(PDO::FETCH_OBJ)) {
-    $salesData[] = $row;
+$stmt = $db->prepare($salesQuery);
+$stmt->bindParam(':selectedYear', $selectedYear, PDO::PARAM_INT);
+$stmt->execute();
+
+while ($row = $stmt->fetch(PDO::FETCH_OBJ)) {
+    // Store sales data for each month
+    $salesData[$row->Month] = $row->TotalSales;
 }
 
 // Fetch Top-Selling Products Data
@@ -36,6 +51,14 @@ $topProductsData = [];
 while ($row = $topProductsResult->fetch(PDO::FETCH_OBJ)) {
     $topProductsData[] = $row;
 }
+
+// Generate the last 5 years (4 years before and current year)
+$currentYear = date('Y');
+$yearsArray = [];
+for ($i = 0; $i < 5; $i++) {
+    $yearsArray[] = $currentYear - (4 - $i);
+}
+
 ?>
 
 <!DOCTYPE html>
@@ -67,7 +90,7 @@ while ($row = $topProductsResult->fetch(PDO::FETCH_OBJ)) {
             margin-bottom: 20px;
         }
 
-        #monthlySalesChart,
+        #yearlySalesChart,
         #topProductsPieChart {
             width: 100%;
             max-width: 600px;
@@ -76,6 +99,16 @@ while ($row = $topProductsResult->fetch(PDO::FETCH_OBJ)) {
 
         .chart-container {
             margin-bottom: 40px;
+        }
+
+        .year-selector {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .year-selector select {
+            padding: 8px 12px;
+            font-size: 16px;
         }
     </style>
 </head>
@@ -86,11 +119,22 @@ while ($row = $topProductsResult->fetch(PDO::FETCH_OBJ)) {
 
     <!-- Main Content -->
     <main>
+        <!-- Year Selection -->
+        <div class="year-selector" style="margin-left:1050px;">
+            <label for="yearSelect">Select Year: </label>
+            <select id="yearSelect" onchange="window.location.href = 'adminDashboard.php?year=' + this.value;">
+                <!-- Years will be populated dynamically by PHP -->
+                <?php foreach ($yearsArray as $year) : ?>
+                    <option value="<?php echo $year; ?>" <?php echo $year == $selectedYear ? 'selected' : ''; ?>>
+                        <?php echo $year; ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
+        </div>
 
-        <!-- Monthly Sales Trends Chart -->
         <div class="chart-container">
-            <h2>Monthly Sales Trends</h2>
-            <canvas id="monthlySalesChart" style="max-width: 1000px; max-height: 600px; margin-left: 370px;"></canvas>
+            <h2>Yearly Sales Trends</h2>
+            <canvas id="yearlySalesChart" style="max-width: 1000px; max-height: 600px; margin-left: 370px;"></canvas>
         </div>
 
         <!-- Top-Selling Products Pie Chart -->
@@ -101,32 +145,29 @@ while ($row = $topProductsResult->fetch(PDO::FETCH_OBJ)) {
     </main>
 
     <script>
-        // Monthly Sales Data
-        const monthlySalesData = <?php echo json_encode($salesData); ?>;
+        const yearlySalesData = <?php echo json_encode($salesData); ?>;
         const months = [
-            "2024-01", "2024-02", "2024-03", "2024-04", "2024-05", "2024-06",
-            "2024-07", "2024-08", "2024-09", "2024-10", "2024-11", "2024-12"
+            "01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12"
         ];
 
-        // Map the sales data to match months in YYYY-MM format
-        let monthlySales = months.map(month => {
-            const data = monthlySalesData.find(item => item.Month === month);
-            return data ? parseFloat(data.TotalSales) : 0;
+        // Map the sales data to match months in the correct order
+        let yearlySales = months.map(month => {
+            const data = yearlySalesData[month];
+            return data ? parseFloat(data) : 0;
         });
 
-        // Convert YYYY-MM to month name for display
+        // Convert months (01-12) to month names
         const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-        const monthLabels = months.map(month => monthNames[parseInt(month.split('-')[1], 10) - 1]);
+        const monthLabels = months.map(month => monthNames[parseInt(month, 10) - 1]);
 
-        // Render Monthly Sales Line Chart
-        const ctx1 = document.getElementById('monthlySalesChart').getContext('2d');
+        const ctx1 = document.getElementById('yearlySalesChart').getContext('2d');
         new Chart(ctx1, {
             type: 'line',
             data: {
                 labels: monthLabels, // Use the month names
                 datasets: [{
-                    label: 'Monthly Sales',
-                    data: monthlySales,
+                    label: 'Yearly Sales',
+                    data: yearlySales,
                     borderColor: 'rgba(75, 192, 192, 1)',
                     borderWidth: 2,
                     fill: false,
