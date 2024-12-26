@@ -89,6 +89,11 @@ if (is_get()) {
     $_SESSION['searchOrder'] = $keyword;
 }
 
+// Pagination variables
+$rowsPerPage = 5;
+$page = isset($_GET['page']) ? (int)$_GET['page'] : 1;
+$offset = ($page - 1) * $rowsPerPage;
+
 // Base query
 $query = "SELECT o.*, m.name FROM orders AS o ";
 $query .= "JOIN member AS m ON o.MEMBER_ID = m.member_id ";
@@ -132,7 +137,7 @@ if (!in_array($sortColumn, $allowedSortColumns)) {
 }
 
 // Append the ORDER BY clause to the query
-$query .= " ORDER BY $sortColumn $sortOrder";
+$query .= " ORDER BY $sortColumn $sortOrder LIMIT $rowsPerPage OFFSET $offset";
 
 // Prepare and execute the query
 $stm = $db->prepare($query);
@@ -140,7 +145,33 @@ $stm->execute($params);
 
 // Fetch the results
 $arr = $stm->fetchAll();
+
+// Count total rows for pagination
+$totalQuery = "SELECT COUNT(*) FROM orders AS o JOIN member AS m ON o.MEMBER_ID = m.member_id WHERE 1=1";
+$totalQuery .= " AND o.MEMBER_ID = ?";
+$totalParams = [$memberId];
+if (!empty($_SESSION['searchOrder'])) {
+    $totalQuery .= " AND (o.ORDER_ID LIKE ? OR m.name LIKE ?)";
+    $totalParams[] = $keyword;
+    $totalParams[] = $keyword;
+}
+if (!empty($orderStatus) && $orderStatus !== "All") {
+    $totalQuery .= " AND o.STATUS = ?";
+    $totalParams[] = $orderStatus;
+}
+if (!empty($_SESSION['filterOrderCancelStatus']) && $_SESSION['filterOrderCancelStatus'] !== "All") {
+    $totalQuery .= " AND o.CANCELSTATUS = ?";
+    $totalParams[] = $cancelStatus;
+}
+
+$totalStm = $db->prepare($totalQuery);
+$totalStm->execute($totalParams);
+$totalRows = $totalStm->fetchColumn();
+
+// Calculate total pages
+$totalPages = ceil($totalRows / $rowsPerPage);
 ?>
+
 
 <!DOCTYPE html>
 <html lang="en">
@@ -211,7 +242,7 @@ $arr = $stm->fetchAll();
                         // Determine the next sort order based on the current sort order
                         $nextSortOrder = ($sortColumn == 'o.ORDERDATE' && $sortOrder == 'asc') ? 'desc' : 'asc';
                         ?>
-                        <a href="?OrderStatus=<?= urlencode($orderStatus); ?>&sort=o.ORDERDATE&order=<?= $nextSortOrder; ?>" class="sortable <?= ($sortColumn == 'o.ORDERDATE' && $sortOrder) ? $sortOrder : 'desc'; ?>">
+                        <a href="?OrderStatus=<?= urlencode($orderStatus); ?>&sort=o.ORDERDATE&order=<?= $nextSortOrder; ?>&page=<?= $page; ?>" class="sortable <?= ($sortColumn == 'o.ORDERDATE' && $sortOrder) ? $sortOrder : 'desc'; ?>">
                             <?= $sortColumn == 'o.ORDERDATE' ? ($sortOrder == 'asc' ? '▲' : '▼') : '▼'; ?>
                         </a>
                     </th>
@@ -351,6 +382,25 @@ $arr = $stm->fetchAll();
                 <?php endif; ?>
             </tbody>
         </table>
+
+        <!-- Pagination links -->
+        <div class="pagination">
+            <?php if ($page > 1): ?>
+                <a href="?OrderStatus=<?= urlencode($orderStatus) ?>&sort=<?= urlencode($sortColumn) ?>&order=<?= urlencode($sortOrder) ?>&page=<?= $page - 1 ?>">Previous</a>
+            <?php endif; ?>
+
+            <?php for ($i = 1; $i <= $totalPages; $i++): ?>
+                <?php if ($i == $page): ?>
+                    <span><?= $i ?></span>
+                <?php else: ?>
+                    <a href="?OrderStatus=<?= urlencode($orderStatus) ?>&sort=<?= urlencode($sortColumn) ?>&order=<?= urlencode($sortOrder) ?>&page=<?= $i ?>"><?= $i ?></a>
+                <?php endif; ?>
+            <?php endfor; ?>
+
+            <?php if ($page < $totalPages): ?>
+                <a href="?OrderStatus=<?= urlencode($orderStatus) ?>&sort=<?= urlencode($sortColumn) ?>&order=<?= urlencode($sortOrder) ?>&page=<?= $page + 1 ?>">Next</a>
+            <?php endif; ?>
+        </div>
 
         <!-------Order Details Model -->
         <div id="orderModal" class="order-modal" style="display: none;">
