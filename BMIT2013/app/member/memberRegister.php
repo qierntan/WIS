@@ -22,6 +22,8 @@ if (isset($_POST['register'])) {
         $contact = $_POST['contact'];
         $address = $_POST['address'];
 
+        $memberId = 'M' . rand(1000, 9999);
+
         // Check if the email already exists
         $query = "SELECT * FROM MEMBER WHERE EMAIL = ?";
         $stmt = $db->prepare($query); // Use $db here, which is defined in _base.php
@@ -42,9 +44,9 @@ if (isset($_POST['register'])) {
             } else {
                 // Insert the new user
                 $verifyToken = bin2hex(random_bytes(50)); // Generate verification token
-                $insertQuery = "INSERT INTO MEMBER (NAME, CONTACT, ADDRESS, EMAIL, USERNAME, PASSWORD, STATUS, VERIFY_TOKEN, ROLE) VALUES (?, ?, ?, ?, ?, ?, 'Active', ?, 'Member')";
+                $insertQuery = "INSERT INTO MEMBER (MEMBER_ID, NAME, CONTACT, ADDRESS, EMAIL, USERNAME, PASSWORD, STATUS, VERIFY_TOKEN, ROLE) VALUES (?, ?, ?, ?, ?, ?, ?, 'Active', ?, 'Member')";
                 $stmt = $db->prepare($insertQuery); // Use $db here
-                $stmt->execute([$name, $contact, $address, $email, $username, $password, $verifyToken]);
+                $stmt->execute([$memberId, $name, $contact, $address, $email, $username, $password, $verifyToken]);
 
                 // Store the success message in temp() and set flag to show swal
                 temp('registerSuccess', "Account created successfully");

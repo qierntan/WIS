@@ -41,14 +41,20 @@ while ($row = $stmt->fetch(PDO::FETCH_OBJ)) {
 
 // Fetch Top-Selling Products Data
 $topProductsQuery = "
-    SELECT NAME, PRODUCTSOLD 
-    FROM PRODUCT 
-    ORDER BY PRODUCTSOLD DESC 
+    SELECT P.NAME, SUM(OI.TOTALPRICE) AS PRODUCTSOLD
+    FROM ORDERITEM OI
+    JOIN ORDERS O ON O.ORDER_ID = OI.ORDER_ID
+    JOIN PRODUCT P ON OI.PRODUCT_ID = P.PRODUCT_ID
+    WHERE YEAR(O.ORDERDATE) = :selectedYear
+    GROUP BY P.PRODUCT_ID, P.NAME
+    ORDER BY PRODUCTSOLD DESC
     LIMIT 5;
 ";
-$topProductsResult = $db->query($topProductsQuery);
+$stmtTopProducts = $db->prepare($topProductsQuery);
+$stmtTopProducts->bindParam(':selectedYear', $selectedYear, PDO::PARAM_INT);
+$stmtTopProducts->execute();
 $topProductsData = [];
-while ($row = $topProductsResult->fetch(PDO::FETCH_OBJ)) {
+while ($row = $stmtTopProducts->fetch(PDO::FETCH_OBJ)) {
     $topProductsData[] = $row;
 }
 
@@ -179,7 +185,7 @@ $totalSales = $stmtSales->fetch(PDO::FETCH_OBJ)->totalSales;
                 <h3><?php echo $totalMembers; ?></h3>
                 <p>Total Active Members</p>
             </a>
-            <a href="adminsPage.php" class="stats-box" style="color:black;">
+            <a href="manageAdmin.php" class="stats-box" style="color:black;">
                 <h3><?php echo $totalAdmins; ?></h3>
                 <p>Total Admins</p>
             </a>
