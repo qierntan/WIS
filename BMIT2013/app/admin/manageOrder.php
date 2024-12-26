@@ -5,6 +5,25 @@ $manageOrder = "active";
 include 'sideBar.php';
 
 if (is_post()) {
+    if (post('orderID_ReviewStatus')) {
+        $orderNumber = req('orderID_ReviewStatus');
+        if (post('viewReview')) {
+            $_SESSION['viewReviewOrderId'] = $orderNumber;
+        } else {
+            if (post('ApproveReview')) {
+                $reviewStatus = 'Approved';
+            } else if (post('DeclineReview')) {
+                $reviewStatus = 'Decline';
+            }
+            $stm = $db->prepare('
+            UPDATE review
+            SET REVIEWSTATUS = ?
+            WHERE order_id = ?
+            ');
+            $stm->execute([$reviewStatus, $orderNumber]);
+        }
+    }
+
     if (post('orderID_COURIERSERVICE')) {
         if (post('J&T')) {
             $courierService = 'J&T';
@@ -19,22 +38,6 @@ if (is_post()) {
         WHERE order_id = ?
         ');
         $stm->execute([$courierService, $orderNumber]);
-    }
-
-    if (post('orderID_ReviewStatus')) {
-        if (post('ApproveReview')) {
-            $reviewStatus = 'Approved';
-        } else if (post('DeclineReview')) {
-            $reviewStatus = 'Decline';
-        }
-
-        $orderNumber = req('orderID_ReviewStatus');
-        $stm = $db->prepare('
-        UPDATE review
-        SET REVIEWSTATUS = ?
-        WHERE order_id = ?
-        ');
-        $stm->execute([$reviewStatus, $orderNumber]);
     }
 
     if (post('orderID_cancelStatus')) {
@@ -425,6 +428,7 @@ $arr = $stm->fetchAll();
                                                 <input type="hidden" name="orderID_ReviewStatus" value="<?= htmlspecialchars($i->ORDER_ID); ?>" />
                                                 <button type="submit" class="button" name="ApproveReview" value="Approve">Approve</button>
                                                 <button type="submit" class="button" name="DeclineReview" value="Decline">Decline</button>
+                                                <button type="submit" class="button" name="viewReview" value="viewReview">View Review</button>
                                             </form>
                                         </td>
 
@@ -479,10 +483,62 @@ $arr = $stm->fetchAll();
                     </div>
                 </div>
             </div>
+
+           <!------Review Modal ------>
+           <div id="viewReviewModal" class="order-modal" style="display: none;">
+                <div class="order-modal-content">
+                    <span class="close-btn" onclick="closeViewReviewModal()">&times;</span>
+                    <h2>View Review</h2>
+                    <?php if (isset($_SESSION['viewReviewOrderId'])): ?>
+                        <?php
+                        $stm = $db->prepare('
+                        SELECT * FROM review
+                        WHERE ORDER_ID = ?
+                        ');
+                        $stm->execute([$orderNumber]);
+                        $r = $stm->fetch();
+                             ?>
+                        <textarea
+                            name="reviewviewDescription"
+                            id="viewdes"
+                            disabled><?= htmlspecialchars($r->DESCRIPTION); ?></textarea>
+                        <div class="viewstar-rating">
+                            <?php
+                            $rating = $r->RATING;
+                            for ($i = 1; $i <= 5; $i++): ?>
+                                <span
+                                    class="viewstar <?= $i <= $rating ? 'yellow' : 'gray' ?>">
+                                    &#9733;
+                                </span>
+                            <?php endfor; ?>
+                        </div>
+                    <?php endif; ?>
+                </div>
+            </div>
+
         </main>
     </section>
 
     <script>
+        // Show the modal when View Review
+        <?php if (isset($r) && post('viewReview')): ?>
+            document.getElementById('viewReviewModal').style.display = 'flex';
+        <?php endif; ?>
+
+
+        // Close the modal when clicking the background (View Review modal)
+        $('#viewReviewModal').on('click', function(e) {
+            if (e.target === this) {
+                closeViewReviewModal();
+            }
+        });
+
+        // Close the View Review modal function
+        function closeViewReviewModal() {
+            document.getElementById('viewReviewModal').style.display = 'none';
+        }
+
+
         // Show the modal when order data is available
         <?php if (isset($orderItems)): ?>
             document.getElementById('orderDetailsModal').style.display = 'flex';

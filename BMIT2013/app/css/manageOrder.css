@@ -265,6 +265,101 @@ td {
     box-shadow: 0 0 8px #007bff;
 }
 
+.order-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.7);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.order-modal-content {
+    background-color: #fff;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    text-align: center;
+    max-width: 500px;
+    width: 100%;
+    overflow-y: auto;
+    max-height: 80vh;
+}
+
+textarea {
+    width: 100%;
+    height: 100px;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    margin-bottom: 20px;
+    font-size: 16px;
+}
+
+.star-rating {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 20px;
+}
+
+.star-rating .star {
+    font-size: 30px;
+    color: #ddd;
+    cursor: pointer;
+    transition: color 0.3s;
+}
+
+.star-rating .star:hover,
+.star-rating .star.selected {
+    color: #ffcc00;
+}
+
+/* Textarea Styling */
+#viewdes {
+    width: 100%;
+    height: 100px;
+    padding: 10px;
+    margin-bottom: 20px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    resize: none;
+    font-size: 14px;
+    color: #555;
+    background-color: #f9f9f9;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+    overflow-y: auto;
+}
+
+/* Star Rating Styling */
+.viewstar-rating {
+    display: flex;
+    justify-content: center;
+    gap: 5px;
+}
+
+.viewstar {
+    font-size: 32px;
+    cursor: pointer;
+    transition: transform 0.2s ease;
+}
+
+.viewstar.yellow {
+    color: #FFD700;
+    /* Gold color */
+}
+
+.viewstar.gray {
+    color: #ccc;
+    /* Gray color */
+}
+
+.viewstar:hover {
+    transform: scale(1.2);
+}
 
 
 
