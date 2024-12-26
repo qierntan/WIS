@@ -7,7 +7,7 @@ $(() => {
             const formId = $(this).attr("id").split("_")[1]; // Extract unique identifier
             const $quantityInput = $(`#quantityInput_${formId}`);
             let quantity = parseInt($quantityInput.val(), 10) || 1;
-            if (quantity > 1) {
+            if (quantity >= 1) {
                 $quantityInput.val(quantity - 1);
                 $(`#qtyUpdate_${formId}`).submit(); // Submit the form
             }

@@ -1,0 +1,188 @@
+h1 {
+    text-align: center;
+    color: #333;
+}
+
+.container-checkOut {
+    padding: 20px;
+    text-align: center;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+th,
+td {
+    padding: 10px;
+    text-align: left;
+    border-bottom: 1px solid #ddd;
+}
+
+th {
+    background-color: #f2f2f2;
+}
+
+.product-img {
+    width: 80px;
+    height: auto;
+    margin-right: 20px;
+    vertical-align: middle;
+}
+
+.product-info {
+    display: flex;
+    align-items: center;
+}
+
+.product-name {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.subtotal-item {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 5px;
+}
+
+.total-item {
+    display: flex;
+    justify-content: space-between;
+}
+
+.subtotal-label,
+.total-label {
+    flex: 1;
+    text-align: right;
+    margin-right: 2px;
+}
+
+.subtotal-value,
+.total-value {
+    flex: 0.1;
+    text-align: right;
+}
+
+@media(max-width: 768px) {
+    .container {
+        padding: 10px;
+    }
+
+    .product-img {
+        width: 60px;
+        margin-right: 10px;
+    }
+}
+
+.custom-breadcrumb {
+    text-align: center;
+    font-size: 14px;
+    color: black;
+    margin-bottom: 20px;
+}
+
+form {
+    display: inline-block;
+    text-align: left;
+}
+
+.voucher {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 20px;
+}
+
+.payment-button {
+    margin-top: 20px;
+    margin-bottom: 50px;
+    ;
+    padding: 10px;
+    background-color: #5E8A75;
+    color: #fff;
+    text-align: center;
+    text-decoration: none;
+    border-radius: 5px;
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+    width: 100%;
+}
+
+.payment-button :hover,
+.payment-button :focus,
+.payment-button :active {
+    background-color: #5E8A75;
+    color: #fff;
+    text-decoration: none;
+}
+
+.payment-button :hover,
+.payment-button :focus,
+.payment-button :active {
+    text-decoration: none;
+}
+
+/* General input field styling */
+input[type="text"] {
+    padding: 5px;
+    margin: 10px 0;
+    font-size: 14px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1);
+    transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+/* Focus state for inputs */
+input[type="text"]:focus {
+    border-color: #5E8A75;
+    box-shadow: 0 0 5px rgba(94, 138, 117, 0.5);
+    outline: none;
+}
+
+/* Styling for buttons */
+button {
+    padding: 5px 10px;
+    background-color: #5E8A75;
+    color: #fff;
+    border: none;
+    border-radius: 5px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: background-color 0.3s, transform 0.2s;
+}
+
+/* Hover and focus state for buttons */
+button:hover,
+button:focus {
+    background-color: #4A7560;
+    transform: scale(1.05);
+}
+
+/* Container for input fields */
+.input-container {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    gap: 5px;
+    margin-bottom: 15px;
+}
+
+/* Labels for inputs */
+.input-container label {
+    font-weight: bold;
+    color: black;
+    font-size: 14px;
+}
+
+/* Voucher and buttons specific styling */
+.voucher-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}

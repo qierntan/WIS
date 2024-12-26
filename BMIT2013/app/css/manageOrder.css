@@ -1,0 +1,270 @@
+a {
+    text-decoration: none;
+    color: blue;
+}
+
+a:active {
+    color: darkblue;
+}
+
+
+#content {
+    position: relative;
+    width: calc(100% - 280px);
+    left: 280px;
+    transition: .3s ease;
+}
+
+
+#content main {
+    width: 100%;
+    padding: 36px 24px;
+    max-height: calc(100vh - 56px);
+    overflow-y: auto;
+}
+
+#content main .head-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    grid-gap: 16px;
+    flex-wrap: wrap;
+}
+
+#content main .head-title .left h1 {
+    font-size: 36px;
+    font-weight: 600;
+    margin-bottom: 10px;
+    color: black;
+}
+
+#content main .head-title .left .breadcrumb {
+    display: flex;
+    align-items: center;
+    grid-gap: 16px;
+}
+
+#content main .head-title .left .breadcrumb li {
+    color: black;
+}
+
+#content main .head-title .left .breadcrumb li a {
+    color: black;
+    pointer-events: none;
+}
+
+#content main .head-title .left .breadcrumb li a.active {
+    color: blue;
+    pointer-events: unset;
+}
+
+h1 {
+    text-align: center;
+    color: #333;
+}
+
+/* Table Design */
+table {
+    width: 100%;
+    margin-top: 20px;
+    margin-bottom: 50px;
+    border-collapse: collapse;
+    font-family: Arial, sans-serif;
+}
+
+th,
+td {
+    padding: 12px;
+    text-align: left;
+    white-space: nowrap;
+    border-bottom: 1px solid #ddd;
+}
+
+th {
+    color: #333;
+    font-weight: bold;
+}
+
+
+td {
+    color: #333;
+    font-size: 14px;
+}
+
+.action-buttons {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    gap: 10px;
+}
+
+.action-buttons button {
+    flex-grow: 1;
+    padding: 8px 15px;
+    background-color: #007bff;
+    color: white;
+    text-align: center;
+    border-radius: 5px;
+    text-decoration: none;
+    font-size: 14px;
+    transition: background-color 0.3s, transform 0.3s;
+    border: none;
+    cursor: pointer;
+}
+
+.action-buttons button:hover {
+    background-color: #0056b3;
+    transform: scale(1.05);
+}
+
+.action-buttons button:last-child {
+    flex-grow: 0;
+    padding: 8px 15px;
+}
+
+.search-container {
+    margin-top: 20px;
+    margin-left: auto;
+    width: 300px;
+}
+
+#orderSearch {
+    width: 100%;
+    padding: 10px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+    box-sizing: border-box;
+}
+
+.product-img {
+    width: 80px;
+    height: auto;
+    margin-right: 20px;
+    vertical-align: middle;
+}
+
+.modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.7);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.modal-content {
+    background-color: #fff;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    text-align: center;
+    max-width: 700px;
+    width: 100%;
+    overflow-y: auto;
+    max-height: 80vh;
+}
+
+
+.close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    cursor: pointer;
+}
+
+.checkout-btn {
+    border: none;
+    background: none;
+    color: black;
+    font-weight: bold;
+    text-decoration: none;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.checkout-btn:hover {
+    color: blue;
+    text-decoration: underline;
+}
+
+/* Filter Container */
+.filter-container {
+    display: flex;
+    justify-content: center; 
+    margin: 20px 0;
+    padding: 20px;
+    background: #f9f9f9;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* Filter Form Layout */
+.filter-form {
+    display: flex;                 
+    justify-content: space-between; 
+    align-items: center;            
+    gap: 15px;                     
+    width: 100%;
+    max-width: 1200px;              
+}
+
+/* Filter Fields */
+.filter-field {
+    flex: 1;
+    text-align: center;
+}
+
+/* Specific width for the search bar to fit placeholder text */
+.filter-field.search-bar {
+    flex: 2;                       
+    min-width: 300px;              
+}
+
+/* Input and Select Styling */
+.filter-field input,
+.filter-field select {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-size: 14px;               
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.filter-field input:focus,
+.filter-field select:focus {
+    border-color: #007bff;
+    box-shadow: 0 0 8px #007bff;
+}
+
+/* Filter Button */
+.filter-btn {
+    background-color: #007bff;
+    color: #fff;
+    border: none;
+    padding: 10px 20px;             
+    font-size: 16px;                
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.3s ease, transform 0.3s ease;
+    text-align: center;
+}
+
+/* Button Hover Effect */
+.filter-btn:hover {
+    background-color: #0056b3;
+    transform: scale(1.05);
+}
+
+.filter-btn:focus {
+    outline: none;
+    box-shadow: 0 0 8px #007bff;
+}
+
+
+
+

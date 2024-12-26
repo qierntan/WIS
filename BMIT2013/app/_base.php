@@ -1,5 +1,7 @@
 <?php
 
+date_default_timezone_set('Asia/Kuala_Lumpur');
+
 //=========================================================================
 // Connect Database
 //=========================================================================
@@ -95,6 +97,16 @@ function is_money($value) {
 // Is email?
 function is_email($value) {
     return filter_var($value, FILTER_VALIDATE_EMAIL) !== false;
+}
+
+// Return local root path
+function root($path = '') {
+    return "$_SERVER[DOCUMENT_ROOT]/$path";
+}
+
+// Return base url (host + port)
+function base($path = '') {
+    return "http://$_SERVER[SERVER_NAME]:$_SERVER[SERVER_PORT]/$path";
 }
 
 // ============================================================================
@@ -244,18 +256,48 @@ function err($key) {
 
 // Is unique?
 function is_unique($value, $table, $field) {
-    global $_db;
-    $stm = $_db->prepare("SELECT COUNT(*) FROM $table WHERE $field = ?");
+    global $db;
+    $stm = $db->prepare("SELECT COUNT(*) FROM $table WHERE $field = ?");
     $stm->execute([$value]);
     return $stm->fetchColumn() == 0;
 }
 
 // Is exists?
 function is_exists($value, $table, $field) {
-    global $_db;
-    $stm = $_db->prepare("SELECT COUNT(*) FROM $table WHERE $field = ?");
+    global $db;
+    $stm = $db->prepare("SELECT COUNT(*) FROM $table WHERE $field = ?");
     $stm->execute([$value]);
     return $stm->fetchColumn() > 0;
+}
+
+
+// ============================================================================
+// Email Functions
+// ============================================================================
+
+// Demo Accounts:
+// --------------
+// AACS3173@gmail.com           npsg gzfd pnio aylm
+// BAIT2173.email@gmail.com     ytwo bbon lrvw wclr
+// liaw.casual@gmail.com        wtpa kjxr dfcb xkhg
+// liawcv1@gmail.com            obyj shnv prpa kzvj
+
+// Initialize and return mail object
+function get_mail() {
+    require_once 'lib/PHPMailer.php';
+    require_once 'lib/SMTP.php';
+
+    $m = new PHPMailer(true);
+    $m->isSMTP();
+    $m->SMTPAuth = true;
+    $m->Host = 'smtp.gmail.com';
+    $m->Port = 587;
+    $m->Username = 'AACS3173@gmail.com';
+    $m->Password = 'xxna ftdu plga hzxl';
+    $m->CharSet = 'utf-8';
+    $m->setFrom($m->Username, 'Garden4U');
+
+    return $m;
 }
 
 // ============================================================================
@@ -263,3 +305,16 @@ function is_exists($value, $table, $field) {
 // ============================================================================
 
 $prodType = ['all', 'seeds', 'tools', 'accessories'];
+
+//=============================================================================
+// Stripe
+//=============================================================================
+define('STRIPE_SECRET_KEY', 'sk_test_51QRVuBCZjeQ5zPAE1bDm7TsEKEFKVXGbtkWWivl1Trnwh9cJVMfM7zcsyNRVxkpEhvoGdlS2wytC1hYL2sRYR6nM003YWOPlVH'); 
+define('STRIPE_PUBLISHABLE_KEY', 'pk_test_51QRVuBCZjeQ5zPAEctkgC51LYtfzpvXs2led9k6wDn2oOk8mUZ9v7XC72ZJtpCozNJEhwetiQU5C0x8Kel168bEe00ID7EbjcE'); 
+define('STRIPE_SUCCESS_URL', 'http://localhost:8001/member/receipt.php'); //Payment success URL 
+define('STRIPE_CANCEL_URL', 'http://localhost:8001/member/payment-cancel.php'); //Payment cancel URL 
+
+//=============================================================================
+// Imgbb
+//==============================================================================
+$imgbbApiKey = '54b46e5e22ea05ffac9826399b189053';

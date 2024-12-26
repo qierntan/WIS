@@ -1,0 +1,11 @@
+4242424242424242 Visa
+4000056655665556 Visa (debit)
+5555555555554444 Mastercard
+5200828282828210 Mastercard (debit)
+378282246310005 American Express
+6011111111111117 Discover
+To test the payment process with different statuses.
+
+Payment Success: 4242 4242 4242 4242
+Payment Requires Authentication: 4000 0025 0000 3155
+Payment Declined: 4000 0000 0000 9995

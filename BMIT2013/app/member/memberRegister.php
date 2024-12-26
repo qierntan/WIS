@@ -18,7 +18,7 @@ if (isset($_POST['register'])) {
         $name = $_POST['name'];
         $email = $_POST['email'];
         $username = $_POST['username'];
-        $password = password_hash($_POST['password'], PASSWORD_DEFAULT);
+        $password = sha1($_POST['password']);
         $contact = $_POST['contact'];
         $address = $_POST['address'];
 
@@ -60,7 +60,7 @@ if (isset($_GET['token'])) {
 
     // Verify token
     $query = "SELECT * FROM MEMBER WHERE VERIFY_TOKEN = ?";
-    $stmt = $db->prepare($query); // Use $db here
+    $stmt = $db->prepare($query);
     $stmt->execute([$token]);
     $user = $stmt->fetch(); // Use fetch() for PDO
 

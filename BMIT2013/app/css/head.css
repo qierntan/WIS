@@ -126,13 +126,22 @@ body {
 
 .dropdown-menu a:hover {
     background-color: rgb(212, 216, 219);
-    color:  #4a4a4a;
+    color: #4a4a4a;
 }
 
 .dropdown:hover .dropdown-menu {
     display: block;
 }
 
+/* Profile Image Style */
+.profile-image {
+    border-radius: 50%;
+    width: 10px;
+    height: 10px;
+    object-fit: cover;
+    margin-right: 10px;
+    border: 2px solid #287c56;
+}
 
 /* Mobile Responsive Styles */
 @media screen and (max-width: 768px) {
@@ -166,43 +175,6 @@ body {
 
     .navbar {
         justify-content: space-between;
-    }
-
-    @media screen and (max-width: 768px) {
-
-        /* Style for Dropdown on Mobile */
-        .dropdown-menu {
-            position: static;
-            /* Allow menu to stack naturally */
-            display: none;
-            /* Initially hide */
-            background-color: transparent;
-            /* Match background for seamless appearance */
-            box-shadow: none;
-            /* Remove shadow for a simpler look */
-        }
-
-        .dropdown:hover .dropdown-menu {
-            display: none;
-            /* Prevent hover behavior on mobile */
-        }
-
-        .dropdown-menu li {
-            margin: 10px 0;
-        }
-
-        .dropdown.active .dropdown-menu {
-            display: block;
-            /* Show dropdown when the menu is toggled */
-        }
-
-        .nav-links li {
-            text-align: center;
-        }
-
-        .dropdown a {
-            font-size: 16px;
-        }
     }
 
 }

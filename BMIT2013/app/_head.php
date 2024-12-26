@@ -1,10 +1,19 @@
 <?php
 session_start();  // Ensure session is started
+require '_base.php';
+if (isset($_SESSION['member']['MEMBER_ID'])) {
+    if (is_exists($_SESSION['member']['MEMBER_ID'], 'CART', 'MEMBER_ID') == false) {
+        $stm1 = $db->prepare('INSERT INTO CART (CART_ID, MEMBER_ID) VALUES (?, ?)');
+        $cart_id = 'C' . str_pad(rand(0, 9999), 4, '0', STR_PAD_LEFT);
+        $memberId = $_SESSION['member']['MEMBER_ID'];
+        $stm1->execute([$cart_id,  $memberId]);
+    }
+}
+
 ?>
 
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -26,7 +35,7 @@ session_start();  // Ensure session is started
 
         <!-- Navigation Links -->
         <ul class="nav-links">
-            <li><a href="#">Home</a></li>
+            <li><a href="#" onclick="navigateToHomePage()">Home</a></li>
             <li><a href="#">About Us</a></li>
             <a href="#" onclick="navigateToProduct()">Product</a>
             <li><a href="#">Promotion</a></li>
@@ -40,7 +49,21 @@ session_start();  // Ensure session is started
                 <i class="fas fa-shopping-cart" style="font-size: 24px; cursor: pointer;"
                     onclick="navigateToCart()"></i>
                 <span class="badge bg-danger position-absolute top-0 start-100 translate-middle">
-                    <?= isset($_SESSION['cartQty']) ? $_SESSION['cartQty'] : 0; ?>
+                    <?php
+                    $count = 0;
+                    if (isset($_SESSION['member'])) {
+                        $stm = $db->prepare('
+                    SELECT COUNT(ci.cartitem_id) AS item_count
+                    FROM member AS m
+                    INNER JOIN cart AS c ON m.member_id = c.member_id
+                    INNER JOIN cartitem AS ci ON c.cart_id = ci.cart_id
+                    WHERE m.member_id = ?
+                ');
+                        $stm->execute([$_SESSION['member']['MEMBER_ID']]);
+                        $count = $stm->fetchColumn();
+                    }
+                    ?>
+                    <?= $count ? $count : 0; ?>
                 </span>
             </div>
 
@@ -55,9 +78,10 @@ session_start();  // Ensure session is started
                 <div class="dropdown">
                     <a class="dropdown-toggle text-dark" href="#" role="button" id="profileDropdown"
                         data-bs-toggle="dropdown" aria-expanded="false">
-                        <?php if (isset($_SESSION['member']['IMAGE'])): ?>
-                            <img src="data:image/jpg;base64,<?= $_SESSION['member']['IMAGE']; ?>" alt="Profile Image"
-                                class="profile-image ms-4" width="40" height="40" />
+                        <?php if (isset($_SESSION['member']['IMAGE']) && !empty($_SESSION['member']['IMAGE'])): ?>
+                            <?php $image = $_SESSION['member']['IMAGE']; ?>
+                            <img src="data:image/jpg;charset=utf8;base64,<?= base64_encode($image);?>" alt="Profile Image"
+                                class="profile-image"/>
                         <?php else: ?>
                             <img src="/images/default.png" alt="Profile Image" class="profile-image ms-4" width="40" height="40"
                                 style="margin-right:30px;" />
@@ -88,9 +112,18 @@ session_start();  // Ensure session is started
             navLinks.classList.toggle('active');
         }
 
+        // Navigate to homepage
+        function navigateToHomePage() {
+            window.location.href = '/index.php';
+        }
+
         //Navigate to product page
         function navigateToProduct() {
             window.location.href = '/product/product.php';
+        }
+
+        function navigateToCart() {
+            window.location.href = '/member/cart.php';
         }
     </script>
 
