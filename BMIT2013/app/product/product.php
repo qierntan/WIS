@@ -7,31 +7,39 @@ if(is_post()){
     $productId = req('productId');
     $memberId = $_SESSION['member']['MEMBER_ID'];
 
-    //$arr = $_db->query('SELECT * FROM cartItem WHERE PRODUCT_ID = ? AND '); 
+    $stm = $db->prepare('
+            SELECT * FROM cart
+            WHERE member_id = ?
+        ');
+        $stm->execute([$memberId]);
+        $r = $stm->fetch();
+        $cartId = $r->CART_ID;
+    
     $stm = $db->prepare('
         SELECT ci.*, c.*
         FROM cartItem AS ci
-        JOIN cart AS c ON ci.cart_id = c.cart_id
-        WHERE ci.product_id = ? AND c.member_id = ?
+        JOIN cart AS c ON ci.CART_ID = c.CART_ID
+        WHERE ci.PRODUCT_ID = ? AND c.MEMBER_ID = ?
         ');
         $stm->execute([$productId, $memberId]);
         $result = $stm->fetch();
 
         if($result){
-            $newQty = $result->QTY++;
+            $newQty = $result->QUANTITY+1;
             $stm = $db->prepare('
             UPDATE cartitem 
-            SET QTY = ?
+            SET quantity = ?
             WHERE product_id = ?
         ');
         $stm->execute([$newQty, $productId]);
         }else{
-            $newQty = $result->QTY++;
+            $cartItemId = 'CI' . rand(1000, 9999);
             $stm = $db->prepare('
-            INSERT INTO cartitem (CARTITEM_ID, CART_ID, PRODUCT_ID) 
+            INSERT INTO cartitem (CARTITEM_ID, CART_ID, PRODUCT_ID, QUANTITY) VALUES (?, ?, ?, ?) 
         ');
-        $stm->execute([$newQty, $productId]);
+        $stm->execute([$cartItemId, $cartId, $productId, 1]);
         }
+        redirect();
 }
 
 // Retrieve search and filter input

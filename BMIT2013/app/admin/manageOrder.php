@@ -55,6 +55,28 @@ if (is_post()) {
         WHERE order_id = ?
         ');
         $stm->execute([$status, $cancelStatus, $courierService, $orderNumber]);
+
+        if($cancelStatus =='Approved'){
+            $orderitemId = req('orderitemID');
+           $stm = $db->prepare('
+            SELECT ci.*, p.COUNTINSTOCK, p.PRODUCT_ID 
+            FROM orderitem AS ci
+            JOIN product AS p ON ci.PRODUCT_ID = p.PRODUCT_ID 
+            WHERE ci.ORDERITEM_ID = ?
+        ');
+        $stm->execute([$orderitemId]);
+        $r = $stm->fetch();
+
+        $productId = $r->PRODUCT_ID;
+        $newCountInStock = $r->COUNTINSTOCK+1;
+
+        $stm = $db->prepare('
+        UPDATE product
+        SET COUNTINSTOCK = ?
+        WHERE PRODUCT_ID = ?
+        ');
+        $stm->execute([$newCountInStock, $productId]); 
+        }
     }
 
     if (post('orderID_status')) {
@@ -117,8 +139,9 @@ if (is_get()) {
 
 
 // // Base query
-$query = "SELECT o.*, m.name, r.reviewstatus FROM orders AS o ";
+$query = "SELECT o.*, m.name, r.reviewstatus, oi.* FROM orders AS o ";
 $query .= "JOIN member AS m ON o.MEMBER_ID = m.member_id ";
+$query .= "JOIN orderitem AS oi ON o.order_id = oi.order_id ";
 $query .= "LEFT JOIN (SELECT order_id, MAX(REVIEWSTATUS) as reviewstatus FROM review GROUP BY order_id) AS r ON o.ORDER_ID = r.order_id ";
 $query .= "WHERE 1";
 
@@ -397,6 +420,7 @@ $arr = $stm->fetchAll();
                                             <td class="action-buttons">
                                                 <form method="post">
                                                     <input type="hidden" name="orderID_cancelStatus" value="<?= htmlspecialchars($i->ORDER_ID); ?>" />
+                                                    <input type="hidden" name="orderitemID" value="<?= htmlspecialchars($i->ORDERITEM_ID); ?>" />
                                                     <button type="submit" class="button" name="ApproveCancel" value="ApproveCancel">Approve</button>
                                                     <button type="submit" class="button" name="DeclineCancel" value="DeclineCancel">Decline</button>
                                                 </form>

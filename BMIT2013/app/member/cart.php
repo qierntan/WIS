@@ -29,6 +29,7 @@ if (is_post()) {
         $cartItemId = req('deleteId');
         $stm = $db->prepare('DELETE FROM cartitem WHERE cartitem_id = ?');
         $stm->execute([$cartItemId]);
+        redirect();
         
     } else {
         $stm = $db->prepare('
