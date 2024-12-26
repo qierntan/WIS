@@ -72,13 +72,17 @@ if (is_post()) {
     }
 }
 
+
+// Capture filter and sort parameters from the URL
+$orderStatus = isset($_GET['OrderStatus']) ? $_GET['OrderStatus'] : 'All';
+$sortColumn = isset($_GET['sort']) ? $_GET['sort'] : 'o.ORDERDATE';
+$sortOrder = isset($_GET['order']) && in_array($_GET['order'], ['asc', 'desc']) ? $_GET['order'] : 'desc';
+
 $keyword = req('keyword') ?? '';
-$orderStatus = req('OrderStatus') ?? 'All';
 $cancelStatus = req('OrderCancelStatus') ?? 'All';
 
 if (is_get()) {
     $keyword = req('keyword') ?? '';
-    $orderStatus = req('OrderStatus') ?? 'All';
     $cancelStatus = req('OrderCancelStatus') ?? 'All';
     $_SESSION['filterOrderCancelStatus'] = $cancelStatus;
     $_SESSION['filterOrderStatus'] = $orderStatus;
@@ -109,10 +113,9 @@ if (!empty($_SESSION['searchOrder'])) {
 }
 
 // Add filtering for order status if it exists and is not "All"
-if (!empty($_SESSION['filterOrderStatus']) && $_SESSION['filterOrderStatus'] !== "All") {
-    $status = $_SESSION['filterOrderStatus'];
+if (!empty($orderStatus) && $orderStatus !== "All") {
     $query .= " AND o.STATUS = ?";
-    $params[] = $status;
+    $params[] = $orderStatus;
 }
 
 // Add filtering for cancel status if it exists and is not "All"
@@ -122,7 +125,14 @@ if (!empty($_SESSION['filterOrderCancelStatus']) && $_SESSION['filterOrderCancel
     $params[] = $cancelStatus;
 }
 
-$query .= " ORDER BY o.ORDERDATE DESC";
+// Define allowed columns for sorting to avoid SQL injection
+$allowedSortColumns = ['o.ORDER_ID', 'o.ORDERDATE', 'm.name'];
+if (!in_array($sortColumn, $allowedSortColumns)) {
+    $sortColumn = 'o.ORDERDATE'; // Default sort column
+}
+
+// Append the ORDER BY clause to the query
+$query .= " ORDER BY $sortColumn $sortOrder";
 
 // Prepare and execute the query
 $stm = $db->prepare($query);
@@ -192,10 +202,20 @@ $arr = $stm->fetchAll();
         <table id="orderTable">
             <thead>
                 <tr>
-                    <th>Order Number</th>
+                    <th>ORDER NUMBER</th>
                     <th>Order Total</th>
                     <th>PAYMENT METHOD</th>
-                    <th>ORDER DATE</th>
+                    <th>
+                        ORDERDATE
+                        <?php
+                        // Determine the next sort order based on the current sort order
+                        $nextSortOrder = ($sortColumn == 'o.ORDERDATE' && $sortOrder == 'asc') ? 'desc' : 'asc';
+                        ?>
+                        <a href="?OrderStatus=<?= urlencode($orderStatus); ?>&sort=o.ORDERDATE&order=<?= $nextSortOrder; ?>" class="sortable <?= ($sortColumn == 'o.ORDERDATE' && $sortOrder) ? $sortOrder : 'desc'; ?>">
+                            <?= $sortColumn == 'o.ORDERDATE' ? ($sortOrder == 'asc' ? '▲' : '▼') : '▼'; ?>
+                        </a>
+                    </th>
+
                     <th>COURIER SERVICE</th>
                     <th>STATUS</th>
                     <th>Cancel Order Status</th>
