@@ -33,7 +33,7 @@
                 <a href="#" class="btn-link" onclick="footernavigateToAboutUs()">About Us</a>
                 <a href="#" class="btn-link" onclick="footernavigateToProduct()">Product</a>
                 <a href="#" class="btn-link" onclick="footernavigateToFAQ()">FAQs</a>
-                <a href="#" class="btn-link" onclick="footernavigateToContact()">Contact Us</a>
+                <a href="contactUs.php" class="btn-link">Contact Us</a>
             </div>
             <div class="col">
                 <h4>Category</h4>

@@ -39,7 +39,7 @@ if (isset($_SESSION['member']['MEMBER_ID'])) {
             <li><a href="#">About Us</a></li>
             <a href="#" onclick="navigateToProduct()">Product</a>
             <li><a href="#">Promotion</a></li>
-            <li><a href="#">Contact</a></li>
+            <li><a href="contactUs.php">Contact</a></li>
         </ul>
 
         <!-- Icons -->
