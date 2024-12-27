@@ -17,7 +17,7 @@ if ($_SESSION['member'] == null) {
 }
 
 if (is_post()) {
-    if(!isset($_POST['payButton'])){
+    if (!isset($_POST['payButton'])) {
         if (isset($_POST['submitDeliveryDetails'])) {
             $name = req('name');
             $contact = req('contact');
@@ -27,7 +27,7 @@ if (is_post()) {
             $_SESSION['recipientAddress'] = $address;
             redirect();
         }
-    
+
         if (isset($_POST['submitVoucher']) || req('voucher')) {
             $voucherCode = req('voucher');
             $stm = $db->prepare('SELECT * FROM promotion WHERE code = ?');
@@ -221,7 +221,7 @@ ob_end_flush();
                             ?>
                             <input type="checkbox" hidden="true" class="product-checkbox" name="cartChkBox[]" checked value="<?= $arr->CARTITEM_ID ?>">
                             <tr>
-                            <td><?= $num += 1 ?></td>
+                                <td><?= $num += 1 ?></td>
                                 <td>
                                     <div class="product-info">
                                         <img class="product-img" src="data:image/jpg;charset=utf8;base64,<?php echo base64_encode($arr->image); ?>" />
@@ -361,6 +361,9 @@ ob_end_flush();
             <?php if (isset($_SESSION['voucherAmount']) && $_SESSION['voucherAmount'] > 0): ?>
                 document.getElementById('discount-value').innerText = '-RM' + discount.toFixed(2);
             <?php endif; ?>
+            if (total < 0) {
+                total = 0;
+            }
             document.getElementById('total-value').innerText = 'RM' + total.toFixed(2);
 
             // Update Hidden value
