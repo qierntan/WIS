@@ -90,7 +90,7 @@
 
 .slide img {
     width: 200px;
-    height: 3%;
+    height: 20%;
 }
 
 .prev, .next {
@@ -135,3 +135,52 @@
 .active, .dot:hover {
     background-color: #717171;
 }
+
+/* Modal background */
+#quantity-form {
+    display: none; /* Hidden by default */
+    position: fixed; /* Stay in place */
+    z-index: 1000; /* Ensure it's on top */
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.7); /* Semi-transparent background */
+    overflow: auto; /* Enable scrolling if needed */
+    justify-content: center;
+    align-items: center;
+}
+
+/* Modal content (the form itself) */
+#quantity-form .modal-content {
+    background-color: white;
+    padding: 30px;
+    border-radius: 10px;
+    width: 300px;
+    max-width: 90%;
+    text-align: center;
+    margin: auto;
+}
+
+/* Align buttons horizontally */
+#quantity-form .modal-buttons {
+    display: flex;
+    justify-content: space-between; /* Space buttons evenly */
+    margin-top: 20px;
+}
+
+/* Modal buttons */
+#quantity-form .confirm-cart-btn,
+#quantity-form .cancel-btn {
+    padding: 10px 20px;
+    border-radius: 10px;
+    cursor: pointer;
+    width: 45%; /* Make each button take up 45% width */
+}
+
+#quantity-form .cancel-btn {
+    background-color: #ccc;
+}
+
+
+

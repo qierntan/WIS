@@ -72,7 +72,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             $_SESSION['ProductMessage'] = 'Product added successfully';
         } catch (Exception $e) {
             $_SESSION['ProductMessage'] = 'Error adding product: ' . $e->getMessage();
-            if($e instanceof PDOException && $e->errorInfo[1] == 1062){
+            if ($e instanceof PDOException && $e->errorInfo[1] == 1062) {
                 $_SESSION['ProductMessage'] = 'Product ID already exists';
             }
         }
@@ -130,6 +130,33 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
     exit;
 }
 
+// Handle delete submissions
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'delete') {
+    $productId = $_POST['Id'] ?? '';
+    // Check if the product is referenced in the cartitem table
+    $stm = $db->prepare('SELECT COUNT(*) FROM cartitem WHERE PRODUCT_ID = ?');
+    $stm->execute([$productId]);
+    $productInCart = $stm->fetchColumn();
+
+    if ($productInCart > 0) {
+        $_SESSION['ProductMessage'] = 'Cannot delete product. It is in use in one or more carts.';
+        redirect();
+        exit;
+    } else {
+        // Proceed with deleting the product and its associated images
+        $stm = $db->prepare('DELETE FROM productimage WHERE PRODUCT_ID = ?');
+        $stm->execute([$productId]);
+
+        $stm = $db->prepare('DELETE FROM product WHERE PRODUCT_ID = ?');
+        $stm->execute([$productId]);
+
+            $_SESSION['ProductMessage'] = 'Product deleted successfully';
+        }
+        redirect();
+        exit;
+    }
+
+
 $productMessage = $_SESSION['ProductMessage'] ?? null;
 $role = $_SESSION['role'] ?? null;
 ob_end_flush();
@@ -148,217 +175,218 @@ ob_end_flush();
 
 <body>
 
-<!-- CONTENT -->
-<section id="content">
-    <!-- MAIN -->
-    <main>
-        <div class="head-title">
-            <div class="left">
-                <h1 style="font-weight: bold;">Manage Product</h1>
-                <ul class="breadcrumb">
-                    <li>
-                        <a class="active" href="adminHome.php">Dashboard</a>
-                    </li>
-                    <li><i class='bx bx-chevron-right'></i></li>
-                    <li>
-                        <a class="active" href="#">Product</a>
-                    </li>
-                    <li>
-                        <div class="search">
-                            <label for="productSearch" class="form-label"></label>
-                            <input type="text" class="form-control" id="productSearch" placeholder="Search Product ID Here...">
-                        </div>
-                    </li>
-                </ul>
+    <!-- CONTENT -->
+    <section id="content">
+        <!-- MAIN -->
+        <main>
+            <div class="head-title">
+                <div class="left">
+                    <h1 style="font-weight: bold;">Manage Product</h1>
+                    <ul class="breadcrumb">
+                        <li>
+                            <a class="active" href="adminHome.php">Dashboard</a>
+                        </li>
+                        <li><i class='bx bx-chevron-right'></i></li>
+                        <li>
+                            <a class="active" href="#">Product</a>
+                        </li>
+                        <li>
+                            <div class="search">
+                                <label for="productSearch" class="form-label"></label>
+                                <input type="text" class="form-control" id="productSearch" placeholder="Search Product ID Here...">
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+                <!-- Add Product Button -->
+                <button onclick="showAddForm()" class="add-user-button">+ Add Product</button>
             </div>
-            <!-- Add Product Button -->
-            <button onclick="showAddForm()" class="add-user-button">+ Add Product</button>
+
+            <!-- Table Displaying Products -->
+            <div class="table-data">
+                <div class="product">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>IMAGE</th>
+                                <th>ID</th>
+                                <th>NAME</th>
+                                <th>PRICE</th>
+                                <th>DESCRIPTION</th>
+                                <th>COUNT IN STOCK</th>
+                                <th>PRODUCT TYPE</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody class="mProduct">
+                            <?php foreach ($productListt as $product) { ?>
+                                <tr>
+                                    <td><img class="product-image" src="data:image/jpeg;base64,<?= base64_encode($product['IMAGE']) ?>" alt="<?= htmlspecialchars($product['NAME']) ?>"></td>
+                                    <td class="productId"><?= $product['PRODUCT_ID'] ?></td>
+                                    <td><?= $product['NAME'] ?></td>
+                                    <td><?= $product['PRICE'] ?></td>
+                                    <td><?= $product['DESCRIPTION'] ?></td>
+                                    <td><?= $product['COUNTINSTOCK'] ?></td>
+                                    <td><?= $product['PRODTYPE'] ?></td>
+                                    <td>
+                                        <button onclick="showEditForm('<?= $product['PRODUCT_ID'] ?>', '<?= $product['NAME'] ?>', '<?= $product['PRICE'] ?>', '<?= $product['DESCRIPTION'] ?>', '<?= $product['COUNTINSTOCK'] ?>', '<?= $product['PRODTYPE'] ?>')" class="edit-button"> Edit</button>
+                                        <?php if (!$role || $role !== 'staff') { ?>
+                                            <form method="post" style="display:inline;">
+                                                <input type="hidden" name="action" value="delete">
+                                                <input type="hidden" name="Id" value="<?= $product['PRODUCT_ID'] ?>">
+                                                <button onclick="return confirmDeleteMsg()" class="delete-button"> Delete</button>
+                                            </form>
+                                        <?php } ?>
+                                    </td>
+                                </tr>
+                            <?php } ?>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <input type="hidden" id="ProdStatus" value="<?= $productMessage ?>">
+        </main>
+        <!-- MAIN -->
+    </section>
+    <!-- CONTENT -->
+
+    <!-- Add Product -->
+    <div id="addProductModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <span class="close-button" onclick="hideAddForm()">&times;</span>
+            <form method="post" enctype="multipart/form-data">
+                <input type="hidden" name="action" value="add">
+                <label for="productName">Product Name:</label>
+                <input type="text" id="name" name="name" required><br>
+                <label for="imageUrl">Head Image:</label>
+                <input type="file" id="headImage" name="headImage" required><br>
+                <label for="imageUrl">Continue Image 1 :</label>
+                <input type="file" id="continueImage" name="contImage1">
+                <label for="imageUrl">Continue Image 2 :</label>
+                <input type="file" id="continueImage" name="contImage2">
+                <label for="imageUrl">Continue Image 3 :</label>
+                <input type="file" id="continueImage" name="contImage3"><br>
+                <label for="productPrice">Price:</label>
+                <input type="number" id="price" name="price" step="0.01" required><br>
+                <label for="description">Description:</label>
+                <textarea id="description" name="description" rows="4" cols="50" required></textarea><br>
+                <label for="productCountInStock">Count in Stock:</label>
+                <input type="number" id="countInStock" name="countInStock" required><br>
+                <label>Product Type:</label>
+                <select name="prodType" id="prodType" required>
+                    <option value="">Select a Type</option>
+                    <option value="seeds">Seeds</option>
+                    <option value="tools">Tools</option>
+                    <option value="accessories">Accessories</option>
+                    <option value="composts">Compost</option>
+                </select>
+                <input type="submit" name="add" value="Add Product">
+                <button type="button" class="cancel-button" onclick="hideAddForm()">Cancel</button>
+            </form>
         </div>
+    </div>
 
-        <!-- Table Displaying Products -->
-        <div class="table-data">
-            <div class="product">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>IMAGE</th>
-                            <th>ID</th>
-                            <th>NAME</th>
-                            <th>PRICE</th>
-                            <th>DESCRIPTION</th>
-                            <th>COUNT IN STOCK</th>
-                            <th>PRODUCT TYPE</th>
-                            <th>Action</th>
-                        </tr>
-                    </thead>
-                    <tbody class="mProduct">
-                        <?php foreach ($productListt as $product) { ?>
-                        <tr>
-                            <td><img class="product-image" src="data:image/jpeg;base64,<?= base64_encode($product['IMAGE']) ?>" alt="<?= htmlspecialchars($product['NAME']) ?>"></td>
-                            <td class="productId"><?= $product['PRODUCT_ID'] ?></td>
-                            <td><?= $product['NAME'] ?></td>
-                            <td><?= $product['PRICE'] ?></td>
-                            <td><?= $product['DESCRIPTION'] ?></td>
-                            <td><?= $product['COUNTINSTOCK'] ?></td>
-                            <td><?= $product['PRODTYPE'] ?></td>
-                            <td>
-                                <button onclick="showEditForm('<?= $product['PRODUCT_ID'] ?>', '<?= $product['NAME'] ?>', '<?= $product['PRICE'] ?>', '<?= $product['DESCRIPTION'] ?>', '<?= $product['COUNTINSTOCK'] ?>', '<?= $product['PRODTYPE'] ?>')" class="edit-button"> Edit</button>
-                                <?php if (!$role || $role !== 'staff') { ?>
-                                <form action="ManageProduct.php" method="post" style="display:inline;">
-                                    <input type="hidden" name="action" value="delete">
-                                    <input type="hidden" name="productId" value="<?= $product['PRODUCT_ID'] ?>">
-                                    <button onclick="return confirmDeleteMsg()" class="delete-button"> Delete</button>
-                                </form>
-                                <?php } ?>
-                            </td>
-                        </tr>
-                        <?php } ?>
-                    </tbody>
-                </table>
-            </div>
+    <!-- Edit Product -->
+    <div id="updateModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <span class="close-button" onclick="hideUpdateForm()">&times;</span>
+            <form id="updateForm" method="POST" enctype="multipart/form-data" class="update-form">
+                <input type="hidden" name="action" value="update">
+                <input type="hidden" id="productId" name="Id">
+                <label for="productName">Product Name :</label>
+                <input type="text" id="productName" name="name">
+                <label for="productPrice">Product Price :</label>
+                <input type="number" step="0.01" id="productPrice" name="price">
+                <label for="description">Description :</label>
+                <input type="text" id="prodDescription" name="description">
+                <div id="currentImages" class="current-images-container">
+                </div>
+                <label for="newImage">Change Head Image:</label>
+                <input type="file" id="newHImage" name="headImage">
+                <label for="newCImage">Change Continue Image 1:</label>
+                <input type="file" id="newCImage1" name="contImage1">
+                <label for="newCImage">Change Continue Image 2:</label>
+                <input type="file" id="newCImage2" name="contImage2">
+                <label for="newCImage">Change Continue Image 3:</label>
+                <input type="file" id="newCImage3" name="contImage3">
+                <label for="productCountInStock">Count In Stock :</label>
+                <input type="number" id="countInStock" name="countInStock">
+                <label for="prodType">Product Type :</label>
+                <select name="prodType" id="prodType">
+                    <option value="seeds">Seeds</option>
+                    <option value="tools">Tools</option>
+                    <option value="accessories">Accessories</option>
+                    <option value="composts">Compost</option>
+                </select>
+                <input type="submit" value="Update">
+                <button type="button" class="cancel-button" onclick="hideUpdateForm()">Cancel</button>
+            </form>
         </div>
-        <input type="hidden" id="ProdStatus" value="<?= $productMessage ?>">
-    </main>
-    <!-- MAIN -->
-</section>
-<!-- CONTENT -->
-
-<!-- Add Product -->
-<div id="addProductModal" class="modal" style="display: none;">
-    <div class="modal-content">
-        <span class="close-button" onclick="hideAddForm()">&times;</span>
-        <form method="post" enctype="multipart/form-data">
-            <input type="hidden" name="action" value="add">
-            <label for="productName">Product Name:</label>
-            <input type="text" id="name" name="name" required><br>
-            <label for="imageUrl">Head Image:</label>
-            <input type="file" id="headImage" name="headImage" required><br>
-            <label for="imageUrl">Continue Image 1 :</label>
-            <input type="file" id="continueImage" name="contImage1">
-            <label for="imageUrl">Continue Image 2 :</label>
-            <input type="file" id="continueImage" name="contImage2">
-            <label for="imageUrl">Continue Image 3 :</label>
-            <input type="file" id="continueImage" name="contImage3"><br>
-            <label for="productPrice">Price:</label>
-            <input type="number" id="price" name="price" step="0.01" required><br>
-            <label for="description">Description:</label>
-            <textarea id="description" name="description" rows="4" cols="50" required></textarea><br>
-            <label for="productCountInStock">Count in Stock:</label>
-            <input type="number" id="countInStock" name="countInStock" required><br>
-            <label>Product Type:</label>
-            <select name="prodType" id="prodType" required>
-                <option value="">Select a Type</option>
-                <option value="seeds">Seeds</option>
-                <option value="tools">Tools</option>
-                <option value="accessories">Accessories</option>
-                <option value="composts">Compost</option>
-            </select>
-            <input type="submit" name="add" value="Add Product">
-            <button type="button" class="cancel-button" onclick="hideAddForm()">Cancel</button>
-        </form>
     </div>
-</div>
 
-<!-- Edit Product -->
-<div id="updateModal" class="modal" style="display: none;">
-    <div class="modal-content">
-        <span class="close-button" onclick="hideUpdateForm()">&times;</span>
-        <form id="updateForm"  method="POST" enctype="multipart/form-data" class="update-form">
-            <input type="hidden" name="action" value="update">
-            <input type="hidden" id="productId" name="Id">
-            <label for="productName">Product Name :</label>
-            <input type="text" id="productName" name="name">
-            <label for="productPrice">Product Price :</label>
-            <input type="number" step="0.01" id="productPrice" name="price">
-            <label for="description">Description :</label>
-            <input type="text" id="prodDescription" name="description">
-            <div id="currentImages" class="current-images-container">
-            </div>
-            <label for="newImage">Change Head Image:</label>
-            <input type="file" id="newHImage" name="headImage">
-            <label for="newCImage">Change Continue Image 1:</label>
-            <input type="file" id="newCImage1" name="contImage1">
-            <label for="newCImage">Change Continue Image 2:</label>
-            <input type="file" id="newCImage2" name="contImage2">
-            <label for="newCImage">Change Continue Image 3:</label>
-            <input type="file" id="newCImage3" name="contImage3">
-            <label for="productCountInStock">Count In Stock :</label>
-            <input type="number" id="countInStock" name="countInStock">
-            <label for="prodType">Product Type :</label>
-            <select name="prodType" id="prodType">
-                <option value="seeds">Seeds</option>
-                <option value="tools">Tools</option>
-                <option value="accessories">Accessories</option>
-                <option value="composts">Compost</option>
-            </select>
-            <input type="submit" value="Update">
-            <button type="button" class="cancel-button" onclick="hideUpdateForm()">Cancel</button>
-        </form>
-    </div>
-</div>
-
-<script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
-<script>
-function showAddForm() {
-    document.getElementById('addProductModal').style.display = "block";
-}
-
-function hideAddForm() {
-    document.getElementById('addProductModal').style.display = "none";
-}
-
-function showEditForm(prodId, prodName, prodPrice, prodDescription, countInStock, prodType) {
-    var modal = document.getElementById('updateModal');
-    var form = document.getElementById('updateForm');
-    modal.style.display = "block";
-    
-    // Populate the form fields
-    form.elements['Id'].value = prodId;
-    form.elements['name'].value = prodName;
-    form.elements['price'].value = prodPrice;
-    form.elements['description'].value = prodDescription;
-    form.elements['countInStock'].value = countInStock;
-    form.elements['prodType'].value = prodType;
-}
-
-function hideUpdateForm() {
-    document.getElementById('updateModal').style.display = "none";
-}
-
-function confirmDeleteMsg() {
-    return confirm("Are you confirm to delete this product?");
-}
-
-document.getElementById("productSearch").addEventListener("input", function() {
-    var input = this.value.trim().toLowerCase();
-    var rows = document.querySelectorAll(".mProduct tr");
-
-    rows.forEach(function(row) {
-        var idCell = row.querySelector(".productId");
-        if (idCell && idCell.textContent.trim().toLowerCase().includes(input)) {
-            row.style.display = "";
-        } else {
-            row.style.display = "none";
+    <script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
+    <script>
+        function showAddForm() {
+            document.getElementById('addProductModal').style.display = "block";
         }
-    });
-});
 
-// Handle messages
-var ltStatus = document.getElementById("ProdStatus").value;
-if (ltStatus === "Product name or Description are required. Price or Count In Stock need to be greater than 1") {
-    swal("Sorry", ltStatus, "error");
-} else if (ltStatus === "Product added successfully") {
-    swal("Congrats", ltStatus, "success");
-} else if (ltStatus === "Price or Count In Stock need to be greater than 1") {
-    swal("Sorry", ltStatus, "error");
-} else if (ltStatus === "Product edited successfully") {
-    swal("Congrats", ltStatus, "success");
-} else if (ltStatus === "Product deleted successfully") {
-    swal("Congrats", ltStatus, "success");
-}
+        function hideAddForm() {
+            document.getElementById('addProductModal').style.display = "none";
+        }
 
-<?php $_SESSION['ProductMessage'] = null; ?>
-</script>
+        function showEditForm(prodId, prodName, prodPrice, prodDescription, countInStock, prodType) {
+            var modal = document.getElementById('updateModal');
+            var form = document.getElementById('updateForm');
+            modal.style.display = "block";
+
+            // Populate the form fields
+            form.elements['Id'].value = prodId;
+            form.elements['name'].value = prodName;
+            form.elements['price'].value = prodPrice;
+            form.elements['description'].value = prodDescription;
+            form.elements['countInStock'].value = countInStock;
+            form.elements['prodType'].value = prodType;
+        }
+
+        function hideUpdateForm() {
+            document.getElementById('updateModal').style.display = "none";
+        }
+
+        function confirmDeleteMsg() {
+            return confirm("Are you confirm to delete this product?");
+        }
+
+        document.getElementById("productSearch").addEventListener("input", function() {
+            var input = this.value.trim().toLowerCase();
+            var rows = document.querySelectorAll(".mProduct tr");
+
+            rows.forEach(function(row) {
+                var idCell = row.querySelector(".productId");
+                if (idCell && idCell.textContent.trim().toLowerCase().includes(input)) {
+                    row.style.display = "";
+                } else {
+                    row.style.display = "none";
+                }
+            });
+        });
+
+        // Handle messages
+        var ltStatus = document.getElementById("ProdStatus").value;
+        if (ltStatus === "Product name or Description are required. Price or Count In Stock need to be greater than 1") {
+            swal("Sorry", ltStatus, "error");
+        } else if (ltStatus === "Product added successfully") {
+            swal("Congrats", ltStatus, "success");
+        } else if (ltStatus === "Price or Count In Stock need to be greater than 1") {
+            swal("Sorry", ltStatus, "error");
+        } else if (ltStatus === "Product edited successfully") {
+            swal("Congrats", ltStatus, "success");
+        } else if (ltStatus === "Product deleted successfully") {
+            swal("Congrats", ltStatus, "success");
+        }
+
+        <?php $_SESSION['ProductMessage'] = null; ?>
+    </script>
 
 </body>
+
 </html>

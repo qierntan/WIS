@@ -5,44 +5,72 @@ include '../_head.php';
 // Get product ID from the URL
 $productId = isset($_GET['id']) ? trim($_GET['id']) : '';
 
+$quantityExceeded = false;
 
 if (is_post()) {
+    if (!isset($_SESSION['member']['MEMBER_ID'])) {
+        // Redirect to login if user is not logged in
+        header('Location: ../member/memberLogin.php');
+        exit();
+    }
+
     $productId = req('productId');
+    $quantity = req('quantity');
     $memberId = $_SESSION['member']['MEMBER_ID'];
 
     $stm = $db->prepare('
             SELECT * FROM cart
-            WHERE member_id = ?
+            WHERE member_id = ? 
         ');
     $stm->execute([$memberId]);
     $r = $stm->fetch();
     $cartId = $r->CART_ID;
 
     $stm = $db->prepare('
-        SELECT ci.*, c.*
-        FROM cartItem AS ci
-        JOIN cart AS c ON ci.CART_ID = c.CART_ID
-        WHERE ci.PRODUCT_ID = ? AND c.MEMBER_ID = ?
+            SELECT COUNTINSTOCK FROM product
+            WHERE product_id = ? 
+        ');
+    $stm->execute([$productId]);
+    $r = $stm->fetch();
+    $countInStock = $r->COUNTINSTOCK;
+
+    $stm = $db->prepare('
+        SELECT ci.*, c.* 
+        FROM cartItem AS ci 
+        JOIN cart AS c ON ci.CART_ID = c.CART_ID 
+        WHERE ci.PRODUCT_ID = ? AND c.MEMBER_ID = ? 
         ');
     $stm->execute([$productId, $memberId]);
     $result = $stm->fetch();
 
     if ($result) {
-        $newQty = $result->QUANTITY + 1;
-        $stm = $db->prepare('
-            UPDATE cartitem 
-            SET quantity = ?
-            WHERE product_id = ?
-        ');
-        $stm->execute([$newQty, $productId]);
-    } else {
-        $cartItemId = 'CI' . rand(1000, 9999);
-        $stm = $db->prepare('
-            INSERT INTO cartitem (CARTITEM_ID, CART_ID, PRODUCT_ID, QUANTITY) VALUES (?, ?, ?, ?) 
-        ');
-        $stm->execute([$cartItemId, $cartId, $productId, 1]);
+        $newQty = $result->QUANTITY + $quantity;
+        if ($newQty > $countInStock) {
+            $quantityExceeded = true;
+        } else {
+            $stm = $db->prepare('
+                UPDATE cartitem 
+                SET quantity = ? 
+                WHERE product_id = ? 
+            ');
+            $stm->execute([$newQty, $productId]);
+        }
+    } 
+    else {
+        if ($quantity > $countInStock) {
+            $quantityExceeded = true;
+        } else {
+            $cartItemId = 'CI' . sprintf('%03d', rand(000, 999));
+            $stm = $db->prepare('
+                INSERT INTO cartitem (CARTITEM_ID, CART_ID, PRODUCT_ID, QUANTITY) VALUES (?, ?, ?, ?) 
+            ');
+            $stm->execute([$cartItemId, $cartId, $productId, $quantity]);
+        }
     }
-    redirect();
+
+    if (!$quantityExceeded) {
+        redirect();
+    }
 }
 
 if (empty($productId)) {
@@ -72,6 +100,9 @@ $indProduct = $stmt->fetchAll();
 if (!$indProduct) {
     die("No product found with PRODUCT_ID = $productId.");
 }
+
+// Separate the head image from the rest
+$headImage = array_shift($indProduct);
 ?>
 
 <!DOCTYPE html>
@@ -82,6 +113,7 @@ if (!$indProduct) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../css/individualProduct.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script> <!-- SweetAlert CDN -->
     <title>Product</title>
 </head>
 
@@ -90,6 +122,13 @@ if (!$indProduct) {
         <div class="product-details">
             <div class="product-image-slideshow">
                 <div class="slideshow-container">
+                    <!-- Display the head image first -->
+                    <div class="slide fade">
+                        <img
+                            src="data:image/jpeg;base64,<?= base64_encode($headImage->image) ?>"
+                            alt="<?= htmlspecialchars($headImage->NAME) ?>">
+                    </div>
+                    <!-- Continue with the rest of the images -->
                     <?php foreach ($indProduct as $key => $imgProduct) { ?>
                         <div class="slide fade">
                             <img
@@ -101,31 +140,74 @@ if (!$indProduct) {
                     <a class="next" onclick="changeSlide(1)">&#10095;</a>
                 </div>
                 <div class="dot-container">
+                    <span class="dot" onclick="setCurrentSlide(1)"></span>
                     <?php foreach ($indProduct as $key => $imgProduct) { ?>
-                        <span class="dot" onclick="setCurrentSlide(<?= $key + 1 ?>)"></span>
+                        <span class="dot" onclick="setCurrentSlide(<?= $key + 2 ?>)"></span>
                     <?php } ?>
                 </div>
             </div>
             <div class="product-info">
-                <h1 class="product-title"><?= htmlspecialchars($imgProduct->NAME) ?></h1>
-                <h2 class="product-price">RM <?= number_format($imgProduct->PRICE, 2) ?></h2>
-                <p class="product-stock">In stock: <?= intval($imgProduct->COUNTINSTOCK) ?></p>
-                <p class="product-stock">Product Sold: <?= intval($imgProduct->PRODUCTSOLD) ?></p>
-                <p class="product-description"><?= htmlspecialchars($imgProduct->DESCRIPTION) ?></p>
-                <form method="post">
-                    <input type="text" hidden value="<?= urlencode($imgProduct->PRODUCT_ID) ?>" name="productId" />
-                    <div class="add-to-cart-container">
-                        <button type="submit" class="add-to-cart-btn">Add to Cart</button>
+                <h1 class="product-title"><?= htmlspecialchars($headImage->NAME) ?></h1>
+                <h2 class="product-price">RM <?= number_format($headImage->PRICE, 2) ?></h2>
+                <p class="product-stock">In stock: <?= intval($headImage->COUNTINSTOCK) ?></p>
+                <p class="product-stock">Product Sold: <?= intval($headImage->PRODUCTSOLD) ?></p>
+                <p class="product-description"><?= htmlspecialchars($headImage->DESCRIPTION) ?></p>
+                <button class="add-to-cart-btn" onclick="showQuantitySelection()">Add to Cart</button>
+
+                <!-- Quantity selection form (modal) -->
+                <div id="quantity-form">
+                    <div class="modal-content">
+                        <h3>Choose Quantity</h3>
+                        <form id="quantityForm" method="post">
+                            <label for="quantity">Quantity:</label>
+                            <input type="number" id="quantity" name="quantity" min="1" max="<?= intval($headImage->COUNTINSTOCK) ?>" required>
+                            <input type="hidden" name="productId" value="<?= urlencode($headImage->PRODUCT_ID) ?>">
+                            
+                            <!-- Container for buttons to align them on the same row -->
+                            <div class="modal-buttons">
+                                <button type="button" onclick="hideQuantitySelection()" class="cancel-btn">Cancel</button>
+                                <button type="button" onclick="validateQuantity()" class="confirm-cart-btn">Confirm</button>
+                            </div>
+                        </form>
                     </div>
-                </form>
+                </div>
             </div>
         </div>
     </div>
 
     <script>
+        // Show quantity selection form as a modal overlay
+        function showQuantitySelection() {
+            document.getElementById('quantity-form').style.display = 'flex'; // Flexbox to center it
+        }
+
+        // Hide quantity selection form
+        function hideQuantitySelection() {
+            document.getElementById('quantity-form').style.display = 'none'; // Hide the modal
+        }
+
+        // Add a new function to validate quantity before submitting
+        function validateQuantity() {
+            let quantity = parseInt(document.getElementById('quantity').value);
+            let stock = <?= intval($headImage->COUNTINSTOCK) ?>; // Get stock from PHP variable
+
+            if (quantity > stock) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Invalid Quantity',
+                    text: 'Please enter a valid quantity. The quantity cannot be larger than the available stock.',
+                    confirmButtonText: 'OK'
+                });
+            } else {
+                // Submit the form if the quantity is valid
+                document.getElementById('quantityForm').submit();
+            }
+        }
+
         let slideIndex = 1;
         showSlides(slideIndex);
 
+        // Slideshow functions
         function changeSlide(n) {
             showSlides(slideIndex += n);
         }
@@ -156,6 +238,15 @@ if (!$indProduct) {
             slides[slideIndex - 1].style.display = "block";
             dots[slideIndex - 1].className += " active";
         }
+
+        <?php if ($quantityExceeded) { ?>
+            Swal.fire({
+                icon: 'error',
+                title: 'Quantity Exceeded',
+                text: 'The quantity you are trying to add exceeds the available stock.',
+                confirmButtonText: 'OK'
+            });
+        <?php } ?>
     </script>
 </body>
 
