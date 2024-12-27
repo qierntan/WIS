@@ -7,6 +7,7 @@ if ($_SESSION['admin'] == null) {
 $manageOrder = "active";
 include 'sideBar.php';
 
+$_SESSION['ordersId'] = []; 
 if (is_post()) {
     if (post('orderID_ReviewStatus')) {
         $orderNumber = req('orderID_ReviewStatus');
@@ -123,19 +124,8 @@ if (is_post()) {
     }
 
     if ((post('orderNumber'))) {
-        $orderNumber = req('orderNumber');
-
-        // Fetch order items using the order number
-        $stm = $db->prepare('
-        SELECT i.*, p.name, pi.image, o.*
-        FROM orderitem AS i
-        INNER JOIN product AS p ON i.product_ID = p.product_id
-        INNER JOIN orders AS o ON i.order_id = o.ORDER_ID
-        INNER JOIN productimage AS pi ON i.product_id = pi.product_id
-        WHERE i.order_id = ? AND pi.sequence = "head"
-    ');
-        $stm->execute([$orderNumber]);
-        $orderItems = $stm->fetchAll();
+        $orderNumber = $_POST['orderNumber'];
+        $_SESSION['ordersId'] = $orderNumber;
     }
 }
 
@@ -495,41 +485,52 @@ $arr = $stm->fetchAll();
 </div>
 
 
-
-
-            <!-------Order Details Model -->
-            <div id="orderDetailsModal" class="modal" style="display: none;">
-                <div class="modal-content">
-                    <span class="close-btn" onclick="closeModal()">&times;</span>
-                    <h2>Order Details: <?= $orderItems[0]->ORDER_ID ?></h2>
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Product Image</th>
-                                <th>Product Name</th>
-                                <th>Quantity</th>
-                                <th>Subtotal</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <?php if (isset($orderItems)): ?>
-                                <?php foreach ($orderItems as $item): ?>
-                                    <tr>
-                                        <td><img class="product-img" src="data:image/jpg;charset=utf8;base64,<?= base64_encode($item->image); ?>" alt="<?= htmlspecialchars($item->name); ?>" /></td>
-                                        <td><?= htmlspecialchars($item->name); ?></td>
-                                        <td><?= htmlspecialchars($item->QTY); ?></td>
-                                        <td><?= number_format($item->TOTALPRICE, 2); ?></td>
-                                    </tr>
-                                <?php endforeach; ?>
-                            <?php endif; ?>
-                        </tbody>
-                    </table>
-                    <div class="order-summary">
+                   <!-------Order Details Model -->
+        <div id="orderDetailsModal" class="order-modal" style="display: none;">
+            <div class="order-modal-content">
+                <span class="close-btn" onclick="closeModal()">&times;</span>
+                <h2>Order Details: <?= $_SESSION['ordersId'] ?></h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Product Image</th>
+                            <th>Product Name</th>
+                            <th>Quantity</th>
+                            <th>Total Price</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php
+                        // Fetch order items using the order number
+                        $stm = $db->prepare('
+                        SELECT i.*, p.name, pi.image, o.*
+                        FROM orderitem AS i
+                        INNER JOIN product AS p ON i.product_ID = p.product_id
+                        INNER JOIN orders AS o ON i.order_id = o.ORDER_ID
+                        INNER JOIN productimage AS pi ON i.product_id = pi.product_id
+                        WHERE i.order_id = ? AND pi.sequence = "head"
+                        ');
+                        $stm->execute([$_SESSION['ordersId']]);
+                        $orderItems = $stm->fetchAll();
+                        ?>
+                        <?php if (isset($orderItems)): ?>
+                            <?php foreach ($orderItems as $item): ?>
+                                <tr>
+                                    <td><img class="product-img" src="data:image/jpg;charset=utf8;base64,<?= base64_encode($item->image); ?>" alt="<?= htmlspecialchars($item->name); ?>" /></td>
+                                    <td><?= htmlspecialchars($item->name); ?></td>
+                                    <td><?= htmlspecialchars($item->QTY); ?></td>
+                                    <td><?= number_format($item->TOTALPRICE, 2); ?></td>
+                                </tr>
+                            <?php endforeach; ?>
+                        <?php endif; ?>
+                    </tbody>
+                </table>
+                <div class="order-summary">
                         <p><strong>Order Total</strong> <?= number_format($item->TOTALAMOUNT, 2); ?></p>
                         <p><strong>Payment Method:</strong> <?= htmlspecialchars($item->PAYMENTMETHOD); ?></p>
                     </div>
-                </div>
             </div>
+        </div>
 
            <!------Review Modal ------>
            <div id="viewReviewModal" class="order-modal" style="display: none;">
@@ -586,8 +587,8 @@ $arr = $stm->fetchAll();
         }
 
 
-        // Show the modal when order data is available
-        <?php if (isset($orderItems)): ?>
+     // Show the modal when order data is available
+     <?php if (!empty($_SESSION['ordersId'])): ?>
             document.getElementById('orderDetailsModal').style.display = 'flex';
         <?php endif; ?>
 

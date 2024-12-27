@@ -7,6 +7,7 @@ if ($_SESSION['member'] == null) {
 ?>
 
 <?php
+$_SESSION['ordersId'] = []; 
 if (is_post()) {
     if (post('orderDeliveredID')) {
         $orderID = req('orderDeliveredID');
@@ -30,20 +31,12 @@ if (is_post()) {
         $r = $stm->fetch();
     }
 
-    if (isset($_POST['orderNumber'])) {
-        $orderNumber = req('orderNumber');
-
-        // Fetch order items using the order number
-        $stm = $db->prepare('
-        SELECT i.*, p.name, pi.image, o.*
-        FROM orderitem AS i
-        INNER JOIN product AS p ON i.product_ID = p.product_id
-        INNER JOIN orders AS o ON i.order_id = o.ORDER_ID
-        INNER JOIN productimage AS pi ON i.product_id = pi.product_id
-        WHERE i.order_id = ? AND pi.sequence = "head"
-    ');
-        $stm->execute([$orderNumber]);
-        $orderItems = $stm->fetchAll();
+    // Assuming $db is your PDO database connection
+    if (isset($_POST['orderDetailsNumber'])) {
+        $orderNumber = $_POST['orderDetailsNumber'];
+        $_SESSION['ordersId'] = $orderNumber;
+    } else {
+        echo "Order details number not provided.";
     }
 
     if (post('cancel')) {
@@ -303,7 +296,7 @@ $totalPages = ceil($totalRows / $rowsPerPage);
                             <!-- View Order Form -->
                             <form method="POST">
                                 <td>
-                                    <input type="hidden" name="orderNumber" value="<?= htmlspecialchars($i->ORDER_ID); ?>" />
+                                    <input type="hidden" name="orderDetailsNumber" value="<?= htmlspecialchars($i->ORDER_ID); ?>" />
                                     <button type="submit" class="details-btn" title="View Order" style="margin-left: 16px;">&#8505;</button>
                                 </td>
                             </form>
@@ -406,7 +399,7 @@ $totalPages = ceil($totalRows / $rowsPerPage);
         <div id="orderModal" class="order-modal" style="display: none;">
             <div class="order-modal-content">
                 <span class="close-btn" onclick="closeModal()">&times;</span>
-                <h2>Order Details: <?= $orderItems[0]->ORDER_ID ?></h2>
+                <h2>Order Details: <?= $_SESSION['ordersId'] ?></h2>
                 <table>
                     <thead>
                         <tr>
@@ -417,6 +410,19 @@ $totalPages = ceil($totalRows / $rowsPerPage);
                         </tr>
                     </thead>
                     <tbody>
+                        <?php
+                        // Fetch order items using the order number
+                        $stm = $db->prepare('
+                        SELECT i.*, p.name, pi.image, o.*
+                        FROM orderitem AS i
+                        INNER JOIN product AS p ON i.product_ID = p.product_id
+                        INNER JOIN orders AS o ON i.order_id = o.ORDER_ID
+                        INNER JOIN productimage AS pi ON i.product_id = pi.product_id
+                        WHERE i.order_id = ? AND pi.sequence = "head"
+                        ');
+                        $stm->execute([$_SESSION['ordersId']]);
+                        $orderItems = $stm->fetchAll();
+                        ?>
                         <?php if (isset($orderItems)): ?>
                             <?php foreach ($orderItems as $item): ?>
                                 <tr>
@@ -532,7 +538,7 @@ $totalPages = ceil($totalRows / $rowsPerPage);
         });
 
         // Show the modal when order data is available
-        <?php if (isset($orderItems)): ?>
+        <?php if (!empty($_SESSION['ordersId'])): ?>
             document.getElementById('orderModal').style.display = 'flex';
         <?php endif; ?>
 
