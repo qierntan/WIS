@@ -18,43 +18,53 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (isset($_POST['action'])) {
         $action = $_POST['action'];
 
-        if ($action === 'add') {
-            // Generate dynamic Admin ID
-            $adminId = 'A' . rand(1000, 9999);
+        // Check for unique email
+        $email = htmlspecialchars($_POST['adminEmail']);
+        $stmt = $db->prepare("SELECT COUNT(*) FROM ADMIN WHERE EMAIL = ?");
+        $stmt->execute([$email]);
+        $emailExists = $stmt->fetchColumn() > 0;
 
-            // Add new admin
-            $name = htmlspecialchars($_POST['adminName']);
-            $email = htmlspecialchars($_POST['adminEmail']);
-            $role = "Admin";  // Default role set to Admin
-            $password = sha1("Admin12345");
+        if ($emailExists) {
+            $errorMessage = "This email is already in use. Please choose a different one.";
+        } else {
+            if ($action === 'add') {
+                // Generate dynamic Admin ID
+                $adminId = 'A' . rand(1000, 9999);
 
-            // Insert into database (example query, adjust based on your DB structure)
-            $stmt = $db->prepare("INSERT INTO ADMIN (ADMIN_ID, NAME, EMAIL, ROLE, PASSWORD) VALUES (?, ?, ?, ?, ?)");
-            $stmt->execute([$adminId, $name, $email, $role, $password]);
+                // Add new admin
+                $name = htmlspecialchars($_POST['adminName']);
+                $role = "Admin";  // Default role set to Admin
+                $password = sha1("Admin12345");
+                $salary = 3500; 
+                $joinDate = date("Y-m-d");
 
-            header("Location: manageAdmin.php"); // Redirect after adding
-            exit();
-        } elseif ($action === 'update') {
-            // Edit existing admin (no change in ID)
-            $adminId = $_POST['adminId'];
-            $name = htmlspecialchars($_POST['adminName']);
-            $email = htmlspecialchars($_POST['adminEmail']);
-            $role = "Admin";  // Default role set to Admin
+                // Insert into database (example query, adjust based on your DB structure)
+                $stmt = $db->prepare("INSERT INTO ADMIN (ADMIN_ID, NAME, EMAIL, ROLE, PASSWORD, SALARY, JOINDATE) VALUES (?, ?, ?, ?, ?, ?, ?)");
+                $stmt->execute([$adminId, $name, $email, $role, $password, $salary, $joinDate]);
 
-            // Update in database
-            $stmt = $db->prepare("UPDATE ADMIN SET NAME = ?, EMAIL = ?, ROLE = ? WHERE ADMIN_ID = ?");
-            $stmt->execute([$name, $email, $role, $adminId]);
+                header("Location: manageAdmin.php"); // Redirect after adding
+                exit();
+            } elseif ($action === 'update') {
+                // Edit existing admin (no change in ID)
+                $adminId = $_POST['adminId'];
+                $name = htmlspecialchars($_POST['adminName']);
+                $role = "Admin";  // Default role set to Admin
 
-            header("Location: manageAdmin.php"); // Redirect after updating
-            exit();
-        } elseif ($action === 'delete') {
-            $adminId = $_POST['adminId'];
+                // Update in database
+                $stmt = $db->prepare("UPDATE ADMIN SET NAME = ?, EMAIL = ?, ROLE = ? WHERE ADMIN_ID = ?");
+                $stmt->execute([$name, $email, $role, $adminId]);
 
-            $stmt = $db->prepare("DELETE FROM ADMIN WHERE ADMIN_ID = ?");
-            $stmt->execute([$adminId]);
+                header("Location: manageAdmin.php"); // Redirect after updating
+                exit();
+            } elseif ($action === 'delete') {
+                $adminId = $_POST['adminId'];
 
-            header("Location: manageAdmin.php");
-            exit();
+                $stmt = $db->prepare("DELETE FROM ADMIN WHERE ADMIN_ID = ?");
+                $stmt->execute([$adminId]);
+
+                header("Location: manageAdmin.php");
+                exit();
+            }
         }
     }
 }
@@ -69,157 +79,7 @@ $admins = $db->query("SELECT * FROM ADMIN")->fetchAll();
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <style>
-        body {
-            font-family: 'Poppins', sans-serif;
-        }
-
-        /* Content area */
-        .content {
-            margin-left: 300px;
-            padding: 20px;
-        }
-
-        /* Table styling */
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 20px;
-        }
-
-        table,
-        th,
-        td {
-            border-bottom: 1px solid #ddd;
-        }
-
-        th,
-        td {
-            padding: 12px;
-            text-align: left;
-        }
-
-        /* Button styling */
-        .action-buttons {
-            display: flex;
-            gap: 10px;
-        }
-
-        .action-buttons button {
-            padding: 5px 10px;
-            cursor: pointer;
-            border-radius: 4px;
-            border: 1px solid #ddd;
-        }
-
-        .action-buttons .edit {
-            background-color: #ffa500;
-            color: white;
-        }
-
-        .action-buttons .delete {
-            background-color: #f44336;
-            color: white;
-        }
-
-        .action-buttons button:hover {
-            opacity: 0.8;
-        }
-
-        /* Modal styling */
-        .modal {
-            display: none;
-            position: fixed;
-            z-index: 1;
-            left: 0;
-            top: 0;
-            width: 100%;
-            height: 100%;
-            overflow: auto;
-            background-color: rgba(0, 0, 0, 0.4);
-            padding-top: 60px;
-        }
-
-        .modal-content {
-            background-color: #fefefe;
-            margin: 5% auto;
-            padding: 20px;
-            border: 1px solid #888;
-            width: 39%;
-            border-radius: 10px;
-        }
-
-        .close {
-            color: #aaa;
-            float: right;
-            font-size: 28px;
-            font-weight: bold;
-        }
-
-        .close:hover,
-        .close:focus {
-            color: black;
-            text-decoration: none;
-            cursor: pointer;
-        }
-
-        input[type="text"],
-        input[type="email"],
-        select {
-            width: 100%;
-            padding: 10px;
-            margin: 5px 0 15px 0;
-            border: 1px solid #ccc;
-        }
-
-        .submit-button {
-            width: 100%;
-            background-color: #007bff;
-            color: white;
-            border: none;
-            border-radius: 4px;
-            padding: 5px 20px;
-            text-align: center;
-            text-decoration: none;
-            display: inline-block;
-            font-size: 15px;
-            margin-right: 10px;
-            cursor: pointer;
-        }
-
-        .cancel-button {
-            margin-top: 10px;
-            width: 100%;
-            color: black;
-            background-color: lightgrey;
-            border: none;
-            border-radius: 4px;
-            padding: 5px 20px;
-            text-align: center;
-            text-decoration: none;
-            display: inline-block;
-            font-size: 15px;
-            margin-right: 10px;
-            cursor: pointer;
-        }
-
-        /* Add button styling above the table */
-        .add-button {
-            margin-left: 81%;
-            margin-bottom: 20px;
-            color: white;
-            background-color: #007bff;
-            border: none;
-            border-radius: 4px;
-            padding: 5px 20px;
-            text-align: center;
-            text-decoration: none;
-            display: inline-block;
-            font-size: 15px;
-            margin-right: 10px;
-            cursor: pointer;
-        }
-    </style>
+    <link rel="stylesheet" href="../css/manageAdmin.css">
 </head>
 
 <body>
@@ -228,6 +88,11 @@ $admins = $db->query("SELECT * FROM ADMIN")->fetchAll();
     <!-- Content Area -->
     <div class="content">
         <h1 style="font-size:35px; margin-top:18px;">Manage Admins</h1>
+
+        <!-- Display error message if email exists -->
+        <?php if (isset($errorMessage)): ?>
+            <div class="error-message"><?php echo $errorMessage; ?></div>
+        <?php endif; ?>
 
         <!-- Add Button above the table -->
         <div>
@@ -337,13 +202,6 @@ $admins = $db->query("SELECT * FROM ADMIN")->fetchAll();
         }
 
         // Delete confirmation
-        function confirmDelete(adminId) {
-            var confirmation = confirm("Are you sure you want to delete this admin?");
-            if (confirmation) {
-                window.location.href = 'manageAdmin.php';
-            }
-        }
-
         function confirmDelete(adminId) {
             document.getElementById('deleteAdminModal').style.display = "block";
             document.getElementById('deleteAdminId').value = adminId;

@@ -2,6 +2,9 @@
 session_start(); // Ensure the session is started
 require_once '../_base.php'; // Includes your database connection setup
 
+// Initialize variables to retain input values
+$retainUsername = $retainName = $retainContact = $retainEmail = $retainAddress = "";
+
 // Registration Process
 if (isset($_POST['register'])) {
     $recaptchaSecret = '6LdngJsqAAAAACps0_JYSsi91Tx4P_jxH8fKEHJM';
@@ -11,6 +14,13 @@ if (isset($_POST['register'])) {
     $response = file_get_contents("https://www.google.com/recaptcha/api/siteverify?secret=$recaptchaSecret&response=$recaptchaResponse");
     $responseKeys = json_decode($response, true);
 
+    // Retain user input values
+    $retainUsername = htmlspecialchars($_POST['username']);
+    $retainName = htmlspecialchars($_POST['name']);
+    $retainContact = htmlspecialchars($_POST['contact']);
+    $retainEmail = htmlspecialchars($_POST['email']);
+    $retainAddress = htmlspecialchars($_POST['address']);
+
     // Check if reCAPTCHA verification is successful
     if (intval($responseKeys["success"]) !== 1) {
         $registerError = "Please verify that you are not a robot.";
@@ -18,67 +28,53 @@ if (isset($_POST['register'])) {
         $name = $_POST['name'];
         $email = $_POST['email'];
         $username = $_POST['username'];
-        $password = sha1($_POST['password']);
         $contact = $_POST['contact'];
         $address = $_POST['address'];
+        $password = $_POST['password'];
+        $confirmPassword = $_POST['confirm-password'];
 
-        $memberId = 'M' . rand(1000, 9999);
-
-        // Check if the email already exists
-        $query = "SELECT * FROM MEMBER WHERE EMAIL = ?";
-        $stmt = $db->prepare($query); // Use $db here, which is defined in _base.php
-        $stmt->execute([$email]);
-        $result = $stmt->fetch(); // Use fetch() for PDO
-
-        if ($result) {
-            $registerError = "Email already registered.";
+        // Validate password
+        if ($password !== $confirmPassword) {
+            $registerError = "Passwords do not match!";
+        } elseif (!preg_match('/^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/', $password)) {
+            $registerError = "Password must be at least 8 characters long, include an uppercase letter, a lowercase letter, a number, and a special character.";
         } else {
-            // Check if the username already exists
-            $query = "SELECT * FROM MEMBER WHERE USERNAME = ?";
-            $stmt = $db->prepare($query); // Use $db here
-            $stmt->execute([$username]);
-            $result = $stmt->fetch(); // Use fetch() for PDO
+            $passwordHash = sha1($password);
+            $memberId = 'M' . rand(1000, 9999);
+
+            // Check if the email already exists
+            $query = "SELECT * FROM MEMBER WHERE EMAIL = ?";
+            $stmt = $db->prepare($query);
+            $stmt->execute([$email]);
+            $result = $stmt->fetch();
 
             if ($result) {
-                $registerError = "Username already taken.";
+                $registerError = "Email already registered.";
             } else {
-                // Insert the new user
-                $verifyToken = bin2hex(random_bytes(50)); // Generate verification token
-                $insertQuery = "INSERT INTO MEMBER (MEMBER_ID, NAME, CONTACT, ADDRESS, EMAIL, USERNAME, PASSWORD, STATUS, VERIFY_TOKEN, ROLE) VALUES (?, ?, ?, ?, ?, ?, ?, 'Active', ?, 'Member')";
-                $stmt = $db->prepare($insertQuery); // Use $db here
-                $stmt->execute([$memberId, $name, $contact, $address, $email, $username, $password, $verifyToken]);
+                // Check if the username already exists
+                $query = "SELECT * FROM MEMBER WHERE USERNAME = ?";
+                $stmt = $db->prepare($query);
+                $stmt->execute([$username]);
+                $result = $stmt->fetch();
 
-                // Store the success message in temp() and set flag to show swal
-                temp('registerSuccess', "Account created successfully");
-                temp('showSwal', true); // Set flag to show SweetAlert
+                if ($result) {
+                    $registerError = "Username already taken.";
+                } else {
+                    // Insert the new user
+                    $verifyToken = bin2hex(random_bytes(50)); // Generate verification token
+                    $insertQuery = "INSERT INTO MEMBER (MEMBER_ID, NAME, CONTACT, ADDRESS, EMAIL, USERNAME, PASSWORD, STATUS, VERIFY_TOKEN, ROLE) VALUES (?, ?, ?, ?, ?, ?, ?, 'Active', ?, 'Member')";
+                    $stmt = $db->prepare($insertQuery);
+                    $stmt->execute([$memberId, $name, $contact, $address, $email, $username, $passwordHash, $verifyToken]);
+
+                    // Store the success message in temp() and set flag to show swal
+                    temp('registerSuccess', "Account created successfully");
+                    temp('showSwal', true); // Set flag to show SweetAlert
+                }
             }
         }
     }
 }
-
-// Verify Account Process (unchanged)
-if (isset($_GET['token'])) {
-    $token = $_GET['token'];
-
-    // Verify token
-    $query = "SELECT * FROM MEMBER WHERE VERIFY_TOKEN = ?";
-    $stmt = $db->prepare($query);
-    $stmt->execute([$token]);
-    $user = $stmt->fetch(); // Use fetch() for PDO
-
-    if ($user) {
-        // Update the user's status to active once the token is verified
-        $updateQuery = "UPDATE MEMBER SET STATUS = 'active', VERIFY_TOKEN = NULL WHERE VERIFY_TOKEN = ?";
-        $stmt = $db->prepare($updateQuery); // Use $db here
-        $stmt->execute([$token]);
-
-        $verifySuccess = "Your account has been verified.";
-    } else {
-        $verifyError = "Invalid verification token.";
-    }
-}
 ?>
-
 <!DOCTYPE html>
 <html lang="en">
 
@@ -91,28 +87,9 @@ if (isset($_GET['token'])) {
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert/dist/sweetalert.min.js"></script>
     <script src="https://www.google.com/recaptcha/api.js" async defer></script>
-
-    <script>
-        // Function to check if password and confirm password match
-        function validatePassword() {
-            var password = document.getElementById("password").value;
-            var confirmPassword = document.getElementById("confirm-password").value;
-            var errorMsg = document.getElementById("password-error");
-
-            if (password !== confirmPassword) {
-                errorMsg.innerHTML = "Passwords do not match!";
-                errorMsg.style.color = "red";
-                return false;
-            } else {
-                errorMsg.innerHTML = "";
-                return true;
-            }
-        }
-    </script>
 </head>
 
 <body>
-
     <div class="container">
         <h1>Register Account</h1>
 
@@ -120,31 +97,36 @@ if (isset($_GET['token'])) {
         <?php if (isset($registerError))
             echo "<p style='color:red;'>$registerError</p>"; ?>
 
-        <form method="POST" action="" onsubmit="return validatePassword();">
+        <form method="POST" action="">
             <div class="form-group">
                 <div class="input-icon">
                     <i class="fas fa-user"></i>
-                    <input type="text" id="username" name="username" placeholder="&nbsp &nbsp &nbsp Username" required>
+                    <input type="text" id="username" name="username" placeholder="&nbsp &nbsp &nbsp Username" required
+                        value="<?= $retainUsername; ?>">
                 </div>
                 <div class="input-icon">
                     <i class="fas fa-user-circle"></i>
-                    <input type="text" id="name" name="name" placeholder="&nbsp &nbsp &nbsp Name" required>
+                    <input type="text" id="name" name="name" placeholder="&nbsp &nbsp &nbsp Name" required
+                        value="<?= $retainName; ?>">
                 </div>
             </div>
             <div class="form-group">
                 <div class="input-icon">
                     <i class="fas fa-phone-alt"></i>
-                    <input type="text" id="contact" name="contact" placeholder="&nbsp &nbsp &nbsp Contact" required>
+                    <input type="text" id="contact" name="contact" placeholder="&nbsp &nbsp &nbsp Contact" required
+                        value="<?= $retainContact; ?>">
                 </div>
                 <div class="input-icon">
                     <i class="fas fa-envelope"></i>
-                    <input type="email" id="email" name="email" placeholder="&nbsp &nbsp &nbsp Email" required>
+                    <input type="email" id="email" name="email" placeholder="&nbsp &nbsp &nbsp Email" required
+                        value="<?= $retainEmail; ?>">
                 </div>
             </div>
             <div class="form-group full">
                 <div class="input-icon">
                     <i class="fas fa-map-marker-alt"></i>
-                    <input type="text" id="address" name="address" placeholder="&nbsp &nbsp &nbsp Address" required>
+                    <input type="text" id="address" name="address" placeholder="&nbsp &nbsp &nbsp Address" required
+                        value="<?= $retainAddress; ?>">
                 </div>
             </div>
             <div class="form-group">
@@ -159,9 +141,9 @@ if (isset($_GET['token'])) {
                         placeholder="&nbsp &nbsp &nbsp Confirm Password" required>
                 </div>
             </div>
-
-            <!-- Display error message if passwords do not match -->
-            <div id="password-error" style="font-size: 14px;"></div>
+            <div class="form-group full">
+                <div id="password-error" style="font-size: 14px;"></div>
+            </div>
             <div class="form-group">
                 <div class="g-recaptcha" data-sitekey="6LdngJsqAAAAAGNAJkWLSYVsuoG2wAY5q0O9JsgC"></div>
             </div>
@@ -184,7 +166,6 @@ if (isset($_GET['token'])) {
                     });
             </script>
         <?php endif; ?>
-
         <script>
             document.addEventListener('DOMContentLoaded', function () {
                 // Select all input fields with icons
@@ -205,9 +186,7 @@ if (isset($_GET['token'])) {
                 });
             });
         </script>
-
     </div>
-
 </body>
 
 </html>

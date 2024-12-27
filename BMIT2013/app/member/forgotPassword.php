@@ -14,7 +14,7 @@ if (is_post()) {
     } else if (!is_email($email)) {
         $_err['email'] = 'Invalid email';
     } else if (!is_exists($email, 'MEMBER', 'EMAIL')) {
-        $_err['email'] = 'Not exists';
+        $_err['email'] = 'Email not exists';
     }
 
     // Send reset token (if valid)
