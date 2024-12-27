@@ -202,7 +202,7 @@ $totalSales = $stmtSales->fetch(PDO::FETCH_OBJ)->totalSales;
             <label for="yearSelect">Select Year: </label>
             <select id="yearSelect" onchange="window.location.href = 'adminDashboard.php?year=' + this.value;">
                 <!-- Years will be populated dynamically by PHP -->
-                <?php foreach ($yearsArray as $year) : ?>
+                <?php foreach ($yearsArray as $year): ?>
                     <option value="<?php echo $year; ?>" <?php echo $year == $selectedYear ? 'selected' : ''; ?>>
                         <?php echo $year; ?>
                     </option>
@@ -255,7 +255,19 @@ $totalSales = $stmtSales->fetch(PDO::FETCH_OBJ)->totalSales;
             options: {
                 responsive: true,
                 plugins: { legend: { position: 'top' } },
-                scales: { y: { beginAtZero: true } }
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Amount',
+                            font: {
+                                family: 'Poppins',
+                                size: 14
+                            }
+                        }
+                    }
+                }
             }
         });
 

@@ -52,9 +52,9 @@ $adminName = $_SESSION['admin']['NAME'];
             </li>
 
             <li class="?">
-                <a id="manage-user-link" href="hehe.php">
+                <a id="manage-member-link" href="hehe.php">
                     <i class='bx bxs-user'></i>
-                    <span class="text">Manage User</span>
+                    <span class="text">Manage Member</span>
                 </a>
             </li>
 
