@@ -1,4 +1,5 @@
 <?php
+ob_start();
 session_start();
 require '../_base.php';
 $manageProduct = "active";
@@ -37,39 +38,44 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         $_SESSION['ProductMessage'] = 'Price or Count In Stock need to be greater than 1.';
     } else {
         try {
+            $productId = 'P' . rand(000, 999);
             // Insert product into the database
-            $stm = $db->prepare('INSERT INTO product (NAME, PRICE, DESCRIPTION, COUNTINSTOCK, PRODTYPE) VALUES (?, ?, ?, ?, ?)');
-            $stm->execute([$productName, $price, $description, $countInStock, $prodType]);
-
-            $productId = $db->lastInsertId(); // Get the inserted product ID
+            $stm = $db->prepare('INSERT INTO product (PRODUCT_ID, NAME, PRICE, DESCRIPTION, COUNTINSTOCK, PRODTYPE) VALUES (?, ?, ?, ?, ?, ?)');
+            $stm->execute([$productId, $productName, $price, $description, $countInStock, $prodType]);
 
             // Insert head image
             if ($headImage && $headImage['error'] === 0) {
                 $headImageData = file_get_contents($headImage['tmp_name']);
-                $stm = $db->prepare('INSERT INTO productimage (PRODUCT_ID, IMAGE, SEQUENCE) VALUES (?, ?, "head")');
-                $stm->execute([$productId, $headImageData]);
+                $imageId = 'PI' . rand(000, 999);
+                $stm = $db->prepare('INSERT INTO productimage (IMAGE_ID, PRODUCT_ID, IMAGE, SEQUENCE) VALUES (?, ?, ?, "head")');
+                $stm->execute([$imageId, $productId, $headImageData]);
             }
 
             // Insert continue images
             foreach ($continueImages as $index => $continueImage) {
                 if ($continueImage && $continueImage['error'] === 0) {
                     $imageData = file_get_contents($continueImage['tmp_name']);
-                    $stm = $db->prepare('INSERT INTO productimage (PRODUCT_ID, IMAGE, SEQUENCE) VALUES (?, ?, "continue")');
-                    $stm->execute([$productId, $imageData]);
+                    $imageId = 'PI' . rand(000, 999);
+                    $stm = $db->prepare('INSERT INTO productimage (IMAGE_ID, PRODUCT_ID, IMAGE, SEQUENCE) VALUES (?, ?, ?, "continue")');
+                    $stm->execute([$imageId, $productId, $imageData]);
                 }
             }
 
             $_SESSION['ProductMessage'] = 'Product added successfully';
         } catch (Exception $e) {
             $_SESSION['ProductMessage'] = 'Error adding product: ' . $e->getMessage();
+            if($e->errorInfo[1] == 1062){
+                $_SESSION['ProductMessage'] = 'Product ID already exists';
+            }
         }
     }
-
+    redirect();
     exit;
 }
 
 $productMessage = $_SESSION['ProductMessage'] ?? null;
 $role = $_SESSION['role'] ?? null;
+ob_end_flush();
 ?>
 
 
@@ -164,7 +170,7 @@ $role = $_SESSION['role'] ?? null;
 <div id="addProductModal" class="modal" style="display: none;">
     <div class="modal-content">
         <span class="close-button" onclick="hideAddForm()">&times;</span>
-        <form action="ManageProduct.php" method="post" enctype="multipart/form-data">
+        <form method="post" enctype="multipart/form-data">
             <input type="hidden" name="action" value="add">
             <label for="productName">Product Name:</label>
             <input type="text" id="name" name="name" required><br>
@@ -190,7 +196,7 @@ $role = $_SESSION['role'] ?? null;
                 <option value="accessories">Accessories</option>
                 <option value="composts">Compost</option>
             </select>
-            <input type="submit" value="Add Product">
+            <input type="submit" name="add" value="Add Product">
             <button type="button" class="cancel-button" onclick="hideAddForm()">Cancel</button>
         </form>
     </div>
@@ -209,8 +215,14 @@ $role = $_SESSION['role'] ?? null;
             <input type="number" step="0.01" id="productPrice" name="price">
             <label for="description">Description :</label>
             <input type="text" id="prodDescription" name="description">
-            <label for="newImage">Change Image:</label>
-            <input type="file" id="newImage" name="productImage">
+            <label for="newImage">Change Head Image:</label>
+            <input type="file" id="newHImage" name="productImage">
+            <label for="newCImage">Change Continue Image:</label>
+            <input type="file" id="newCImage" name="productImage">
+            <label for="newCImage">Change Continue Image:</label>
+            <input type="file" id="newCImage" name="productImage">
+            <label for="newCImage">Change Continue Image:</label>
+            <input type="file" id="newCImage" name="productImage">
             <label for="productCountInStock">Count In Stock :</label>
             <input type="number" id="countInStock" name="countInStock">
             <label for="prodType">Product Type :</label>
