@@ -6,6 +6,7 @@ if (!isset($_SESSION['admin']) || !isset($_SESSION['admin']['ROLE'])) {
     header("Location: adminLogin.php");
     exit();
 }
+$manageAdmin = "active";
 
 $adminName = $_SESSION['admin']['NAME'];
 $adminRole = $_SESSION['admin']['ROLE']; // Ensure role is set
@@ -19,16 +20,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if ($action === 'add') {
             // Generate dynamic Admin ID
-            $adminId = 'A' . rand(1000, 9999); 
+            $adminId = 'A' . rand(1000, 9999);
 
             // Add new admin
             $name = htmlspecialchars($_POST['adminName']);
             $email = htmlspecialchars($_POST['adminEmail']);
             $role = "Admin";  // Default role set to Admin
+            $password = sha1("Admin12345");
 
             // Insert into database (example query, adjust based on your DB structure)
-            $stmt = $db->prepare("INSERT INTO ADMIN (ADMIN_ID, NAME, EMAIL, ROLE) VALUES (?, ?, ?, ?)");
-            $stmt->execute([$adminId, $name, $email, $role]);
+            $stmt = $db->prepare("INSERT INTO ADMIN (ADMIN_ID, NAME, EMAIL, ROLE, PASSWORD) VALUES (?, ?, ?, ?, ?)");
+            $stmt->execute([$adminId, $name, $email, $role, $password]);
 
             header("Location: manageAdmin.php"); // Redirect after adding
             exit();
@@ -44,6 +46,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stmt->execute([$name, $email, $role, $adminId]);
 
             header("Location: manageAdmin.php"); // Redirect after updating
+            exit();
+        } elseif ($action === 'delete') {
+            $adminId = $_POST['adminId'];
+
+            $stmt = $db->prepare("DELETE FROM ADMIN WHERE ADMIN_ID = ?");
+            $stmt->execute([$adminId]);
+
+            header("Location: manageAdmin.php");
             exit();
         }
     }
@@ -289,6 +299,21 @@ $admins = $db->query("SELECT * FROM ADMIN")->fetchAll();
         </div>
     </div>
 
+    <!-- Delete Modal -->
+    <div id="deleteAdminModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeDeleteModal()">&times;</span>
+            <h2>Confirm Delete</h2>
+            <p>Are you sure you want to delete this admin?</p>
+            <form action="manageAdmin.php" method="POST">
+                <input type="hidden" name="action" value="delete">
+                <input type="hidden" name="adminId" id="deleteAdminId">
+                <input type="submit" value="Delete Admin" class="submit-button" style="background-color: #f44336; margin-top:20px;">
+                <button type="button" onclick="closeDeleteModal()" class="cancel-button">Cancel</button>
+            </form>
+        </div>
+    </div>
+
     <script>
         // Modal functionality
         function openAddModal() {
@@ -317,6 +342,15 @@ $admins = $db->query("SELECT * FROM ADMIN")->fetchAll();
             if (confirmation) {
                 window.location.href = 'manageAdmin.php';
             }
+        }
+
+        function confirmDelete(adminId) {
+            document.getElementById('deleteAdminModal').style.display = "block";
+            document.getElementById('deleteAdminId').value = adminId;
+        }
+
+        function closeDeleteModal() {
+            document.getElementById('deleteAdminModal').style.display = "none";
         }
     </script>
 </body>

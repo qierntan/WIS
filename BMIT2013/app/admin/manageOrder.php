@@ -238,15 +238,6 @@ $arr = $stm->fetchAll();
             <div class="head-title">
                 <div class="left">
                     <h1>Manage Order Status</h1>
-                    <ul class="breadcrumb">
-                        <li>
-                            <a href="index.html">Dashboard</a>
-                        </li>
-                        <li><i class='bx bx-chevron-right'></i></li>
-                        <li>
-                            <a class="active" href="#">Order</a>
-                        </li>
-                    </ul>
                 </div>
             </div>
 

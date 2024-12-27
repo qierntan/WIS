@@ -7,6 +7,8 @@ if (!isset($_SESSION['admin'])) {
     exit();
 }
 
+$dashboard = "active";
+
 $adminName = $_SESSION['admin']['NAME'];
 
 include('../_base.php'); // Adjust the path accordingly

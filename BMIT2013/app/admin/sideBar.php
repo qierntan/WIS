@@ -31,7 +31,7 @@ $adminName = $_SESSION['admin']['NAME'];
             <p style="font-size:22px;">Welcome, <?php echo encode($adminName); ?>!</p>
         </div>
         <ul class="side-menu top">
-            <li class="?">
+            <li class="<?= $dashboard ?>">
                 <a id="admin-dashboard-link" href="adminDashboard.php">
                     <i class='bx bxs-dashboard'></i>
                     <span class="text">Dashboard</span>
@@ -44,7 +44,7 @@ $adminName = $_SESSION['admin']['NAME'];
                     </a>
                 </li> -->
 
-            <li class="?">
+            <li class="<?= $manageAdmin ?>">
                 <a id="manage-admin-link" href="manageAdmin.php">
                     <i class='bx bxs-user-circle'></i>
                     <span class="text">Manage Admin</span>
@@ -72,7 +72,7 @@ $adminName = $_SESSION['admin']['NAME'];
                 </a>
             </li>
 
-            <li class="?">
+            <li class="<?= $manageProduct ?>">
                 <a id="manage-product-link" href="manageProduct.php">
                     <i class='bx bxs-box'></i>
                     <span class="text">Manage Product</span>
