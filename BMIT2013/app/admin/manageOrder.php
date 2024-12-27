@@ -130,7 +130,7 @@ if (is_post()) {
 }
 
 // Set records per page
-$recordsPerPage = isset($_GET['recordsPerPage']) ? (int)$_GET['recordsPerPage'] : 5;
+$recordsPerPage = 5;
 
 // Determine the current page
 $page = isset($_GET['page']) ? (int)$_GET['page'] : 1;
