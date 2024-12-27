@@ -139,20 +139,47 @@ if (is_post()) {
     }
 }
 
+// Set records per page
+$recordsPerPage = isset($_GET['recordsPerPage']) ? (int)$_GET['recordsPerPage'] : 5;
+
+// Determine the current page
+$page = isset($_GET['page']) ? (int)$_GET['page'] : 1;
+if ($page < 1) $page = 1;
+
+// Calculate the offset
+$offset = ($page - 1) * $recordsPerPage;
+
+// Default sorting
+$defaultSortColumn = 'o.ORDERDATE';
+$defaultSortOrder = 'desc';
+
+$sortColumn = isset($_GET['sort']) ? $_GET['sort'] : $defaultSortColumn;
+$sortOrder = isset($_GET['order']) ? $_GET['order'] : $defaultSortOrder;
+
+// Validate sorting parameters
+if (!in_array($sortColumn, ['o.ORDERDATE', 'o.ORDER_ID', 'm.name', 'o.STATUS', 'o.CANCELSTATUS', 'o.COURIERSERVICE', 'r.REVIEWSTATUS'])) {
+    $sortColumn = $defaultSortColumn;
+}
+
+if (!in_array($sortOrder, ['asc', 'desc'])) {
+    $sortOrder = $defaultSortOrder;
+}
+
+// Fetch filter criteria from session or defaults
 $keyword = $_SESSION['adminSearch'] ?? '';
 $date = $_SESSION['searchDate'] ?? '';
-$status = $_SESSION['filterOrderStatus'] ?? '';
-$cancelStatus = $_SESSION['filterOrderCancelStatus'] ?? '';
-$courierServiceStatus = $_SESSION['filterOrderCourierServiceStatus'] ?? '';
-$reviewStatus = $_SESSION['filterOrderReviewStatus'] ?? '';
+$status = $_SESSION['filterOrderStatus'] ?? 'All';
+$cancelStatus = $_SESSION['filterOrderCancelStatus'] ?? 'All';
+$courierServiceStatus = $_SESSION['filterOrderCourierServiceStatus'] ?? 'All';
+$reviewStatus = $_SESSION['filterOrderReviewStatus'] ?? 'All';
 
-if (is_get()) {
-    $keyword = req('keyword') ?? '';
-    $status = req('OrderStatus') ?? 'All';
-    $cancelStatus = req('OrderCancelStatus') ?? 'All';
-    $courierServiceStatus = req('OrderCourierServiceStatus') ?? 'All';
-    $reviewStatus = req('OrderReviewStatus') ?? 'All';
-    $date = req('orderDate') ?? '';
+if ($_SERVER['REQUEST_METHOD'] == 'GET') {
+    $keyword = isset($_GET['keyword']) ? $_GET['keyword'] : '';
+    $status = isset($_GET['OrderStatus']) ? $_GET['OrderStatus'] : 'All';
+    $cancelStatus = isset($_GET['OrderCancelStatus']) ? $_GET['OrderCancelStatus'] : 'All';
+    $courierServiceStatus = isset($_GET['OrderCourierServiceStatus']) ? $_GET['OrderCourierServiceStatus'] : 'All';
+    $reviewStatus = isset($_GET['OrderReviewStatus']) ? $_GET['OrderReviewStatus'] : 'All';
+    $date = isset($_GET['orderDate']) ? $_GET['orderDate'] : '';
 
     $_SESSION['adminSearch'] = $keyword;
     $_SESSION['filterOrderStatus'] = $status;
@@ -162,36 +189,31 @@ if (is_get()) {
     $_SESSION['searchDate'] = $date;
 }
 
-
-// // Base query
+// Build the base query
 $query = "SELECT o.*, m.name, r.reviewstatus FROM orders AS o ";
 $query .= "JOIN member AS m ON o.MEMBER_ID = m.member_id ";
 $query .= "LEFT JOIN (SELECT order_id, MAX(REVIEWSTATUS) as reviewstatus FROM review GROUP BY order_id) AS r ON o.ORDER_ID = r.order_id ";
 $query .= "WHERE 1";
 
-// Initialize the $params array
 $params = [];
 
-// Add filtering for keyword if it exists
+// Apply filters to the query
 if ($keyword) {
     $query .= " AND (o.ORDER_ID LIKE ? OR m.name LIKE ?)";
     $params[] = "%$keyword%";
     $params[] = "%$keyword%";
 }
 
-// Add filtering for order status if it exists
 if ($status && $status !== "All") {
     $query .= " AND o.STATUS = ?";
     $params[] = $status;
 }
 
-// Add filtering for order cancel status if it exists
 if ($cancelStatus && $cancelStatus !== "All") {
     $query .= " AND o.CANCELSTATUS = ?";
     $params[] = $cancelStatus;
 }
 
-// Add filtering for order review status if it exists
 if ($reviewStatus && $reviewStatus !== "All") {
     $query .= " AND r.REVIEWSTATUS = ?";
     $params[] = $reviewStatus;
@@ -202,23 +224,24 @@ if ($courierServiceStatus && $courierServiceStatus !== "All") {
     $params[] = $courierServiceStatus;
 }
 
-// Add filtering for order date if it exists
 if ($date) {
-    // For DATETIME format in the database
     $query .= " AND DATE(o.ORDERDATE) = ?";
-
-    $params[] = $date;  // Assuming date is in format "YYYY-MM-DD"
+    $params[] = $date;
 }
 
-$query .= " ORDER BY o.ORDERDATE DESC";
+// Get the total number of records for pagination
+$totalQuery = "SELECT COUNT(*) FROM ($query) AS total";
+$totalStm = $db->prepare($totalQuery);
+$totalStm->execute($params);
+$totalRecords = $totalStm->fetchColumn();
+$totalPages = ceil($totalRecords / $recordsPerPage);
 
-// Prepare and execute the query
+// Add sorting and pagination to the query
+$query .= " ORDER BY $sortColumn $sortOrder";
+$query .= " LIMIT $recordsPerPage OFFSET $offset";
 $stm = $db->prepare($query);
 $stm->execute($params);
-
-//Fetch the results
 $arr = $stm->fetchAll();
-
 ?>
 
 <!DOCTYPE html>
@@ -332,7 +355,15 @@ $arr = $stm->fetchAll();
                         <tr>
                             <th>ORDER NUMBER</th>
                             <th>MEMBER NAME</th>
-                            <th>ORDER DATE</th>
+                            <th>
+                    ORDER DATE
+                    <?php
+                    $nextSortOrder = ($sortColumn == 'o.ORDERDATE' && $sortOrder == 'asc') ? 'desc' : 'asc';
+                    ?>
+                    <a href="?keyword=<?= $_SESSION['adminSearch'] ?>&OrderStatus=<?= $_SESSION['filterOrderStatus']; ?>&OrderCancelStatus=<?= urlencode($cancelStatus); ?>&OrderCourierServiceStatus=<?= urlencode($courierServiceStatus); ?>&OrderReviewStatus=<?= urlencode($reviewStatus); ?>&orderDate=<?= urlencode($date); ?>&sort=o.ORDERDATE&order=<?= $nextSortOrder; ?>&page=<?= $page; ?>" class="sortable <?= ($sortColumn == 'o.ORDERDATE' && $sortOrder) ? $sortOrder : 'desc'; ?>">
+                        <?= $sortColumn == 'o.ORDERDATE' ? ($sortOrder == 'asc' ? '▲' : '▼') : '▼'; ?>
+                    </a>
+                </th>
 
                             <?php if ($_SESSION['filterOrderStatus'] != 'All' && !empty($_SESSION['filterOrderStatus'])): ?>
                                 <th>STATUS</th>
@@ -443,6 +474,28 @@ $arr = $stm->fetchAll();
 
                 </table>
             </div>
+
+    <!-- Pagination -->
+    <div class="pagination">
+    <?php if ($page > 1): ?>
+        <a href="?keyword=<?= urlencode($_SESSION['adminSearch']); ?>&OrderStatus=<?= urlencode($_SESSION['filterOrderStatus']); ?>&OrderCancelStatus=<?= urlencode($_SESSION['filterOrderCancelStatus']); ?>&OrderCourierServiceStatus=<?= urlencode($_SESSION['filterOrderCourierServiceStatus']); ?>&OrderReviewStatus=<?= urlencode($_SESSION['filterOrderReviewStatus']); ?>&orderDate=<?= urlencode($_SESSION['searchDate']); ?>&sort=<?= urlencode($sortColumn); ?>&order=<?= urlencode($sortOrder); ?>&page=<?= $page - 1 ?>">Previous</a>
+    <?php endif; ?>
+
+    <?php for ($i = 1; $i <= $totalPages; $i++): ?>
+        <?php if ($i == $page): ?>
+            <span><?= $i ?></span>
+        <?php else: ?>
+            <a href="?keyword=<?= urlencode($_SESSION['adminSearch']); ?>&OrderStatus=<?= urlencode($_SESSION['filterOrderStatus']); ?>&OrderCancelStatus=<?= urlencode($_SESSION['filterOrderCancelStatus']); ?>&OrderCourierServiceStatus=<?= urlencode($_SESSION['filterOrderCourierServiceStatus']); ?>&OrderReviewStatus=<?= urlencode($_SESSION['filterOrderReviewStatus']); ?>&orderDate=<?= urlencode($_SESSION['searchDate']); ?>&sort=<?= urlencode($sortColumn); ?>&order=<?= urlencode($sortOrder); ?>&page=<?= $i ?>"><?= $i ?></a>
+        <?php endif; ?>
+    <?php endfor; ?>
+
+    <?php if ($page < $totalPages): ?>
+        <a href="?keyword=<?= urlencode($_SESSION['adminSearch']); ?>&OrderStatus=<?= urlencode($_SESSION['filterOrderStatus']); ?>&OrderCancelStatus=<?= urlencode($_SESSION['filterOrderCancelStatus']); ?>&OrderCourierServiceStatus=<?= urlencode($_SESSION['filterOrderCourierServiceStatus']); ?>&OrderReviewStatus=<?= urlencode($_SESSION['filterOrderReviewStatus']); ?>&orderDate=<?= urlencode($_SESSION['searchDate']); ?>&sort=<?= urlencode($sortColumn); ?>&order=<?= urlencode($sortOrder); ?>&page=<?= $page + 1 ?>">Next</a>
+    <?php endif; ?>
+</div>
+
+
+
 
             <!-------Order Details Model -->
             <div id="orderDetailsModal" class="modal" style="display: none;">
