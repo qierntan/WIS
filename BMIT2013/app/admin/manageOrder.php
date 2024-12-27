@@ -7,7 +7,7 @@ if ($_SESSION['admin'] == null) {
 $manageOrder = "active";
 include 'sideBar.php';
 
-$_SESSION['ordersId'] = []; 
+$_SESSION['ordersId'] = [];
 if (is_post()) {
     if (post('orderID_ReviewStatus')) {
         $orderNumber = req('orderID_ReviewStatus');
@@ -130,7 +130,7 @@ if (is_post()) {
 }
 
 // Set records per page
-$recordsPerPage = isset($_GET['recordsPerPage']) ? (int)$_GET['recordsPerPage'] : 5;
+$recordsPerPage = 5;
 
 // Determine the current page
 $page = isset($_GET['page']) ? (int)$_GET['page'] : 1;
@@ -346,16 +346,21 @@ $arr = $stm->fetchAll();
                             <th>ORDER NUMBER</th>
                             <th>MEMBER NAME</th>
                             <th>
-                    ORDER DATE
-                    <?php
-                    $nextSortOrder = ($sortColumn == 'o.ORDERDATE' && $sortOrder == 'asc') ? 'desc' : 'asc';
-                    ?>
-                    <a href="?keyword=<?= $_SESSION['adminSearch'] ?>&OrderStatus=<?= $_SESSION['filterOrderStatus']; ?>&OrderCancelStatus=<?= urlencode($cancelStatus); ?>&OrderCourierServiceStatus=<?= urlencode($courierServiceStatus); ?>&OrderReviewStatus=<?= urlencode($reviewStatus); ?>&orderDate=<?= urlencode($date); ?>&sort=o.ORDERDATE&order=<?= $nextSortOrder; ?>&page=<?= $page; ?>" class="sortable <?= ($sortColumn == 'o.ORDERDATE' && $sortOrder) ? $sortOrder : 'desc'; ?>">
-                        <?= $sortColumn == 'o.ORDERDATE' ? ($sortOrder == 'asc' ? '▲' : '▼') : '▼'; ?>
-                    </a>
-                </th>
+                                ORDER DATE
+                                <?php
+                                $nextSortOrder = ($sortColumn == 'o.ORDERDATE' && $sortOrder == 'asc') ? 'desc' : 'asc';
+                                ?>
+                                <a href="?keyword=<?= $_SESSION['adminSearch'] ?>&OrderStatus=<?= $_SESSION['filterOrderStatus']; ?>&OrderCancelStatus=<?= urlencode($cancelStatus); ?>&OrderCourierServiceStatus=<?= urlencode($courierServiceStatus); ?>&OrderReviewStatus=<?= urlencode($reviewStatus); ?>&orderDate=<?= urlencode($date); ?>&sort=o.ORDERDATE&order=<?= $nextSortOrder; ?>&page=<?= $page; ?>" class="sortable <?= ($sortColumn == 'o.ORDERDATE' && $sortOrder) ? $sortOrder : 'desc'; ?>">
+                                    <?= $sortColumn == 'o.ORDERDATE' ? ($sortOrder == 'asc' ? '▲' : '▼') : '▼'; ?>
+                                </a>
+                            </th>
 
-                            <?php if ($_SESSION['filterOrderStatus'] != 'All' && !empty($_SESSION['filterOrderStatus'])): ?>
+                            <?php if ($_SESSION['filterOrderStatus'] != 'All' && $_SESSION['filterOrderStatus'] == 'Order Received' && $_SESSION['filterOrderCourierServiceStatus'] == 'Pending'): ?>
+                                <th>STATUS</th>
+                                <th>STATUS ACTION</th>
+                                <th>COURIER SERVICE</th>
+                                <th>COURIER SERVICE ACTION</th>
+                            <?php elseif ($_SESSION['filterOrderStatus'] != 'All' && !empty($_SESSION['filterOrderStatus'])): ?>
                                 <th>STATUS</th>
                                 <th>STATUS ACTION</th>
                             <?php elseif ($_SESSION['filterOrderCancelStatus'] != "All" && !empty($_SESSION['filterOrderCancelStatus'])): ?>
@@ -397,7 +402,30 @@ $arr = $stm->fetchAll();
                                     <td><?= htmlspecialchars($i->name); ?></td>
                                     <td><?= htmlspecialchars($date); ?></td>
 
-                                    <?php if ($_SESSION['filterOrderStatus'] != 'All' && !empty($_SESSION['filterOrderStatus'])): ?>
+                                    <?php if ($_SESSION['filterOrderStatus'] != 'All' && $_SESSION['filterOrderStatus'] == 'Order Received' && $_SESSION['filterOrderCourierServiceStatus'] == 'Pending'): ?>
+                                        <td><?= htmlspecialchars($i->STATUS); ?></td>
+                                        <td class="action-buttons">
+                                            <form method="post">
+                                                <input type="hidden" name="orderID_status" value="<?= htmlspecialchars($i->ORDER_ID); ?>" />
+                                                <button type="submit" class="button" name="Processing" value="Processing">Processing</button>
+                                                <button type="submit" class="button" name="Packing" value="Packing">Packing</button>
+                                                <button type="submit" class="button" name="Delivery" value="Delivery">Out for Delivery</button>
+                                            </form>
+                                        </td>
+                                        <td><?= $i->COURIERSERVICE ? htmlspecialchars($i->COURIERSERVICE) : '-'; ?></td>
+                                        <td class="action-buttons">
+                                            <?php if (!$i->CANCELSTATUS || $i->CANCELSTATUS == 'Decline'): ?>
+                                                <form method="post">
+                                                    <input type="hidden" name="orderID_COURIERSERVICE" value="<?= htmlspecialchars($i->ORDER_ID); ?>" />
+                                                    <button type="submit" class="button" name="J&T" value="J&T">J&T</button>
+                                                    <button type="submit" class="button" name="NinjaVan" value="NinjaVan">Ninja Van</button>
+                                                </form>
+                                            <?php else: ?>
+                                                -
+                                            <?php endif; ?>
+                                        </td>
+
+                                    <?php elseif ($_SESSION['filterOrderStatus'] != 'All' && !empty($_SESSION['filterOrderStatus'])): ?>
                                         <td><?= htmlspecialchars($i->STATUS); ?></td>
                                         <td class="action-buttons">
                                             <form method="post">
@@ -465,44 +493,44 @@ $arr = $stm->fetchAll();
                 </table>
             </div>
 
-    <!-- Pagination -->
-    <div class="pagination">
-    <?php if ($page > 1): ?>
-        <a href="?keyword=<?= urlencode($_SESSION['adminSearch']); ?>&OrderStatus=<?= urlencode($_SESSION['filterOrderStatus']); ?>&OrderCancelStatus=<?= urlencode($_SESSION['filterOrderCancelStatus']); ?>&OrderCourierServiceStatus=<?= urlencode($_SESSION['filterOrderCourierServiceStatus']); ?>&OrderReviewStatus=<?= urlencode($_SESSION['filterOrderReviewStatus']); ?>&orderDate=<?= urlencode($_SESSION['searchDate']); ?>&sort=<?= urlencode($sortColumn); ?>&order=<?= urlencode($sortOrder); ?>&page=<?= $page - 1 ?>">Previous</a>
-    <?php endif; ?>
+            <!-- Pagination -->
+            <div class="pagination">
+                <?php if ($page > 1): ?>
+                    <a href="?keyword=<?= urlencode($_SESSION['adminSearch']); ?>&OrderStatus=<?= urlencode($_SESSION['filterOrderStatus']); ?>&OrderCancelStatus=<?= urlencode($_SESSION['filterOrderCancelStatus']); ?>&OrderCourierServiceStatus=<?= urlencode($_SESSION['filterOrderCourierServiceStatus']); ?>&OrderReviewStatus=<?= urlencode($_SESSION['filterOrderReviewStatus']); ?>&orderDate=<?= urlencode($_SESSION['searchDate']); ?>&sort=<?= urlencode($sortColumn); ?>&order=<?= urlencode($sortOrder); ?>&page=<?= $page - 1 ?>">Previous</a>
+                <?php endif; ?>
 
-    <?php for ($i = 1; $i <= $totalPages; $i++): ?>
-        <?php if ($i == $page): ?>
-            <span><?= $i ?></span>
-        <?php else: ?>
-            <a href="?keyword=<?= urlencode($_SESSION['adminSearch']); ?>&OrderStatus=<?= urlencode($_SESSION['filterOrderStatus']); ?>&OrderCancelStatus=<?= urlencode($_SESSION['filterOrderCancelStatus']); ?>&OrderCourierServiceStatus=<?= urlencode($_SESSION['filterOrderCourierServiceStatus']); ?>&OrderReviewStatus=<?= urlencode($_SESSION['filterOrderReviewStatus']); ?>&orderDate=<?= urlencode($_SESSION['searchDate']); ?>&sort=<?= urlencode($sortColumn); ?>&order=<?= urlencode($sortOrder); ?>&page=<?= $i ?>"><?= $i ?></a>
-        <?php endif; ?>
-    <?php endfor; ?>
+                <?php for ($i = 1; $i <= $totalPages; $i++): ?>
+                    <?php if ($i == $page): ?>
+                        <span><?= $i ?></span>
+                    <?php else: ?>
+                        <a href="?keyword=<?= urlencode($_SESSION['adminSearch']); ?>&OrderStatus=<?= urlencode($_SESSION['filterOrderStatus']); ?>&OrderCancelStatus=<?= urlencode($_SESSION['filterOrderCancelStatus']); ?>&OrderCourierServiceStatus=<?= urlencode($_SESSION['filterOrderCourierServiceStatus']); ?>&OrderReviewStatus=<?= urlencode($_SESSION['filterOrderReviewStatus']); ?>&orderDate=<?= urlencode($_SESSION['searchDate']); ?>&sort=<?= urlencode($sortColumn); ?>&order=<?= urlencode($sortOrder); ?>&page=<?= $i ?>"><?= $i ?></a>
+                    <?php endif; ?>
+                <?php endfor; ?>
 
-    <?php if ($page < $totalPages): ?>
-        <a href="?keyword=<?= urlencode($_SESSION['adminSearch']); ?>&OrderStatus=<?= urlencode($_SESSION['filterOrderStatus']); ?>&OrderCancelStatus=<?= urlencode($_SESSION['filterOrderCancelStatus']); ?>&OrderCourierServiceStatus=<?= urlencode($_SESSION['filterOrderCourierServiceStatus']); ?>&OrderReviewStatus=<?= urlencode($_SESSION['filterOrderReviewStatus']); ?>&orderDate=<?= urlencode($_SESSION['searchDate']); ?>&sort=<?= urlencode($sortColumn); ?>&order=<?= urlencode($sortOrder); ?>&page=<?= $page + 1 ?>">Next</a>
-    <?php endif; ?>
-</div>
+                <?php if ($page < $totalPages): ?>
+                    <a href="?keyword=<?= urlencode($_SESSION['adminSearch']); ?>&OrderStatus=<?= urlencode($_SESSION['filterOrderStatus']); ?>&OrderCancelStatus=<?= urlencode($_SESSION['filterOrderCancelStatus']); ?>&OrderCourierServiceStatus=<?= urlencode($_SESSION['filterOrderCourierServiceStatus']); ?>&OrderReviewStatus=<?= urlencode($_SESSION['filterOrderReviewStatus']); ?>&orderDate=<?= urlencode($_SESSION['searchDate']); ?>&sort=<?= urlencode($sortColumn); ?>&order=<?= urlencode($sortOrder); ?>&page=<?= $page + 1 ?>">Next</a>
+                <?php endif; ?>
+            </div>
 
 
-                   <!-------Order Details Model -->
-        <div id="orderDetailsModal" class="order-modal" style="display: none;">
-            <div class="order-modal-content">
-                <span class="close-btn" onclick="closeModal()">&times;</span>
-                <h2>Order Details: <?= $_SESSION['ordersId'] ?></h2>
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Product Image</th>
-                            <th>Product Name</th>
-                            <th>Quantity</th>
-                            <th>Total Price</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php
-                        // Fetch order items using the order number
-                        $stm = $db->prepare('
+            <!-------Order Details Model -->
+            <div id="orderDetailsModal" class="order-modal" style="display: none;">
+                <div class="order-modal-content">
+                    <span class="close-btn" onclick="closeModal()">&times;</span>
+                    <h2>Order Details: <?= $_SESSION['ordersId'] ?></h2>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Product Image</th>
+                                <th>Product Name</th>
+                                <th>Quantity</th>
+                                <th>Total Price</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php
+                            // Fetch order items using the order number
+                            $stm = $db->prepare('
                         SELECT i.*, p.name, pi.image, o.*
                         FROM orderitem AS i
                         INNER JOIN product AS p ON i.product_ID = p.product_id
@@ -510,30 +538,30 @@ $arr = $stm->fetchAll();
                         INNER JOIN productimage AS pi ON i.product_id = pi.product_id
                         WHERE i.order_id = ? AND pi.sequence = "head"
                         ');
-                        $stm->execute([$_SESSION['ordersId']]);
-                        $orderItems = $stm->fetchAll();
-                        ?>
-                        <?php if (isset($orderItems)): ?>
-                            <?php foreach ($orderItems as $item): ?>
-                                <tr>
-                                    <td><img class="product-img" src="data:image/jpg;charset=utf8;base64,<?= base64_encode($item->image); ?>" alt="<?= htmlspecialchars($item->name); ?>" /></td>
-                                    <td><?= htmlspecialchars($item->name); ?></td>
-                                    <td><?= htmlspecialchars($item->QTY); ?></td>
-                                    <td><?= number_format($item->TOTALPRICE, 2); ?></td>
-                                </tr>
-                            <?php endforeach; ?>
-                        <?php endif; ?>
-                    </tbody>
-                </table>
-                <div class="order-summary">
+                            $stm->execute([$_SESSION['ordersId']]);
+                            $orderItems = $stm->fetchAll();
+                            ?>
+                            <?php if (isset($orderItems)): ?>
+                                <?php foreach ($orderItems as $item): ?>
+                                    <tr>
+                                        <td><img class="product-img" src="data:image/jpg;charset=utf8;base64,<?= base64_encode($item->image); ?>" alt="<?= htmlspecialchars($item->name); ?>" /></td>
+                                        <td><?= htmlspecialchars($item->name); ?></td>
+                                        <td><?= htmlspecialchars($item->QTY); ?></td>
+                                        <td><?= number_format($item->TOTALPRICE, 2); ?></td>
+                                    </tr>
+                                <?php endforeach; ?>
+                            <?php endif; ?>
+                        </tbody>
+                    </table>
+                    <div class="order-summary">
                         <p><strong>Order Total</strong> <?= number_format($item->TOTALAMOUNT, 2); ?></p>
                         <p><strong>Payment Method:</strong> <?= htmlspecialchars($item->PAYMENTMETHOD); ?></p>
                     </div>
+                </div>
             </div>
-        </div>
 
-           <!------Review Modal ------>
-           <div id="viewReviewModal" class="order-modal" style="display: none;">
+            <!------Review Modal ------>
+            <div id="viewReviewModal" class="order-modal" style="display: none;">
                 <div class="order-modal-content">
                     <span class="close-btn" onclick="closeViewReviewModal()">&times;</span>
                     <h2>View Review</h2>
@@ -545,7 +573,7 @@ $arr = $stm->fetchAll();
                         ');
                         $stm->execute([$orderNumber]);
                         $r = $stm->fetch();
-                             ?>
+                        ?>
                         <textarea
                             name="reviewviewDescription"
                             id="viewdes"
@@ -587,8 +615,8 @@ $arr = $stm->fetchAll();
         }
 
 
-     // Show the modal when order data is available
-     <?php if (!empty($_SESSION['ordersId'])): ?>
+        // Show the modal when order data is available
+        <?php if (!empty($_SESSION['ordersId'])): ?>
             document.getElementById('orderDetailsModal').style.display = 'flex';
         <?php endif; ?>
 

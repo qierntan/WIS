@@ -35,8 +35,6 @@ if (is_post()) {
     if (isset($_POST['orderDetailsNumber'])) {
         $orderNumber = $_POST['orderDetailsNumber'];
         $_SESSION['ordersId'] = $orderNumber;
-    } else {
-        echo "Order details number not provided.";
     }
 
     if (post('cancel')) {
