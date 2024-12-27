@@ -6,12 +6,34 @@ if (!isset($_SESSION['admin']) || !isset($_SESSION['admin']['ROLE'])) {
     header("Location: adminLogin.php");
     exit();
 }
-$manageAdmin = "active";
 
+$manageAdmin = "active";
 $adminName = $_SESSION['admin']['NAME'];
 $adminRole = $_SESSION['admin']['ROLE']; // Ensure role is set
 
 include('../_base.php'); // Adjust the path accordingly
+
+// Default sorting options
+$sortColumn = isset($_GET['sortColumn']) ? $_GET['sortColumn'] : 'ADMIN_ID';
+$sortOrder = isset($_GET['sortOrder']) && $_GET['sortOrder'] == 'desc' ? 'desc' : 'asc';
+
+// Pagination variables
+$recordsPerPage = 5;
+$currentPage = isset($_GET['page']) ? (int)$_GET['page'] : 1;
+$offset = ($currentPage - 1) * $recordsPerPage;
+
+// Fetch the total number of admins to calculate total pages
+$stmt = $db->prepare("SELECT COUNT(*) FROM ADMIN");
+$stmt->execute();
+$totalRecords = $stmt->fetchColumn();
+$totalPages = ceil($totalRecords / $recordsPerPage);
+
+// Fetch admins with LIMIT and OFFSET
+$stmt = $db->prepare("SELECT * FROM ADMIN ORDER BY $sortColumn $sortOrder LIMIT :limit OFFSET :offset");
+$stmt->bindParam(':limit', $recordsPerPage, PDO::PARAM_INT);
+$stmt->bindParam(':offset', $offset, PDO::PARAM_INT);
+$stmt->execute();
+$admins = $stmt->fetchAll(PDO::FETCH_OBJ);
 
 // Handling form submissions for Add and Edit actions
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -35,10 +57,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $name = htmlspecialchars($_POST['adminName']);
                 $role = "Admin";  // Default role set to Admin
                 $password = sha1("Admin12345");
-                $salary = 3500; 
+                $salary = 3500;
                 $joinDate = date("Y-m-d");
 
-                // Insert into database (example query, adjust based on your DB structure)
+                // Insert into database
                 $stmt = $db->prepare("INSERT INTO ADMIN (ADMIN_ID, NAME, EMAIL, ROLE, PASSWORD, SALARY, JOINDATE) VALUES (?, ?, ?, ?, ?, ?, ?)");
                 $stmt->execute([$adminId, $name, $email, $role, $password, $salary, $joinDate]);
 
@@ -69,19 +91,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-// Fetch all admins and superadmins from the database
-$admins = $db->query("SELECT * FROM ADMIN")->fetchAll();
 ?>
 
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="../css/manageAdmin.css">
 </head>
-
 <body>
     <?php include('sideBar.php'); ?>
 
@@ -102,31 +120,46 @@ $admins = $db->query("SELECT * FROM ADMIN")->fetchAll();
         <table>
             <thead>
                 <tr>
-                    <th>ADMIN ID</th>
+                    <th>
+                        <a href="?sortColumn=ADMIN_ID&sortOrder=<?php echo $sortOrder == 'asc' ? 'desc' : 'asc'; ?>" style="color:black;">
+                            ADMIN ID
+                            <?php echo $sortColumn == 'ADMIN_ID' ? ($sortOrder == 'asc' ? '▲' : '▼') : ''; ?>
+                        </a>
+                    </th>
                     <th>NAME</th>
                     <th>EMAIL</th>
                     <th>ROLE</th>
-                    <th>ACTION</th> <!-- New Action column -->
+                    <th>ACTION</th>
                 </tr>
             </thead>
             <tbody>
                 <?php foreach ($admins as $admin): ?>
                     <tr>
-                        <td><?php echo encode($admin->ADMIN_ID); ?></td>
-                        <td><?php echo encode($admin->NAME); ?></td>
-                        <td><?php echo encode($admin->EMAIL); ?></td>
-                        <td><?php echo encode($admin->ROLE); ?></td>
+                        <td><?php echo htmlspecialchars($admin->ADMIN_ID); ?></td>
+                        <td><?php echo htmlspecialchars($admin->NAME); ?></td>
+                        <td><?php echo htmlspecialchars($admin->EMAIL); ?></td>
+                        <td><?php echo htmlspecialchars($admin->ROLE); ?></td>
                         <td class="action-buttons">
-                            <!-- Action buttons for each admin -->
-                            <button class="edit"
-                                onclick="openEditModal('<?php echo $admin->ADMIN_ID; ?>', '<?php echo $admin->NAME; ?>', '<?php echo $admin->EMAIL; ?>', '<?php echo $admin->ROLE; ?>')">Edit</button>
-                            <button class="delete"
-                                onclick="confirmDelete('<?php echo $admin->ADMIN_ID; ?>')">Delete</button>
+                            <button class="edit" onclick="openEditModal('<?php echo $admin->ADMIN_ID; ?>', '<?php echo htmlspecialchars($admin->NAME); ?>', '<?php echo htmlspecialchars($admin->EMAIL); ?>')">Edit</button>
+                            <button class="delete" onclick="confirmDelete('<?php echo $admin->ADMIN_ID; ?>')">Delete</button>
                         </td>
                     </tr>
                 <?php endforeach; ?>
             </tbody>
         </table>
+
+        <!-- Pagination Controls -->
+        <div class="pagination">
+            <?php if ($currentPage > 1): ?>
+                <a href="?page=<?php echo $currentPage - 1; ?>&sortColumn=<?php echo $sortColumn; ?>&sortOrder=<?php echo $sortOrder; ?>">Previous</a>
+            <?php endif; ?>
+            <?php for ($i = 1; $i <= $totalPages; $i++): ?>
+                <a href="?page=<?php echo $i; ?>&sortColumn=<?php echo $sortColumn; ?>&sortOrder=<?php echo $sortOrder; ?>" <?php echo ($i == $currentPage) ? 'class="active"' : ''; ?>><?php echo $i; ?></a>
+            <?php endfor; ?>
+            <?php if ($currentPage < $totalPages): ?>
+                <a href="?page=<?php echo $currentPage + 1; ?>&sortColumn=<?php echo $sortColumn; ?>&sortOrder=<?php echo $sortOrder; ?>">Next</a>
+            <?php endif; ?>
+        </div>
     </div>
 
     <!-- Modal for adding admin -->
@@ -139,7 +172,7 @@ $admins = $db->query("SELECT * FROM ADMIN")->fetchAll();
                 <input type="text" id="adminName" name="adminName" required><br>
                 <label for="adminEmail" style="font-weight: bold;">Email:</label>
                 <input type="email" id="adminEmail" name="adminEmail" required><br>
-                <input type="hidden" name="adminRole" value="Admin"> <!-- Default role set to Admin -->
+                <input type="hidden" name="adminRole" value="Admin">
                 <input type="submit" value="Add Admin" class="submit-button">
                 <button type="button" onclick="closeAddModal()" class="cancel-button">Cancel</button>
             </form>
@@ -180,7 +213,6 @@ $admins = $db->query("SELECT * FROM ADMIN")->fetchAll();
     </div>
 
     <script>
-        // Modal functionality
         function openAddModal() {
             document.getElementById('addAdminModal').style.display = "block";
         }
@@ -189,19 +221,17 @@ $admins = $db->query("SELECT * FROM ADMIN")->fetchAll();
             document.getElementById('addAdminModal').style.display = "none";
         }
 
-        function openEditModal(adminId, adminName, adminEmail, adminRole) {
+        function openEditModal(adminId, adminName, adminEmail) {
             document.getElementById('editAdminModal').style.display = "block";
             document.getElementById('editAdminId').value = adminId;
             document.getElementById('editAdminName').value = adminName;
             document.getElementById('editAdminEmail').value = adminEmail;
-            document.getElementById('editAdminRole').value = adminRole;
         }
 
         function closeEditModal() {
             document.getElementById('editAdminModal').style.display = "none";
         }
 
-        // Delete confirmation
         function confirmDelete(adminId) {
             document.getElementById('deleteAdminModal').style.display = "block";
             document.getElementById('deleteAdminId').value = adminId;
@@ -212,5 +242,4 @@ $admins = $db->query("SELECT * FROM ADMIN")->fetchAll();
         }
     </script>
 </body>
-
 </html>

@@ -1,5 +1,5 @@
 body {
-  font-family: 'Poppins', sans-serif;
+  font-family: "Poppins", sans-serif;
 }
 
 /* Content area */
@@ -151,4 +151,39 @@ select {
 .error-message {
   color: red;
   margin-top: 10px;
+}
+
+/* Pagination Styling */
+.pagination {
+  display: flex;
+  justify-content: center;
+  margin-top: 50px;
+}
+
+.pagination a,
+.pagination span {
+  margin: 0 5px;
+  padding: 5px 10px;
+  text-decoration: none;
+  color: #000;
+  border: 1px solid #ddd;
+}
+
+.pagination a:hover {
+  background-color: #ddd;
+}
+
+.pagination span {
+  background-color: #f1f1f1;
+  border: 1px solid #ccc;
+}
+
+.pagination a.active {
+  background-color: #ddd;
+  border: 1px solid #ddd;
+}
+
+.pagination a:focus {
+  outline: none;
+  box-shadow: 0 0 8px #ddd;
 }

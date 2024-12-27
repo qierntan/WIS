@@ -23,7 +23,7 @@ $adminRole = $_SESSION['admin']['ROLE'];
     <link rel="stylesheet" href="../css/sideBar.css">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&display=swap" rel="stylesheet">
     <link href='https://unpkg.com/boxicons@2.0.9/css/boxicons.min.css' rel='stylesheet'>
-    <title>Side Bar Page</title>
+    <title>Admin</title>
 </head>
 
 <body>
