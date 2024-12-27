@@ -3,51 +3,71 @@
 $_title = 'Index';
 include '../_head.php';
 
-if(is_post()){
+if (is_post()) {
     if (!isset($_SESSION['member']['MEMBER_ID'])) {
         // Redirect to login if user is not logged in
-        header('Location: login.php');
+        header('Location: ../member/memberLogin.php');
         exit();
     }
 
     $productId = req('productId');
     $memberId = $_SESSION['member']['MEMBER_ID'];
 
+    // Check the stock count
     $stm = $db->prepare('
-        SELECT * FROM cart
-        WHERE member_id = ?
+        SELECT COUNTINSTOCK 
+        FROM product 
+        WHERE PRODUCT_ID = ?
     ');
-    $stm->execute([$memberId]);
-    $r = $stm->fetch();
-    $cartId = $r->CART_ID;
+    $stm->execute([$productId]);
+    $product = $stm->fetch();
 
-    $stm = $db->prepare('
-        SELECT ci.*, c.*
-        FROM cartItem AS ci
-        JOIN cart AS c ON ci.CART_ID = c.CART_ID
-        WHERE ci.PRODUCT_ID = ? AND c.MEMBER_ID = ?
-    ');
-    $stm->execute([$productId, $memberId]);
-    $result = $stm->fetch();
+    if ($product && $product->COUNTINSTOCK > 0) {
+        $stm = $db->prepare('
+            SELECT * FROM cart
+            WHERE member_id = ?
+        ');
+        $stm->execute([$memberId]);
+        $r = $stm->fetch();
+        $cartId = $r->CART_ID;
 
-    if($result){
-        $newQty = $result->QUANTITY+1;
         $stm = $db->prepare('
-            UPDATE cartitem 
-            SET quantity = ?
-            WHERE product_id = ?
+            SELECT ci.*, c.*
+            FROM cartItem AS ci
+            JOIN cart AS c ON ci.CART_ID = c.CART_ID
+            WHERE ci.PRODUCT_ID = ? AND c.MEMBER_ID = ?
         ');
-        $stm->execute([$newQty, $productId]);
-    }else{
-        $cartItemId = 'CI' . rand(1000, 9999);
-        $stm = $db->prepare('
-            INSERT INTO cartitem (CARTITEM_ID, CART_ID, PRODUCT_ID, QUANTITY) VALUES (?, ?, ?, ?) 
-        ');
-        $stm->execute([$cartItemId, $cartId, $productId, 1]);
+        $stm->execute([$productId, $memberId]);
+        $result = $stm->fetch();
+
+        if ($result) {
+            $newQty = $result->QUANTITY + 1;
+            if ($newQty <= $product->COUNTINSTOCK) {
+                $stm = $db->prepare('
+                    UPDATE cartitem 
+                    SET quantity = ?
+                    WHERE product_id = ?
+                ');
+                $stm->execute([$newQty, $productId]);
+            } else {
+                $_SESSION['add_to_cart_error'] = 'Product stock is maxed out.';
+            }
+        } else {
+            $cartItemId = 'CI' . rand(1000, 9999);
+            $stm = $db->prepare('
+                INSERT INTO cartitem (CARTITEM_ID, CART_ID, PRODUCT_ID, QUANTITY) VALUES (?, ?, ?, ?) 
+            ');
+            $stm->execute([$cartItemId, $cartId, $productId, 1]);
+        }
+
+        // Set session variable to indicate success
+        $_SESSION['add_to_cart_success'] = true;
+    } else {
+        $_SESSION['add_to_cart_error'] = 'Product is out of stock.';
     }
-    redirect();
-} 
 
+    redirect();
+}
 
 // Retrieve search and filter input
 $name = isset($_GET['name']) ? trim($_GET['name']) : ''; // Search by name
@@ -115,12 +135,21 @@ $_SESSION['productList'] = $productList;
 
 <body>
 
-    <!-- Show error message if login fails -->
-    <?php if (isset($addError)): ?>
-            <script>
-                swal("Error", "<?= $addError; ?>", "error");
-            </script>
-        <?php endif; ?>
+    <!-- Show success message if product added to cart -->
+    <?php if (isset($_SESSION['add_to_cart_success'])): ?>
+        <script>
+            swal("Success", "Product added to cart successfully!", "success");
+        </script>
+        <?php unset($_SESSION['add_to_cart_success']); // Unset the session variable after displaying the message ?>
+    <?php endif; ?>
+
+    <!-- Show error message if product cannot be added to cart -->
+    <?php if (isset($_SESSION['add_to_cart_error'])): ?>
+        <script>
+            swal("Error", "<?= htmlspecialchars($_SESSION['add_to_cart_error']) ?>", "error");
+        </script>
+        <?php unset($_SESSION['add_to_cart_error']); // Unset the session variable after displaying the message ?>
+    <?php endif; ?>
 
     <h1>All Products</h1>
     <div class="container">
