@@ -14,18 +14,18 @@ if (is_post()) {
     $password = req('password');
     $confirm = req('confirm');
 
+    $passwordRegex = "/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,}$/";
+    
     // Validate: password
     if ($password == '') {
         $_err['password'] = 'Required';
-    } else if (strlen($password) < 5 || strlen($password) > 100) {
-        $_err['password'] = 'Between 5-100 characters';
+    } else if (!preg_match($passwordRegex, $password)) {
+        $_err['password'] = 'Password must be at least 8 characters, including uppercase, lowercase, a number, and a special character';
     }
 
     // Validate: confirm
     if ($confirm == '') {
         $_err['confirm'] = 'Required';
-    } else if (strlen($confirm) < 5 || strlen($confirm) > 100) {
-        $_err['confirm'] = 'Between 5-100 characters';
     } else if ($confirm != $password) {
         $_err['confirm'] = 'Passwords do not match';
     }
