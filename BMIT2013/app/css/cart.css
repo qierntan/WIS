@@ -356,3 +356,94 @@ box-shadow: 0 0 5px rgba(94, 138, 117, 0.5);
 .select-all-checkbox input[type="checkbox"]:checked + label::after {
     opacity: 1;
 }
+
+/* Container for Select All and Delete Selected Button */
+.select-all-container {
+    display: flex;
+    padding: 10px 15px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    gap: 10px;
+}
+
+/* Select All Checkbox Styling */
+.select-all-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.select-all-checkbox input[type="checkbox"] {
+    display: none; /* Hide the native checkbox */
+}
+
+.select-all-checkbox input[type="checkbox"] + label {
+    position: relative;
+    display: flex;
+    align-items: center;
+    padding-left: 30px;
+    font-size: 16px;
+    font-weight: 500;
+    color: #333;
+    cursor: pointer;
+    transition: color 0.3s ease;
+}
+
+.select-all-checkbox input[type="checkbox"] + label::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 20px;
+    height: 20px;
+    border: 2px solid #4A7560;
+    border-radius: 4px;
+    transition: background 0.3s ease, border-color 0.3s ease;
+}
+
+.select-all-checkbox input[type="checkbox"] + label::after {
+    content: '';
+    position: absolute;
+    left: 7px;
+    top: 10px;
+    transform: translateY(-50%) rotate(45deg);
+    width: 8px;
+    height: 14px;
+    border: solid #fff;
+    border-width: 0 2px 2px 0;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+.select-all-checkbox input[type="checkbox"]:checked + label::before {
+    background: #5E8A75;
+}
+
+.select-all-checkbox input[type="checkbox"]:checked + label::after {
+    opacity: 1;
+}
+
+/* Delete Selected Button Styling */
+.delete-selected .delete-btn {
+    background-color: #dc3545; /* Red */
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: background-color 0.3s, transform 0.2s;
+    margin-top: 5px;;
+}
+
+.delete-selected .delete-btn:hover {
+    background-color: #b02a37; /* Darker red */
+    transform: scale(1.05);
+}
+
+.delete-selected .delete-btn:disabled {
+    background-color: #e9ecef; /* Light gray */
+    color: #6c757d;
+    cursor: not-allowed;
+}

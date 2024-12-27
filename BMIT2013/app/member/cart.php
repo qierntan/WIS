@@ -14,6 +14,15 @@ $member = $stm->fetch();
 
 <?php
 if (is_post()) {
+    if (isset($_POST['deleteSelected'])) {
+        $selectedCartItems = $_POST['cartChkBox'] ?? [];
+        if (!empty($selectedCartItems)) {
+            $placeholders = implode(',', array_fill(0, count($selectedCartItems), '?'));
+            $stm = $db->prepare("DELETE FROM cartitem WHERE cartitem_id IN ($placeholders)");
+            $stm->execute($selectedCartItems);
+            redirect();
+        }
+    }
     $selectedCart = $_POST['cartChkBox'] ?? [];
     if (!empty($selectedCart)) {
         $_SESSION['chk-carts'] = $selectedCart;
@@ -94,11 +103,19 @@ ob_end_flush();
         </form>
 
         <form id="cartForm" method="post">
-            <!-- select all check -->
-            <div class="select-all-checkbox">
-                <input type="checkbox" id="selectAllCheckbox" onchange="toggleSelectAll()">
-                <label for="selectAllCheckbox">Select All</label>
-            </div>
+        <div class="select-all-container">
+    <!-- Select All Check -->
+    <div class="select-all-checkbox">
+        <input type="checkbox" id="selectAllCheckbox" onchange="toggleSelectAll()">
+        <label for="selectAllCheckbox">Select All (<span id="totalItemsCount">0</span>)</label>
+    </div>
+
+    <!-- Delete Selected Button -->
+    <div class="delete-selected">
+        <button type="submit" name="deleteSelected" class="delete-btn">Delete</button>
+    </div>
+</div>
+
 
             <table>
                 <thead>
@@ -217,7 +234,7 @@ ob_end_flush();
 <?php else:  ?>
     <?php if (isset($_SESSION['searchCart']) && !empty($_SESSION['searchCart'])): ?>
         <tr id="search-wrong">
-            <td colspan="6">No Orders Found</td>
+            <td colspan="6">No cart item found</td>
         </tr>
     <?php else:  ?>
         <!-- Display a message when no products are in the cart -->
@@ -254,6 +271,12 @@ ob_end_flush();
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             var allProductRows = document.querySelectorAll('tbody tr');
+            // Function to update the total number of items in the table
+            function updateTotalItemsCount() {
+                var totalItems = document.querySelectorAll('.product-checkbox').length;
+                totalItemsCount.innerText = totalItems;
+            }
+            updateTotalItemsCount();
 
             allProductRows.forEach(function(row) {
                 calculateProductTotal(row);
@@ -269,25 +292,37 @@ ob_end_flush();
                 }
             }
 
-            var checkboxes = document.querySelectorAll('.product-checkbox');
-            checkboxes.forEach(function(checkbox) {
-                checkbox.addEventListener('change', updateTotalPrice);
-            });
+            const selectAllCheckbox = document.getElementById('selectAllCheckbox');
+            const checkboxes = document.querySelectorAll('.product-checkbox');
 
-            var selectAllCheckbox = document.getElementById('selectAllCheckbox');
+            // Add event listener for "Select All" checkbox
             if (selectAllCheckbox) {
                 selectAllCheckbox.addEventListener('change', toggleSelectAll);
             }
 
+            // Add event listener for individual checkboxes
+            checkboxes.forEach(function(checkbox) {
+                checkbox.addEventListener('change', updateSelectAllState);
+            });
+
             function toggleSelectAll() {
-                var checkboxes = document.querySelectorAll('.product-checkbox');
-                var selectAllCheckbox = document.getElementById('selectAllCheckbox');
+                const isChecked = selectAllCheckbox.checked;
                 checkboxes.forEach(function(checkbox) {
                     if (!checkbox.disabled) {
-                        checkbox.checked = selectAllCheckbox.checked;
+                        checkbox.checked = isChecked;
                     }
                 });
-                updateTotalPrice();
+                updateTotalPrice(); // Update the total price when toggling all
+            }
+
+            function updateSelectAllState() {
+                // Check if all enabled checkboxes are checked
+                const allChecked = Array.from(checkboxes).every(
+                    (checkbox) => checkbox.checked || checkbox.disabled
+                );
+                // Update the "Select All" checkbox state
+                selectAllCheckbox.checked = allChecked;
+                updateTotalPrice(); // Update the total price when toggling individual checkboxes
             }
 
             function updateTotalPrice() {
@@ -310,8 +345,8 @@ ob_end_flush();
                 }
 
             }
-        });
 
+        });
 
         document.addEventListener('DOMContentLoaded', function() {
             var QtyError = document.getElementById("status").value;
@@ -359,6 +394,34 @@ ob_end_flush();
         function confirmDelete(name) {
             return confirm(`Are you sure you want to delete ${name}?`);
         }
+        document.addEventListener('DOMContentLoaded', function() {
+            const deleteSelectedButton = document.querySelector('.delete-selected button');
+
+            if (deleteSelectedButton) {
+                deleteSelectedButton.addEventListener('click', function(event) {
+                    // Find all selected checkboxes
+                    const selectedCheckboxes = document.querySelectorAll('.product-checkbox:checked');
+                    const selectedCount = selectedCheckboxes.length;
+
+                    if (selectedCount === 0) {
+                        // No products selected
+                        alert("Please select at least one product to delete.");
+                        event.preventDefault(); // Prevent form submission
+                    } else {
+                        // Dynamic confirmation alert
+                        // Dynamic confirmation alert
+                        const confirmMessage = selectedCount === 1 ?
+                            `Do you want to remove the ${selectedCount} product?` :
+                            `Do you want to remove the ${selectedCount} products?`;
+                            const confirmDeletion = confirm(confirmMessage);
+                        if (!confirmDeletion) {
+                            // Prevent form submission if the user clicks "Cancel"
+                            event.preventDefault();
+                        }
+                    }
+                });
+            }
+        });
     </script>
 
     <?php include '../_foot.php'; ?>
