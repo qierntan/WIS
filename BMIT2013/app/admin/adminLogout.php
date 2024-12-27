@@ -4,6 +4,6 @@
     session_unset();
     session_destroy();
 
-    header("Location: /adminLogin.php"); 
+    header("Location: /admin/adminLogin.php"); 
     exit();
     ?>

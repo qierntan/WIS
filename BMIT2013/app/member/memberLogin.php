@@ -18,30 +18,51 @@ if (isset($_POST['login'])) {
 
     // Check if the reCAPTCHA was successful
     if ($recaptchaResult->success) {
-        // If reCAPTCHA is verified, proceed with the login check       
-        $query = "SELECT * FROM MEMBER WHERE EMAIL = ? AND STATUS = 'Active'";
+        // Check if the user exists and is active
+        $query = "SELECT * FROM MEMBER WHERE EMAIL = ?";
         $stmt = $db->prepare($query);
         $stmt->execute([$email]);
-
         $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
-        // If user exists and password matches
-        if ($user && sha1($password) === $user['PASSWORD']) {
-            $_SESSION['member'] = $user; // Store session for logged-in user
+        if ($user) {
+            if ($user['STATUS'] === 'Inactive') {
+                $loginError = "Your account is inactive. Please contact support.";
+            } elseif (sha1($password) === $user['PASSWORD']) {
+                // Reset failed attempts on successful login
+                $resetAttemptsQuery = "UPDATE MEMBER SET FAILED_LOGIN_ATTEMPTS = 0 WHERE EMAIL = ?";
+                $resetStmt = $db->prepare($resetAttemptsQuery);
+                $resetStmt->execute([$email]);
 
-            // Set "Remember Me" cookie if checked
-            if (isset($_POST['remember_me']) && $_POST['remember_me'] == 'on') {
-                // Set cookies for email and password
-                setcookie('remember_email', $email, time() + (30 * 24 * 60 * 60), "/");  // Expires in 30 days
-                setcookie('remember_password', $password, time() + (30 * 24 * 60 * 60), "/");  // Expires in 30 days
+                // Set session and redirect
+                $_SESSION['member'] = $user;
+
+                // Set "Remember Me" cookie if checked
+                if (isset($_POST['remember_me']) && $_POST['remember_me'] == 'on') {
+                    setcookie('remember_email', $email, time() + (30 * 24 * 60 * 60), "/");  // Expires in 30 days
+                    setcookie('remember_password', $password, time() + (30 * 24 * 60 * 60), "/");  // Expires in 30 days
+                }
+                header("Location: ../index.php");
+                exit();
+            } else {
+                // Increment failed attempts
+                $incrementAttemptsQuery = "UPDATE MEMBER SET FAILED_LOGIN_ATTEMPTS = FAILED_LOGIN_ATTEMPTS + 1 WHERE EMAIL = ?";
+                $incrementStmt = $db->prepare($incrementAttemptsQuery);
+                $incrementStmt->execute([$email]);
+
+                // Check if failed attempts reached the limit
+                if ($user['FAILED_LOGIN_ATTEMPTS'] + 1 >= 3) {
+                    $deactivateQuery = "UPDATE MEMBER SET STATUS = 'Inactive' WHERE EMAIL = ?";
+                    $deactivateStmt = $db->prepare($deactivateQuery);
+                    $deactivateStmt->execute([$email]);
+                    $loginError = "Your account has been deactivated due to too many failed login attempts.";
+                } else {
+                    $loginError = "Invalid email or password.";
+                }
             }
-            header("Location: ../index.php");
-            exit();
         } else {
             $loginError = "Invalid email or password.";
         }
     } else {
-        // If reCAPTCHA failed
         $loginError = "Please verify that you are not a robot.";
     }
 }

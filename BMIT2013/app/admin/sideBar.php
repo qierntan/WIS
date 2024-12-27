@@ -10,6 +10,7 @@ if (!isset($_SESSION['admin'])) {
 }
 
 $adminName = $_SESSION['admin']['NAME'];
+$adminRole = $_SESSION['admin']['ROLE'];
 ?>
 
 <!DOCTYPE html>
@@ -37,19 +38,14 @@ $adminName = $_SESSION['admin']['NAME'];
                     <span class="text">Dashboard</span>
                 </a>
             </li>
-            <!-- <li class="?">
-                    <a id="staff-dashboard-link" href="" onclick="navigateToStaffDashBoard()">
-                        <i class='bx bxs-dashboard'></i>
-                        <span class="text">Dashboard</span>
-                    </a>
-                </li> -->
-
+            <?php if ($adminRole === 'Superadmin') : ?>
             <li class="<?= $manageAdmin ?>">
                 <a id="manage-admin-link" href="manageAdmin.php">
                     <i class='bx bxs-user-circle'></i>
                     <span class="text">Manage Admin</span>
                 </a>
             </li>
+            <?php endif; ?>
 
             <li class="?">
                 <a id="manage-member-link" href="hehe.php">
@@ -62,13 +58,6 @@ $adminName = $_SESSION['admin']['NAME'];
                 <a id="manage-order-status-link" href="manageOrder.php">
                     <i class='bx bxs-shopping-bag-alt'></i>
                     <span class="text">Manage Order</span>
-                </a>
-            </li>
-
-            <li class="?">
-                <a id="manage-staff-link" href="#">
-                    <i class='bx bxs-user-circle'></i>
-                    <span class="text">Manage Staff</span>
                 </a>
             </li>
 
@@ -99,7 +88,7 @@ $adminName = $_SESSION['admin']['NAME'];
         <ul class="side-menu">
             <!-- <li>
                     <a href="#" class="profile" id="profile-link">
-                        <img src="data:image/jpg;base64,${staff.image}" alt="" class="profile-img" style="margin-right: 10px; margin-left: 8px;">
+                        <img src="data:image/jpg;base64,${admin.image}" alt="" class="profile-img" style="margin-right: 10px; margin-left: 8px;">
                         <span class="text">Profile</span>
                     </a>
                 </li> -->
@@ -112,7 +101,7 @@ $adminName = $_SESSION['admin']['NAME'];
                     </li> -->
 
             <li>
-                <a href="adminLogin.php" class="logout" id="logout-link">
+                <a href="adminLogout.php" class="logout" id="logout-link">
                     <i class='bx bxs-log-out-circle'></i>
                     <span class="text">Logout</span>
                 </a>
