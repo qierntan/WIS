@@ -10,6 +10,14 @@ $stm = $db->prepare('SELECT * FROM product p JOIN productimage pi ON p.PRODUCT_I
 $stm->execute();
 $productListt = $stm->fetchAll(PDO::FETCH_ASSOC);
 
+// Fetch product images grouped by product ID
+$productImages = [];
+$stm = $db->prepare('SELECT * FROM productimage');
+$stm->execute();
+foreach ($stm->fetchAll(PDO::FETCH_ASSOC) as $image) {
+    $productImages[$image['PRODUCT_ID']][] = $image;
+}
+
 // Fetch head images
 $stm = $db->prepare('SELECT * FROM productimage pi JOIN product p ON pi.PRODUCT_ID = p.PRODUCT_ID WHERE pi.SEQUENCE = "head"');
 $stm->execute();
@@ -20,7 +28,7 @@ $stm = $db->prepare('SELECT * FROM productimage pi JOIN product p ON pi.PRODUCT_
 $stm->execute();
 $continueImage = $stm->fetchAll(PDO::FETCH_ASSOC);
 
-// Handle form submissions
+// Handle add form submissions
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'add') {
     $productName = $_POST['name'] ?? '';
     $price = $_POST['price'] ?? 0;
@@ -38,7 +46,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         $_SESSION['ProductMessage'] = 'Price or Count In Stock need to be greater than 1.';
     } else {
         try {
-            $productId = 'P' . rand(000, 999);
+            $productId = 'P' . sprintf('%03d', rand(000, 999));
             // Insert product into the database
             $stm = $db->prepare('INSERT INTO product (PRODUCT_ID, NAME, PRICE, DESCRIPTION, COUNTINSTOCK, PRODTYPE) VALUES (?, ?, ?, ?, ?, ?)');
             $stm->execute([$productId, $productName, $price, $description, $countInStock, $prodType]);
@@ -46,7 +54,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             // Insert head image
             if ($headImage && $headImage['error'] === 0) {
                 $headImageData = file_get_contents($headImage['tmp_name']);
-                $imageId = 'PI' . rand(000, 999);
+                $imageId = 'PI' . sprintf('%03d', rand(000, 999));
                 $stm = $db->prepare('INSERT INTO productimage (IMAGE_ID, PRODUCT_ID, IMAGE, SEQUENCE) VALUES (?, ?, ?, "head")');
                 $stm->execute([$imageId, $productId, $headImageData]);
             }
@@ -55,7 +63,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             foreach ($continueImages as $index => $continueImage) {
                 if ($continueImage && $continueImage['error'] === 0) {
                     $imageData = file_get_contents($continueImage['tmp_name']);
-                    $imageId = 'PI' . rand(000, 999);
+                    $imageId = 'PI' . sprintf('%03d', rand(000, 999));
                     $stm = $db->prepare('INSERT INTO productimage (IMAGE_ID, PRODUCT_ID, IMAGE, SEQUENCE) VALUES (?, ?, ?, "continue")');
                     $stm->execute([$imageId, $productId, $imageData]);
                 }
@@ -64,9 +72,58 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             $_SESSION['ProductMessage'] = 'Product added successfully';
         } catch (Exception $e) {
             $_SESSION['ProductMessage'] = 'Error adding product: ' . $e->getMessage();
-            if($e->errorInfo[1] == 1062){
+            if($e instanceof PDOException && $e->errorInfo[1] == 1062){
                 $_SESSION['ProductMessage'] = 'Product ID already exists';
             }
+        }
+    }
+    redirect();
+    exit;
+}
+
+// Handle update form submissions
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'update') {
+    $productId = $_POST['Id'] ?? '';
+    $productName = $_POST['name'] ?? '';
+    $price = $_POST['price'] ?? 0;
+    $description = $_POST['description'] ?? '';
+    $countInStock = $_POST['countInStock'] ?? 0;
+    $prodType = $_POST['prodType'] ?? '';
+
+    // Handle uploaded images
+    $headImage = $_FILES['headImage'] ?? null;
+    $continueImages = [$_FILES['contImage1'] ?? null, $_FILES['contImage2'] ?? null, $_FILES['contImage3'] ?? null];
+
+    if (empty($productName) || empty($description)) {
+        $_SESSION['ProductMessage'] = 'Product name or Description are required.';
+    } elseif ($price <= 0 || $countInStock <= 0) {
+        $_SESSION['ProductMessage'] = 'Price or Count In Stock need to be greater than 1.';
+    } else {
+        try {
+            // Update product in the database
+            $stm = $db->prepare('UPDATE product SET NAME = ?, PRICE = ?, DESCRIPTION = ?, COUNTINSTOCK = ?, PRODTYPE = ? WHERE PRODUCT_ID = ?');
+            $stm->execute([$productName, $price, $description, $countInStock, $prodType, $productId]);
+
+            // Update head image
+            if ($headImage && $headImage['error'] === 0) {
+                $headImageData = file_get_contents($headImage['tmp_name']);
+                $stm = $db->prepare('UPDATE productimage SET IMAGE = ? WHERE PRODUCT_ID = ? AND SEQUENCE = "head"');
+                $stm->execute([$headImageData, $productId]);
+            }
+
+            // Update continue images
+            foreach ($continueImages as $index => $continueImage) {
+                if ($continueImage && $continueImage['error'] === 0) {
+                    $imageData = file_get_contents($continueImage['tmp_name']);
+                    $sequence = 'continue' . ($index + 1);
+                    $stm = $db->prepare('UPDATE productimage SET IMAGE = ? WHERE PRODUCT_ID = ? AND SEQUENCE = ?');
+                    $stm->execute([$imageData, $productId, $sequence]);
+                }
+            }
+
+            $_SESSION['ProductMessage'] = 'Product updated successfully';
+        } catch (Exception $e) {
+            $_SESSION['ProductMessage'] = 'Error updating product: ' . $e->getMessage();
         }
     }
     redirect();
@@ -175,7 +232,7 @@ ob_end_flush();
             <label for="productName">Product Name:</label>
             <input type="text" id="name" name="name" required><br>
             <label for="imageUrl">Head Image:</label>
-            <input type="file" id="headImage" name="headImage"><br>
+            <input type="file" id="headImage" name="headImage" required><br>
             <label for="imageUrl">Continue Image 1 :</label>
             <input type="file" id="continueImage" name="contImage1">
             <label for="imageUrl">Continue Image 2 :</label>
@@ -215,14 +272,16 @@ ob_end_flush();
             <input type="number" step="0.01" id="productPrice" name="price">
             <label for="description">Description :</label>
             <input type="text" id="prodDescription" name="description">
+            <div id="currentImages" class="current-images-container">
+            </div>
             <label for="newImage">Change Head Image:</label>
-            <input type="file" id="newHImage" name="productImage">
-            <label for="newCImage">Change Continue Image:</label>
-            <input type="file" id="newCImage" name="productImage">
-            <label for="newCImage">Change Continue Image:</label>
-            <input type="file" id="newCImage" name="productImage">
-            <label for="newCImage">Change Continue Image:</label>
-            <input type="file" id="newCImage" name="productImage">
+            <input type="file" id="newHImage" name="headImage">
+            <label for="newCImage">Change Continue Image 1:</label>
+            <input type="file" id="newCImage1" name="contImage1">
+            <label for="newCImage">Change Continue Image 2:</label>
+            <input type="file" id="newCImage2" name="contImage2">
+            <label for="newCImage">Change Continue Image 3:</label>
+            <input type="file" id="newCImage3" name="contImage3">
             <label for="productCountInStock">Count In Stock :</label>
             <input type="number" id="countInStock" name="countInStock">
             <label for="prodType">Product Type :</label>
@@ -252,10 +311,12 @@ function showEditForm(prodId, prodName, prodPrice, prodDescription, countInStock
     var modal = document.getElementById('updateModal');
     var form = document.getElementById('updateForm');
     modal.style.display = "block";
-    form.elements['productId'].value = prodId;
-    form.elements['productName'].value = prodName;
-    form.elements['productPrice'].value = prodPrice;
-    form.elements['prodDescription'].value = prodDescription;
+    
+    // Populate the form fields
+    form.elements['Id'].value = prodId;
+    form.elements['name'].value = prodName;
+    form.elements['price'].value = prodPrice;
+    form.elements['description'].value = prodDescription;
     form.elements['countInStock'].value = countInStock;
     form.elements['prodType'].value = prodType;
 }
