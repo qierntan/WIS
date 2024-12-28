@@ -89,6 +89,7 @@ $offset = ($page - 1) * $rowsPerPage;
 $query = "SELECT o.*, m.name FROM orders AS o ";
 $query .= "JOIN member AS m ON o.MEMBER_ID = m.member_id ";
 $query .= "WHERE 1=1";
+$query .= " AND o.STATUS != 'Deleted'";
 
 // Initialize the $params array
 $params = [];
@@ -140,6 +141,7 @@ $arr = $stm->fetchAll();
 // Count total rows for pagination
 $totalQuery = "SELECT COUNT(*) FROM orders AS o JOIN member AS m ON o.MEMBER_ID = m.member_id WHERE 1=1";
 $totalQuery .= " AND o.MEMBER_ID = ?";
+$totalQuery .= " AND o.STATUS != 'Deleted'";
 $totalParams = [$memberId];
 if (!empty($_SESSION['searchOrder'])) {
     $totalQuery .= " AND (o.ORDER_ID LIKE ? OR m.name LIKE ?)";
