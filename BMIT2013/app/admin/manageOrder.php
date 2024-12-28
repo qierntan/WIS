@@ -9,6 +9,28 @@ include 'sideBar.php';
 
 $_SESSION['ordersId'] = [];
 if (is_post()) {
+    if (isset($_POST['deleteSelected'])) {
+        $selectedOrder = $_POST['orderChkBox'] ?? [];
+        if (!empty($selectedOrder)) {
+            $placeholders = implode(',', array_fill(0, count($selectedOrder), '?'));
+            $stm = $db->prepare("
+            UPDATE orders
+            SET STATUS = 'Deleted'
+            WHERE order_id IN ($placeholders)");
+            $stm->execute($selectedOrder);
+            redirect();
+        }
+    }
+
+    if (req('deleteId') != null) {
+        $orderId = req('deleteId');
+        $stm = $db->prepare('
+        UPDATE orders 
+        SET STATUS = "Deleted"
+        WHERE order_id = ?');
+        $stm->execute([$orderId]);
+        redirect();
+    }
     if (post('orderID_ReviewStatus')) {
         $orderNumber = req('orderID_ReviewStatus');
         if (post('viewReview')) {
@@ -183,7 +205,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'GET') {
 $query = "SELECT o.*, m.name, r.reviewstatus FROM orders AS o ";
 $query .= "JOIN member AS m ON o.MEMBER_ID = m.member_id ";
 $query .= "LEFT JOIN (SELECT order_id, MAX(REVIEWSTATUS) as reviewstatus FROM review GROUP BY order_id) AS r ON o.ORDER_ID = r.order_id ";
-$query .= "WHERE 1";
+$query .= "WHERE 1 AND o.STATUS != 'Deleted'";
 
 $params = [];
 
@@ -337,12 +359,26 @@ $arr = $stm->fetchAll();
                 </form>
             </div>
 
+            <form method="POST">
+
+            <div class="select-all-container">
+                <!-- Select All Check -->
+                <div class="select-all-checkbox">
+                    <input type="checkbox" id="selectAllCheckbox" onchange="toggleSelectAll()">
+                    <label for="selectAllCheckbox">Select All (<span id="totalItemsCount">0</span>)</label>
+                </div>
+                    <!-- Delete Selected Button -->
+                    <div class="delete-selected">
+                        <button type="submit" name="deleteSelected" class="delete-btn">Delete</button>
+                    </div>
+            </div>
+
             <!-- Table Displaying Orders -->
             <div class="table-data">
                 <table id="orderTable">
-
                     <thead>
                         <tr>
+                            <th>Select</th>
                             <th>ORDER NUMBER</th>
                             <th>MEMBER NAME</th>
                             <th>
@@ -377,6 +413,7 @@ $arr = $stm->fetchAll();
                                 <th>CANCEL ORDER STATUS</th>
                                 <th>COURIER SERVICE</th>
                                 <th>REVIEW STATUS</th>
+                                <th>Action</th>
                             <?php endif; ?>
                         </tr>
                     </thead>
@@ -392,6 +429,14 @@ $arr = $stm->fetchAll();
                                 $date = $dateObj->format('Y-m-d');
                                 ?>
                                 <tr>
+                                    <!-- Checkbox for selecting the product -->
+                        <td>
+                            <label class="custom-checkbox">
+                                <input type="checkbox" class="product-checkbox" name="orderChkBox[]" value="<?= htmlspecialchars($i->ORDER_ID); ?>">
+                                <span class="checkmark"></span>
+                            </label>
+                        </td>
+                                    </form>
                                     <td class="order-number">
                                         <form method="POST">
                                             <input type="hidden" name="orderNumber" value="<?= htmlspecialchars($i->ORDER_ID); ?>" />
@@ -480,6 +525,14 @@ $arr = $stm->fetchAll();
                                         <td><?= $i->CANCELSTATUS ? htmlspecialchars($i->CANCELSTATUS) : '-'; ?></td>
                                         <td><?= $i->COURIERSERVICE ? htmlspecialchars($i->COURIERSERVICE) : '-'; ?></td>
                                         <td><?= $r && $r->REVIEWSTATUS ? htmlspecialchars($r->REVIEWSTATUS) : '-'; ?></td>
+                                        <!-- Delete button -->
+                                        <td>
+                                            <form method="POST" style="display:inline;" onsubmit="return confirmDelete('<?= $i->ORDER_ID ?>');">
+                                                <input type="hidden" name="deleteId" value="<?= $i->ORDER_ID ?>">
+                                                <button type="submit" class="delete-btn">Delete</button>
+                                            </form>
+
+                                        </td>
                                     <?php endif; ?>
                                 </tr>
                             <?php endforeach; ?>
@@ -596,6 +649,77 @@ $arr = $stm->fetchAll();
     </section>
 
     <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Function to update the total number of items in the table
+            function updateTotalItemsCount() {
+                var totalItems = document.querySelectorAll('.product-checkbox').length;
+                totalItemsCount.innerText = totalItems;
+            }
+            updateTotalItemsCount();
+
+            const selectAllCheckbox = document.getElementById('selectAllCheckbox');
+            const checkboxes = document.querySelectorAll('.product-checkbox');
+            // Add event listener for "Select All" checkbox
+            if (selectAllCheckbox) {
+                selectAllCheckbox.addEventListener('change', toggleSelectAll);
+            }
+
+            // Add event listener for individual checkboxes
+            checkboxes.forEach(function(checkbox) {
+                checkbox.addEventListener('change', updateSelectAllState);
+            });
+
+            function toggleSelectAll() {
+                const isChecked = selectAllCheckbox.checked;
+                checkboxes.forEach(function(checkbox) {
+                    if (!checkbox.disabled) {
+                        checkbox.checked = isChecked;
+                    }
+                });
+            }
+
+            function updateSelectAllState() {
+                // Check if all enabled checkboxes are checked
+                const allChecked = Array.from(checkboxes).every(
+                    (checkbox) => checkbox.checked || checkbox.disabled
+                );
+                // Update the "Select All" checkbox state
+                selectAllCheckbox.checked = allChecked;
+            }
+        });
+
+        function confirmDelete(orderID) {
+            return confirm(`Are you sure you want to delete Order Id: ${orderID}?`);
+        }
+        document.addEventListener('DOMContentLoaded', function() {
+            const deleteSelectedButton = document.querySelector('.delete-selected button');
+
+            if (deleteSelectedButton) {
+                deleteSelectedButton.addEventListener('click', function(event) {
+                    // Find all selected checkboxes
+                    const selectedCheckboxes = document.querySelectorAll('.product-checkbox:checked');
+                    const selectedCount = selectedCheckboxes.length;
+
+                    if (selectedCount === 0) {
+                        // No products selected
+                        alert("Please select at least one Order to delete.");
+                        event.preventDefault(); // Prevent form submission
+                    } else {
+                        // Dynamic confirmation alert
+                        // Dynamic confirmation alert
+                        const confirmMessage = selectedCount === 1 ?
+                            `Do you want to remove the ${selectedCount} Order?` :
+                            `Do you want to remove the ${selectedCount} Orders?`;
+                        const confirmDeletion = confirm(confirmMessage);
+                        if (!confirmDeletion) {
+                            // Prevent form submission if the user clicks "Cancel"
+                            event.preventDefault();
+                        }
+                    }
+                });
+            }
+        });
+
         // Show the modal when View Review
         <?php if (isset($r) && post('viewReview')): ?>
             document.getElementById('viewReviewModal').style.display = 'flex';
