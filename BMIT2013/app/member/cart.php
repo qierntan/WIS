@@ -103,18 +103,18 @@ ob_end_flush();
         </form>
 
         <form id="cartForm" method="post">
-        <div class="select-all-container">
-    <!-- Select All Check -->
-    <div class="select-all-checkbox">
-        <input type="checkbox" id="selectAllCheckbox" onchange="toggleSelectAll()">
-        <label for="selectAllCheckbox">Select All (<span id="totalItemsCount">0</span>)</label>
-    </div>
+            <div class="select-all-container">
+                <!-- Select All Check -->
+                <div class="select-all-checkbox">
+                    <input type="checkbox" id="selectAllCheckbox" onchange="toggleSelectAll()">
+                    <label for="selectAllCheckbox">Select All (<span id="totalItemsCount">0</span>)</label>
+                </div>
 
-    <!-- Delete Selected Button -->
-    <div class="delete-selected">
-        <button type="submit" name="deleteSelected" class="delete-btn">Delete</button>
-    </div>
-</div>
+                <!-- Delete Selected Button -->
+                <div class="delete-selected">
+                    <button type="submit" name="deleteSelected" class="delete-btn">Delete</button>
+                </div>
+            </div>
 
 
             <table>
@@ -413,7 +413,7 @@ ob_end_flush();
                         const confirmMessage = selectedCount === 1 ?
                             `Do you want to remove the ${selectedCount} product?` :
                             `Do you want to remove the ${selectedCount} products?`;
-                            const confirmDeletion = confirm(confirmMessage);
+                        const confirmDeletion = confirm(confirmMessage);
                         if (!confirmDeletion) {
                             // Prevent form submission if the user clicks "Cancel"
                             event.preventDefault();
