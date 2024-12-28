@@ -1,4 +1,6 @@
 <?php
+ini_set('display_errors', 0);
+error_reporting(0);
 include '_head.php';
 ?>
 
@@ -35,7 +37,7 @@ include '_head.php';
             align-items: center;
             justify-content: center;
             margin-bottom: 30px;
-            margin-top: -45px;
+            margin-top: -35px;
         }
 
         .form {

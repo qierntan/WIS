@@ -70,10 +70,7 @@ a:active {
 .product table td {
     padding: 12px 15px;
     text-align: left;
-}
-
-.product table th {
-    background-color: white;
+    border-bottom: 1px solid #ddd;
 }
 
 .add-user-button {

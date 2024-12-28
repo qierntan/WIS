@@ -6,7 +6,7 @@ if (isset($_SESSION['member']['MEMBER_ID'])) {
         $stm1 = $db->prepare('INSERT INTO CART (CART_ID, MEMBER_ID) VALUES (?, ?)');
         $cart_id = 'C' . str_pad(rand(0, 9999), 4, '0', STR_PAD_LEFT);
         $memberId = $_SESSION['member']['MEMBER_ID'];
-        $stm1->execute([$cart_id,  $memberId]);
+        $stm1->execute([$cart_id, $memberId]);
     }
 }
 
@@ -36,7 +36,7 @@ if (isset($_SESSION['member']['MEMBER_ID'])) {
         <!-- Navigation Links -->
         <ul class="nav-links">
             <li><a href="#" onclick="navigateToHomePage()">Home</a></li>
-            <li><a href="#">About Us</a></li>
+            <li><a href="aboutUs.php">About Us</a></li>
             <a href="#" onclick="navigateToProduct()">Product</a>
             <li><a href="#">Promotion</a></li>
             <li><a href="contactUs.php">Contact</a></li>
@@ -64,6 +64,28 @@ if (isset($_SESSION['member']['MEMBER_ID'])) {
                     }
                     ?>
                     <?= $count ? $count : 0; ?>
+                </span>
+            </div>
+
+            <!-- Wishlist Icon -->
+            <div style="position: relative;">
+                <img src="/images/wishlisticon.png" alt="Wishlist Icon" style="width: 24px; cursor: pointer;"
+                    onclick="navigateToWishlist()">
+                <span class="badge bg-danger position-absolute top-0 start-100 translate-middle">
+                    <?php
+                    $wishlistCount = 0;
+                    if (isset($_SESSION['member'])) {
+                        $stm = $db->prepare('
+                    SELECT COUNT(w.WISHLIST_ID) AS wishlist_count
+                    FROM member AS m
+                    INNER JOIN wishlist AS w ON m.member_id = w.member_id
+                    WHERE m.member_id = ?
+                ');
+                        $stm->execute([$_SESSION['member']['MEMBER_ID']]);
+                        $wishlistCount = $stm->fetchColumn();
+                    }
+                    ?>
+                    <?= $wishlistCount ? $wishlistCount : 0; ?>
                 </span>
             </div>
 
@@ -117,13 +139,19 @@ if (isset($_SESSION['member']['MEMBER_ID'])) {
             window.location.href = '/index.php';
         }
 
-        //Navigate to product page
+        // Navigate to product page
         function navigateToProduct() {
             window.location.href = '/product/product.php';
         }
 
+        // Navigate to cart
         function navigateToCart() {
             window.location.href = '/member/cart.php';
+        }
+
+        // Navigate to wishlist
+        function navigateToWishlist() {
+            window.location.href = '/member/wishList.php';
         }
     </script>
 
