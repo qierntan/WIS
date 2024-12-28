@@ -6,7 +6,7 @@ if (isset($_SESSION['member']['MEMBER_ID'])) {
         $stm1 = $db->prepare('INSERT INTO CART (CART_ID, MEMBER_ID) VALUES (?, ?)');
         $cart_id = 'C' . str_pad(rand(0, 9999), 4, '0', STR_PAD_LEFT);
         $memberId = $_SESSION['member']['MEMBER_ID'];
-        $stm1->execute([$cart_id,  $memberId]);
+        $stm1->execute([$cart_id, $memberId]);
     }
 }
 
@@ -67,6 +67,28 @@ if (isset($_SESSION['member']['MEMBER_ID'])) {
                 </span>
             </div>
 
+            <!-- Wishlist Icon -->
+            <div style="position: relative;">
+                <img src="/images/wishlisticon.png" alt="Wishlist Icon" style="width: 24px; cursor: pointer;"
+                    onclick="navigateToWishlist()">
+                <span class="badge bg-danger position-absolute top-0 start-100 translate-middle">
+                    <?php
+                    $wishlistCount = 0;
+                    if (isset($_SESSION['member'])) {
+                        $stm = $db->prepare('
+                    SELECT COUNT(w.WISHLIST_ID) AS wishlist_count
+                    FROM member AS m
+                    INNER JOIN wishlist AS w ON m.member_id = w.member_id
+                    WHERE m.member_id = ?
+                ');
+                        $stm->execute([$_SESSION['member']['MEMBER_ID']]);
+                        $wishlistCount = $stm->fetchColumn();
+                    }
+                    ?>
+                    <?= $wishlistCount ? $wishlistCount : 0; ?>
+                </span>
+            </div>
+
             <?php if (isset($_SESSION['member']) && !empty($_SESSION['member']['USERNAME'])): ?>
                 <span class="username"
                     style="margin-left:30px; margin-right:30px;"><?= htmlspecialchars($_SESSION['member']['USERNAME']); ?></span>
@@ -117,13 +139,19 @@ if (isset($_SESSION['member']['MEMBER_ID'])) {
             window.location.href = '/index.php';
         }
 
-        //Navigate to product page
+        // Navigate to product page
         function navigateToProduct() {
             window.location.href = '/product/product.php';
         }
 
+        // Navigate to cart
         function navigateToCart() {
             window.location.href = '/member/cart.php';
+        }
+
+        // Navigate to wishlist
+        function navigateToWishlist() {
+            window.location.href = '/member/wishList.php';
         }
     </script>
 

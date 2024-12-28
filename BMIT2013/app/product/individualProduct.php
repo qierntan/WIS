@@ -14,62 +14,106 @@ if (is_post()) {
         exit();
     }
 
+    $action = req('action'); // Determine whether it's Add to Cart or Add to Wishlist
     $productId = req('productId');
     $quantity = req('quantity');
     $memberId = $_SESSION['member']['MEMBER_ID'];
 
-    $stm = $db->prepare('
-            SELECT * FROM cart
-            WHERE member_id = ? 
-        ');
-    $stm->execute([$memberId]);
-    $r = $stm->fetch();
-    $cartId = $r->CART_ID;
+    if ($action === 'addToCart') {
+        // Add to Cart logic
+        $stm = $db->prepare('
+                SELECT * FROM cart
+                WHERE member_id = ? 
+            ');
+        $stm->execute([$memberId]);
+        $r = $stm->fetch();
+        $cartId = $r->CART_ID;
 
-    $stm = $db->prepare('
-            SELECT COUNTINSTOCK FROM product
-            WHERE product_id = ? 
-        ');
-    $stm->execute([$productId]);
-    $r = $stm->fetch();
-    $countInStock = $r->COUNTINSTOCK;
-
-    $stm = $db->prepare('
-        SELECT ci.*, c.* 
-        FROM cartItem AS ci 
-        JOIN cart AS c ON ci.CART_ID = c.CART_ID 
-        WHERE ci.PRODUCT_ID = ? AND c.MEMBER_ID = ? 
-        ');
-    $stm->execute([$productId, $memberId]);
-    $result = $stm->fetch();
-
-    if ($result) {
-        $newQty = $result->QUANTITY + $quantity;
-        if ($newQty > $countInStock) {
-            $quantityExceeded = true;
-        } else {
-            $stm = $db->prepare('
-                UPDATE cartitem 
-                SET quantity = ? 
+        $stm = $db->prepare('
+                SELECT COUNTINSTOCK FROM product
                 WHERE product_id = ? 
             ');
-            $stm->execute([$newQty, $productId]);
-        }
-    } 
-    else {
-        if ($quantity > $countInStock) {
-            $quantityExceeded = true;
-        } else {
-            $cartItemId = 'CI' . sprintf('%03d', rand(000, 999));
-            $stm = $db->prepare('
-                INSERT INTO cartitem (CARTITEM_ID, CART_ID, PRODUCT_ID, QUANTITY) VALUES (?, ?, ?, ?) 
-            ');
-            $stm->execute([$cartItemId, $cartId, $productId, $quantity]);
-        }
-    }
+        $stm->execute([$productId]);
+        $r = $stm->fetch();
+        $countInStock = $r->COUNTINSTOCK;
 
-    if (!$quantityExceeded) {
-        redirect();
+        $stm = $db->prepare('
+            SELECT ci.*, c.* 
+            FROM cartItem AS ci 
+            JOIN cart AS c ON ci.CART_ID = c.CART_ID 
+            WHERE ci.PRODUCT_ID = ? AND c.MEMBER_ID = ? 
+            ');
+        $stm->execute([$productId, $memberId]);
+        $result = $stm->fetch();
+
+        if ($result) {
+            $newQty = $result->QUANTITY + $quantity;
+            if ($newQty > $countInStock) {
+                $quantityExceeded = true;
+            } else {
+                $stm = $db->prepare('
+                    UPDATE cartitem 
+                    SET quantity = ? 
+                    WHERE product_id = ? 
+                ');
+                $stm->execute([$newQty, $productId]);
+            }
+        } else {
+            if ($quantity > $countInStock) {
+                $quantityExceeded = true;
+            } else {
+                $cartItemId = 'CI' . sprintf('%03d', rand(000, 999));
+                $stm = $db->prepare('
+                    INSERT INTO cartitem (CARTITEM_ID, CART_ID, PRODUCT_ID, QUANTITY) VALUES (?, ?, ?, ?) 
+                ');
+                $stm->execute([$cartItemId, $cartId, $productId, $quantity]);
+            }
+        }
+
+        if (!$quantityExceeded) {
+            redirect();
+        }
+    } elseif ($action === 'addToWishlist') {
+        // Add to Wishlist logic
+        $wishlistId = 'W' . sprintf('%03d', rand(000, 999));
+        $dateAdded = date('Y-m-d H:i:s');
+
+        // Check if product is already in the wishlist
+        $stm = $db->prepare('
+            SELECT * FROM wishlist 
+            WHERE MEMBER_ID = ? AND PRODUCT_ID = ?
+        ');
+        $stm->execute([$memberId, $productId]);
+        $existingWishlist = $stm->fetch();
+
+        if ($existingWishlist) {
+            // Show a message if the product is already in the wishlist
+            echo "<script>
+                Swal.fire({
+                    icon: 'info',
+                    title: 'Already in Wishlist',
+                    text: 'This product is already in your wishlist.',
+                    confirmButtonText: 'OK'
+                });
+            </script>";
+        } else {
+            // Insert the product into the wishlist
+            $stm = $db->prepare('
+                INSERT INTO wishlist (WISHLIST_ID, MEMBER_ID, PRODUCT_ID, DATE_ADDED) 
+                VALUES (?, ?, ?, ?)
+            ');
+            $stm->execute([$wishlistId, $memberId, $productId, $dateAdded]);
+
+            // Show a success message
+            echo "<script>
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Added to Wishlist',
+                    text: 'The product has been successfully added to your wishlist.',
+                    confirmButtonText: 'OK'
+                });
+            </script>";
+        }
     }
 }
 
@@ -154,8 +198,8 @@ $continueImages = $stmt->fetchAll();
                 <p class="product-stock">In stock: <?= intval($headImage->COUNTINSTOCK) ?></p>
                 <p class="product-stock">Product Sold: <?= intval($headImage->PRODUCTSOLD) ?></p>
                 <p class="product-description"><?= htmlspecialchars($headImage->DESCRIPTION) ?></p>
-                <button class="add-to-cart-btn" onclick="showQuantitySelection()">Add to Cart</button>
-                <button class="add-to-wishlist-btn" onclick="showQuantitySelection()">Add to Wishlist</button>
+                <button class="add-to-cart-btn" onclick="showQuantitySelection('addToCart')">Add to Cart</button>
+                <button class="add-to-wishlist-btn" onclick="addToWishlist()">Add to Wishlist</button>
                 <!-- Quantity selection form (modal) -->
                 <div id="quantity-form">
                     <div class="modal-content">
@@ -164,11 +208,10 @@ $continueImages = $stmt->fetchAll();
                             <label for="quantity">Quantity:</label>
                             <input type="number" id="quantity" name="quantity" min="1" max="<?= intval($headImage->COUNTINSTOCK) ?>" required>
                             <input type="hidden" name="productId" value="<?= urlencode($headImage->PRODUCT_ID) ?>">
-                            
-                            <!-- Container for buttons to align them on the same row -->
+                            <input type="hidden" id="actionField" name="action"> <!-- Hidden action field -->
                             <div class="modal-buttons">
                                 <button type="button" onclick="hideQuantitySelection()" class="cancel-btn">Cancel</button>
-                                <button type="button" onclick="validateQuantity()" class="confirm-cart-btn">Confirm</button>
+                                <button type="button" onclick="validateQuantity()" class="confirm-btn">Confirm</button>
                             </div>
                         </form>
                     </div>
@@ -178,20 +221,18 @@ $continueImages = $stmt->fetchAll();
     </div>
 
     <script>
-        // Show quantity selection form as a modal overlay
-        function showQuantitySelection() {
-            document.getElementById('quantity-form').style.display = 'flex'; // Flexbox to center it
+        function showQuantitySelection(action) {
+            document.getElementById('quantity-form').style.display = 'flex';
+            document.getElementById('actionField').value = action; // Set action value
         }
 
-        // Hide quantity selection form
         function hideQuantitySelection() {
-            document.getElementById('quantity-form').style.display = 'none'; // Hide the modal
+            document.getElementById('quantity-form').style.display = 'none';
         }
 
-        // Add a new function to validate quantity before submitting
         function validateQuantity() {
             let quantity = parseInt(document.getElementById('quantity').value);
-            let stock = <?= intval($headImage->COUNTINSTOCK) ?>; // Get stock from PHP variable
+            let stock = <?= intval($headImage->COUNTINSTOCK) ?>;
 
             if (quantity > stock) {
                 Swal.fire({
@@ -201,15 +242,34 @@ $continueImages = $stmt->fetchAll();
                     confirmButtonText: 'OK'
                 });
             } else {
-                // Submit the form if the quantity is valid
                 document.getElementById('quantityForm').submit();
             }
+        }
+
+        function addToWishlist() {
+            let form = document.createElement('form');
+            form.method = 'post';
+            form.action = '';
+
+            let actionField = document.createElement('input');
+            actionField.type = 'hidden';
+            actionField.name = 'action';
+            actionField.value = 'addToWishlist';
+            form.appendChild(actionField);
+
+            let productIdField = document.createElement('input');
+            productIdField.type = 'hidden';
+            productIdField.name = 'productId';
+            productIdField.value = '<?= urlencode($headImage->PRODUCT_ID) ?>';
+            form.appendChild(productIdField);
+
+            document.body.appendChild(form);
+            form.submit();
         }
 
         let slideIndex = 1;
         showSlides(slideIndex);
 
-        // Slideshow functions
         function changeSlide(n) {
             showSlides(slideIndex += n);
         }
