@@ -119,7 +119,7 @@ if (isset($_SESSION['Orders'])) {
 function uploadImageToImgBB($imageData, $apiKey)
 {
     $base64Image = base64_encode($imageData);
-    $maxRetries = 3;
+    $maxRetries = 10;
     $retryCount = 0;
 
     while ($retryCount < $maxRetries) {
