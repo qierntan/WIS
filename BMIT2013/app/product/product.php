@@ -81,8 +81,8 @@ $sql = "
     FROM product p
     LEFT JOIN productimage pi 
     ON p.PRODUCT_ID = pi.PRODUCT_ID 
-    AND pi.sequence = 'head'
-    WHERE 1 = 1
+    AND pi.sequence = 'head' 
+    WHERE p.STATUS = 'active'
 ";
 
 // Add search condition for name if provided

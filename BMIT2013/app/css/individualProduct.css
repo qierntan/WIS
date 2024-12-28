@@ -60,6 +60,20 @@
 .add-to-cart-btn:hover {
     background-color: #4c7160;
 }
+
+.add-to-wishlist-btn {
+    background-color: #5E8A75;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    font-size: 18px;
+    cursor: pointer;
+    border-radius: 5px;
+}
+.add-to-wishlist-btn:hover {
+    background-color: #4c7160;
+}
+
 .sidebar {
     border-left: 1px solid #ccc;
     padding-left: 20px;

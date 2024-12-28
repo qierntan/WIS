@@ -82,27 +82,29 @@ if (!$db) {
     die("Database connection failed.");
 }
 
-// Fetch product details from the database
+// Fetch the head image
 $stmt = $db->prepare("SELECT p.*, 
                       pi.IMAGE AS image 
                       FROM product p
                       JOIN productimage pi 
                       ON p.PRODUCT_ID = pi.PRODUCT_ID  
-                      WHERE p.PRODUCT_ID = ?");
-if (!$stmt) {
-    die("Error preparing query: " . implode(" ", $db->errorInfo()));
-}
+                      WHERE p.PRODUCT_ID = ? AND pi.SEQUENCE = 'head'");
 $stmt->execute([$productId]);
+$headImage = $stmt->fetch();
 
-// Get the product
-$indProduct = $stmt->fetchAll();
-
-if (!$indProduct) {
-    die("No product found with PRODUCT_ID = $productId.");
+if (!$headImage) {
+    die("No head image found for PRODUCT_ID = $productId.");
 }
 
-// Separate the head image from the rest
-$headImage = array_shift($indProduct);
+// Fetch the continue images
+$stmt = $db->prepare("SELECT p.*, 
+                      pi.IMAGE AS image 
+                      FROM product p
+                      JOIN productimage pi 
+                      ON p.PRODUCT_ID = pi.PRODUCT_ID  
+                      WHERE p.PRODUCT_ID = ? AND pi.SEQUENCE = 'continue'");
+$stmt->execute([$productId]);
+$continueImages = $stmt->fetchAll();
 ?>
 
 <!DOCTYPE html>
@@ -129,7 +131,7 @@ $headImage = array_shift($indProduct);
                             alt="<?= htmlspecialchars($headImage->NAME) ?>">
                     </div>
                     <!-- Continue with the rest of the images -->
-                    <?php foreach ($indProduct as $key => $imgProduct) { ?>
+                    <?php foreach ($continueImages as $key => $imgProduct) { ?>
                         <div class="slide fade">
                             <img
                                 src="data:image/jpeg;base64,<?= base64_encode($imgProduct->image) ?>"
@@ -141,7 +143,7 @@ $headImage = array_shift($indProduct);
                 </div>
                 <div class="dot-container">
                     <span class="dot" onclick="setCurrentSlide(1)"></span>
-                    <?php foreach ($indProduct as $key => $imgProduct) { ?>
+                    <?php foreach ($continueImages as $key => $imgProduct) { ?>
                         <span class="dot" onclick="setCurrentSlide(<?= $key + 2 ?>)"></span>
                     <?php } ?>
                 </div>
@@ -153,7 +155,7 @@ $headImage = array_shift($indProduct);
                 <p class="product-stock">Product Sold: <?= intval($headImage->PRODUCTSOLD) ?></p>
                 <p class="product-description"><?= htmlspecialchars($headImage->DESCRIPTION) ?></p>
                 <button class="add-to-cart-btn" onclick="showQuantitySelection()">Add to Cart</button>
-
+                <button class="add-to-wishlist-btn" onclick="showQuantitySelection()">Add to Wishlist</button>
                 <!-- Quantity selection form (modal) -->
                 <div id="quantity-form">
                     <div class="modal-content">

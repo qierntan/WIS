@@ -48,8 +48,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         try {
             $productId = 'P' . sprintf('%03d', rand(000, 999));
             // Insert product into the database
-            $stm = $db->prepare('INSERT INTO product (PRODUCT_ID, NAME, PRICE, DESCRIPTION, COUNTINSTOCK, PRODTYPE) VALUES (?, ?, ?, ?, ?, ?)');
-            $stm->execute([$productId, $productName, $price, $description, $countInStock, $prodType]);
+            $stm = $db->prepare('INSERT INTO product (PRODUCT_ID, NAME, PRICE, DESCRIPTION, COUNTINSTOCK, PRODTYPE, STATUS) VALUES (?, ?, ?, ?, ?, ?, ?)');
+            $stm->execute([$productId, $productName, $price, $description, $countInStock, $prodType, 'active']);
 
             // Insert head image
             if ($headImage && $headImage['error'] === 0) {
@@ -80,6 +80,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
     redirect();
     exit;
 }
+
+// Handle update status form submissions
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'updateStatus') {
+    $productId = $_POST['Id'] ?? '';
+    $status = $_POST['status'] ?? '';
+
+    try {
+        // Update product in the database
+        $stm = $db->prepare('UPDATE product SET STATUS = ? WHERE PRODUCT_ID = ?');
+        $stm->execute([$status, $productId]);
+
+        $_SESSION['ProductMessage'] = 'Product Status Updated Successfully';
+    } catch (Exception $e) {
+        $_SESSION['ProductMessage'] = 'Error Updating product Status: ' . $e->getMessage();
+    }
+    redirect();
+    exit;
+}
+
 
 // Handle update form submissions
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'update') {
@@ -121,7 +140,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                 }
             }
 
-            $_SESSION['ProductMessage'] = 'Product updated successfully';
+            $_SESSION['ProductMessage'] = 'Product Edited successfully';
         } catch (Exception $e) {
             $_SESSION['ProductMessage'] = 'Error updating product: ' . $e->getMessage();
         }
@@ -150,12 +169,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         $stm = $db->prepare('DELETE FROM product WHERE PRODUCT_ID = ?');
         $stm->execute([$productId]);
 
-            $_SESSION['ProductMessage'] = 'Product deleted successfully';
-        }
+        $_SESSION['ProductMessage'] = 'Product Deleted Successfully';
         redirect();
         exit;
     }
-
+}
 
 $productMessage = $_SESSION['ProductMessage'] ?? null;
 $role = $_SESSION['role'] ?? null;
@@ -215,6 +233,7 @@ ob_end_flush();
                                 <th>DESCRIPTION</th>
                                 <th>COUNT IN STOCK</th>
                                 <th>PRODUCT TYPE</th>
+                                <th>STATUS</th>
                                 <th>Action</th>
                             </tr>
                         </thead>
@@ -228,6 +247,16 @@ ob_end_flush();
                                     <td><?= $product['DESCRIPTION'] ?></td>
                                     <td><?= $product['COUNTINSTOCK'] ?></td>
                                     <td><?= $product['PRODTYPE'] ?></td>
+                                    <td>
+                                        <form method="post" class="status-form" style="display:inline;">
+                                            <select name="status" class="status-select" data-product-id="<?= $product['PRODUCT_ID'] ?>" onchange="this.form.submit()" required>
+                                                <option value="active" <?= $product['STATUS'] == 'active' ? 'selected' : '' ?>>Active</option>
+                                                <option value="inactive" <?= $product['STATUS'] == 'inactive' ? 'selected' : '' ?>>Inactive</option>
+                                            </select>
+                                            <input type="hidden" name="Id" value="<?= $product['PRODUCT_ID'] ?>">
+                                            <input type="hidden" name="action" value="updateStatus">
+                                        </form>
+                                    </td>
                                     <td>
                                         <button onclick="showEditForm('<?= $product['PRODUCT_ID'] ?>', '<?= $product['NAME'] ?>', '<?= $product['PRICE'] ?>', '<?= $product['DESCRIPTION'] ?>', '<?= $product['COUNTINSTOCK'] ?>', '<?= $product['PRODTYPE'] ?>')" class="edit-button"> Edit</button>
                                         <?php if (!$role || $role !== 'staff') { ?>
@@ -378,11 +407,19 @@ ob_end_flush();
             swal("Congrats", ltStatus, "success");
         } else if (ltStatus === "Price or Count In Stock need to be greater than 1") {
             swal("Sorry", ltStatus, "error");
-        } else if (ltStatus === "Product edited successfully") {
+        } else if (ltStatus === "Product Edited successfully") {
             swal("Congrats", ltStatus, "success");
-        } else if (ltStatus === "Product deleted successfully") {
+        } else if (ltStatus === "Error Updating product Status") {
+            swal("Sorry", ltStatus, "error");
+        } else if (ltStatus === "Product Status Updated Successfully") {
             swal("Congrats", ltStatus, "success");
-        }
+        } else if (ltStatus === "Error updating product") {
+            swal("Sorry", ltStatus, "error");
+        } else if (ltStatus === "Product Deleted Successfully") {
+            swal("Congrats", ltStatus, "success");
+        } else if (ltStatus === "Product ID already exists") {
+            swal("Sorry", ltStatus, "error");
+        } 
 
         <?php $_SESSION['ProductMessage'] = null; ?>
     </script>
