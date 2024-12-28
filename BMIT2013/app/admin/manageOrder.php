@@ -560,8 +560,9 @@ $arr = $stm->fetchAll();
                         ];
                         html_radios('order_courierService_status', $orderCourierServiceStatuses, true);
                         ?>
+                        <div class="updated-selected">
                         <button type="submit" name="updateCourierService" class="update-btn">Update Courier Service Status</button>
-
+                        </div>
                         <!-- Update Selected Button for Parcel has been delivered + J&T -->
                     <?php elseif ($_SESSION['filterOrderStatus'] == 'Parcel has been delivered' && $_SESSION['filterOrderCourierServiceStatus'] == 'J&T'): ?>
                         <?php
@@ -581,8 +582,9 @@ $arr = $stm->fetchAll();
                         ];
                         html_radios('order_courierService_status', $orderCourierServiceStatuses, true);
                         ?>
+                        <div class="updated-selected">
                         <button type="submit" name="updateCourierService" class="update-btn">Update Courier Service Status</button>
-
+                        </div>
                         <!-- Update Selected Button for Parcel has been delivered + Ninja Van -->
                     <?php elseif ($_SESSION['filterOrderStatus'] == 'Parcel has been delivered' && $_SESSION['filterOrderCourierServiceStatus'] == 'Ninja Van'): ?>
                         <?php
@@ -602,7 +604,9 @@ $arr = $stm->fetchAll();
                         ];
                         html_radios('order_courierService_status', $orderCourierServiceStatuses, true);
                         ?>
+                        <div class="updated-selected">
                         <button type="submit" name="updateCourierService" class="update-btn">Update Courier Service Status</button>
+                        </div>
                 </div>
             <?php elseif ($_SESSION['filterOrderStatus'] != 'All'): ?>
                 <?php if ($_SESSION['filterOrderStatus'] == "Order Received"): ?>
@@ -733,7 +737,7 @@ $arr = $stm->fetchAll();
                                 </a>
                             </th>
 
-                            <?php if ($_SESSION['filterOrderStatus'] != 'All' && $_SESSION['filterOrderStatus'] == 'Parcel has been delivered' && $_SESSION['filterOrderCourierServiceStatus'] == 'Pending'): ?>
+                            <?php if ($_SESSION['filterOrderStatus'] != 'All'&& $_SESSION['filterOrderCourierServiceStatus'] != 'All'): ?>
                                 <th>STATUS</th>
                                 <th>STATUS ACTION</th>
                                 <th>COURIER SERVICE</th>
