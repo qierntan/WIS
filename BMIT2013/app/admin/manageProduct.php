@@ -5,11 +5,40 @@ require '../_base.php';
 $manageProduct = "active";
 include 'sideBar.php';
 
-// Fetch the original product list
-$stm = $db->prepare('SELECT * FROM product p JOIN productimage pi ON p.PRODUCT_ID = pi.PRODUCT_ID JOIN category c ON p.CATEGORY_ID = c.CATEGORY_ID WHERE pi.SEQUENCE = "head" AND c.STATUS = "active"');
+// Define products per page
+$productsPerPage = 10;
 
+// Get the current page or set default to 1
+$page = isset($_GET['page']) ? (int)$_GET['page'] : 1;
+$offset = ($page - 1) * $productsPerPage;
+
+// Fetch the products for the current page with correct LIMIT
+$stm = $db->prepare('
+    SELECT p.*, pi.IMAGE 
+    FROM product p 
+    JOIN productimage pi ON p.PRODUCT_ID = pi.PRODUCT_ID 
+    WHERE pi.SEQUENCE = "head" 
+    LIMIT :offset, :limit');
+$stm->bindParam(':offset', $offset, PDO::PARAM_INT);
+$stm->bindParam(':limit', $productsPerPage, PDO::PARAM_INT);
 $stm->execute();
 $productListt = $stm->fetchAll(PDO::FETCH_ASSOC);
+
+// Fetch total number of products for pagination
+$stm = $db->prepare('SELECT COUNT(*) FROM product');
+$stm->execute();
+$totalProducts = $stm->fetchColumn();
+
+// Calculate total pages
+$totalPages = ceil($totalProducts / $productsPerPage);
+
+// Fetch product images grouped by product ID
+$productImages = [];
+$stm = $db->prepare('SELECT * FROM productimage');
+$stm->execute();
+foreach ($stm->fetchAll(PDO::FETCH_ASSOC) as $image) {
+    $productImages[$image['PRODUCT_ID']][] = $image;
+}
 
 // Fetch product images grouped by product ID
 $productImages = [];
@@ -110,9 +139,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
     $countInStock = $_POST['countInStock'] ?? 0;
     $prodType = $_POST['prodType'] ?? '';
 
-    // Handle uploaded images
-    $headImage = $_FILES['headImage'] ?? null;
-    $continueImages = [$_FILES['contImage1'] ?? null, $_FILES['contImage2'] ?? null, $_FILES['contImage3'] ?? null];
+    // Delete old continue images
+    $deleteStm = $db->prepare('DELETE FROM productimage WHERE PRODUCT_ID = ? AND SEQUENCE = "continue"');
+    $deleteStm->execute([$productId]);
 
     if (empty($productName) || empty($description)) {
         $_SESSION['ProductMessage'] = 'Product name or Description are required.';
@@ -131,13 +160,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                 $stm->execute([$headImageData, $productId]);
             }
 
+            // Handle uploaded images
+            $headImage = $_FILES['headImage'] ?? null;
+            $continueImages = [$_FILES['contImage1'] ?? null, $_FILES['contImage2'] ?? null, $_FILES['contImage3'] ?? null];
+
             // Update continue images
             foreach ($continueImages as $index => $continueImage) {
                 if ($continueImage && $continueImage['error'] === 0) {
                     $imageData = file_get_contents($continueImage['tmp_name']);
-                    $sequence = 'continue' . ($index + 1);
-                    $stm = $db->prepare('UPDATE productimage SET IMAGE = ? WHERE PRODUCT_ID = ? AND SEQUENCE = ?');
-                    $stm->execute([$imageData, $productId, $sequence]);
+                    $sequence = 'continue'; // Single sequence value
+                    $stm = $db->prepare('INSERT INTO productimage (PRODUCT_ID, IMAGE, SEQUENCE) VALUES (?, ?, ?)');
+                    $stm->execute([$productId, $imageData, $sequence]);
                 }
             }
 
@@ -211,7 +244,7 @@ ob_end_flush();
                     </ul>
                 </div>
                 <!-- Add Product Button -->
-                <button onclick="showAddForm()" class="add-user-button">+ Add Product</button>
+                <button onclick="showAddForm()" class="add-product-button">+ Add Product</button>
             </div>
 
             <!-- Table Displaying Products -->
@@ -226,13 +259,31 @@ ob_end_flush();
                                 <th>PRICE</th>
                                 <th>DESCRIPTION</th>
                                 <th>COUNT IN STOCK</th>
+                                <th>STOCK STATUS</th>
                                 <th>PRODUCT TYPE</th>
-                                <th>STATUS</th>
+                                <th>PRODUCT STATUS</th>
                                 <th>Action</th>
                             </tr>
                         </thead>
                         <tbody class="mProduct">
-                            <?php foreach ($productListt as $product) { ?>
+                        <?php foreach ($productListt as $product) {
+                                // Determine stock status
+                                $stockStatus = '';
+                                $stockStatusColor = '';
+                                if ($product['COUNTINSTOCK'] <= 2 && $product['COUNTINSTOCK'] > 0) {
+                                    $stockStatus = 'Low';
+                                    $stockStatusColor = 'style="color:red;"';
+                                } elseif ($product['COUNTINSTOCK'] >= 10) {
+                                    $stockStatus = 'Normal';
+                                    $stockStatusColor = 'style="color:green;"';
+                                } elseif ($product['COUNTINSTOCK'] < 10 && $product['COUNTINSTOCK'] > 2) {
+                                    $stockStatus = 'Restock';
+                                    $stockStatusColor = 'style="color:orange;"';
+                                } else {
+                                    $stockStatus = 'Out of Stock';
+                                    $stockStatusColor = 'style="color:red;"';
+                                }
+                            ?>
                                 <tr>
                                     <td><img class="product-image" src="data:image/jpeg;base64,<?= base64_encode($product['IMAGE']) ?>" alt="<?= htmlspecialchars($product['NAME']) ?>"></td>
                                     <td class="productId"><?= $product['PRODUCT_ID'] ?></td>
@@ -240,6 +291,7 @@ ob_end_flush();
                                     <td><?= $product['PRICE'] ?></td>
                                     <td><?= $product['DESCRIPTION'] ?></td>
                                     <td><?= $product['COUNTINSTOCK'] ?></td>
+                                    <td <?= $stockStatusColor ?>><?= $stockStatus ?></td>
                                     <td><?= $product['PRODTYPE'] ?></td>
                                     <td>
                                         <form method="post" class="status-form" style="display:inline;">
@@ -267,6 +319,17 @@ ob_end_flush();
                     </table>
                 </div>
             </div>
+
+            <div class="pagination">
+                <?php if ($page > 1) { ?>
+                    <a href="?page=<?= $page - 1 ?>">Previous</a>
+                <?php } ?>
+                <span>Page <?= $page ?> of <?= $totalPages ?></span>
+                <?php if ($page < $totalPages) { ?>
+                    <a href="?page=<?= $page + 1 ?>">Next</a>
+                <?php } ?>
+            </div>
+
             <input type="hidden" id="ProdStatus" value="<?= $productMessage ?>">
         </main>
         <!-- MAIN -->
@@ -413,7 +476,7 @@ ob_end_flush();
             swal("Congrats", ltStatus, "success");
         } else if (ltStatus === "Product ID already exists") {
             swal("Sorry", ltStatus, "error");
-        } 
+        }
 
         <?php $_SESSION['ProductMessage'] = null; ?>
     </script>

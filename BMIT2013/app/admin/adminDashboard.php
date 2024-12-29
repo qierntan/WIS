@@ -28,7 +28,7 @@ $salesData = array_fill_keys($months, 0);
 $salesQuery = "
     SELECT DATE_FORMAT(ORDERDATE, '%m') AS Month, SUM(TOTALAMOUNT) AS TotalSales 
     FROM ORDERS 
-    WHERE YEAR(ORDERDATE) = :selectedYear
+    WHERE YEAR(ORDERDATE) = :selectedYear AND (CANCELSTATUS = 'Decline' OR CANCELSTATUS IS NULL OR CANCELSTATUS = 'Requested')
     GROUP BY Month 
     ORDER BY Month;
 ";
@@ -47,7 +47,7 @@ $topProductsQuery = "
     FROM ORDERITEM OI
     JOIN ORDERS O ON O.ORDER_ID = OI.ORDER_ID
     JOIN PRODUCT P ON OI.PRODUCT_ID = P.PRODUCT_ID
-    WHERE YEAR(O.ORDERDATE) = :selectedYear
+    WHERE YEAR(O.ORDERDATE) = :selectedYear AND (CANCELSTATUS = 'Decline' OR CANCELSTATUS IS NULL OR CANCELSTATUS = 'Requested')
     GROUP BY P.PRODUCT_ID, P.NAME
     ORDER BY PRODUCTSOLD DESC
     LIMIT 5;
@@ -81,7 +81,8 @@ $totalAdmins = $stmtAdmins->fetch(PDO::FETCH_OBJ)->totalAdmins;
 $totalSalesQuery = "
     SELECT SUM(TOTALAMOUNT) AS totalSales 
     FROM ORDERS 
-    WHERE YEAR(ORDERDATE) = :selectedYear
+    WHERE YEAR(ORDERDATE) = :selectedYear 
+    AND (CANCELSTATUS = 'Decline' OR CANCELSTATUS IS NULL OR CANCELSTATUS = 'Requested')
 ";
 $stmtSales = $db->prepare($totalSalesQuery);
 $stmtSales->bindParam(':selectedYear', $selectedYear, PDO::PARAM_INT);

@@ -27,11 +27,11 @@ if (isset($_SESSION['Orders'])) {
     $memberID = $_SESSION['member']['MEMBER_ID'];
 
     $stm = $db->prepare('
-    SELECT ci.quantity, p.COUNTINSTOCK, p.PRODUCT_ID, p.PRICE
+    SELECT ci.quantity, p.COUNTINSTOCK, p.PRODUCT_ID, p.PRICE, p.PRODUCTSOLD
     FROM cartItem AS ci
     INNER JOIN product AS p ON ci.product_id = p.product_id
     WHERE ci.cartItem_id = ?
-');
+    ');
 
     $stmOrders = $db->prepare('
     INSERT INTO ORDERS
@@ -80,6 +80,7 @@ if (isset($_SESSION['Orders'])) {
             $productPrice = $result->PRICE;
             $quantity = $result->quantity;
             $countInStock = $result->COUNTINSTOCK;
+            $productSold = $result->PRODUCTSOLD;
 
             // Calculate the new count
             $newCountInStock = $countInStock - $quantity;
@@ -87,13 +88,16 @@ if (isset($_SESSION['Orders'])) {
             // calculate subtotal product
             $subTotal = $productPrice  * $quantity;
 
+            // calculate new Product SOld
+            $newProductSold = $productSold + $quantity;
+
             // Update the Product table
             $stm1 = $db->prepare('
             UPDATE Product
-            SET COUNTINSTOCK = ?
+            SET COUNTINSTOCK = ?, PRODUCTSOLD = ?
             WHERE product_id = ?
             ');
-            $stm1->execute([$newCountInStock, $productID]);
+            $stm1->execute([$newCountInStock, $newProductSold, $productID]);
 
             $orderitemID = 'OI' . rand(1000, 9999);
             $stmOrderitems->execute([$orderitemID, $memberID, $productID, $orderID, $quantity, $subTotal]);

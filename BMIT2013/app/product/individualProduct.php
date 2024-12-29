@@ -71,6 +71,7 @@ if (is_post()) {
         }
 
         if (!$quantityExceeded) {
+            $_SESSION['add_to_cart_success'] = 'Product added to cart successfully!';
             redirect();
         }
     } elseif ($action === 'addToWishlist') {
@@ -88,14 +89,8 @@ if (is_post()) {
 
         if ($existingWishlist) {
             // Show a message if the product is already in the wishlist
-            echo "<script>
-                Swal.fire({
-                    icon: 'info',
-                    title: 'Already in Wishlist',
-                    text: 'This product is already in your wishlist.',
-                    confirmButtonText: 'OK'
-                });
-            </script>";
+            $_SESSION['wishlist_info'] = 'This product is already in your wishlist.';
+            redirect();
         } else {
             // Insert the product into the wishlist
             $stm = $db->prepare('
@@ -105,14 +100,8 @@ if (is_post()) {
             $stm->execute([$wishlistId, $memberId, $productId, $dateAdded]);
 
             // Show a success message
-            echo "<script>
-                Swal.fire({
-                    icon: 'success',
-                    title: 'Added to Wishlist',
-                    text: 'The product has been successfully added to your wishlist.',
-                    confirmButtonText: 'OK'
-                });
-            </script>";
+            $_SESSION['wishlist_success'] = 'The product has been successfully added to your wishlist.';
+            redirect();
         }
     }
 }
@@ -159,6 +148,7 @@ $continueImages = $stmt->fetchAll();
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../css/individualProduct.css">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script> <!-- SweetAlert CDN -->
     <title>Product</title>
 </head>
@@ -199,7 +189,7 @@ $continueImages = $stmt->fetchAll();
                 <p class="product-stock">Product Sold: <?= intval($headImage->PRODUCTSOLD) ?></p>
                 <p class="product-description"><?= htmlspecialchars($headImage->DESCRIPTION) ?></p>
                 <button class="add-to-cart-btn" onclick="showQuantitySelection('addToCart')">Add to Cart</button>
-                <button class="add-to-wishlist-btn" onclick="addToWishlist()">Add to Wishlist</button>
+                <button class="add-to-wishlist-btn" onclick="addToWishlist()"><i class="fas fa-heart"></i></button>
                 <!-- Quantity selection form (modal) -->
                 <div id="quantity-form">
                     <div class="modal-content">
@@ -211,7 +201,7 @@ $continueImages = $stmt->fetchAll();
                             <input type="hidden" id="actionField" name="action"> <!-- Hidden action field -->
                             <div class="modal-buttons">
                                 <button type="button" onclick="hideQuantitySelection()" class="cancel-btn">Cancel</button>
-                                <button type="button" onclick="validateQuantity()" class="confirm-btn">Confirm</button>
+                                <button type="button" onclick="validateQuantity()" class="confirm-cart-btn">Confirm</button>
                             </div>
                         </form>
                     </div>
@@ -222,16 +212,16 @@ $continueImages = $stmt->fetchAll();
 
     <script>
         function showQuantitySelection(action) {
-            document.getElementById('quantity-form').style.display = 'flex';
-            document.getElementById('actionField').value = action; // Set action value
+            $('#quantity-form').show();
+            $('#actionField').val(action); // Set action value
         }
 
         function hideQuantitySelection() {
-            document.getElementById('quantity-form').style.display = 'none';
+            $('#quantity-form').hide();
         }
 
         function validateQuantity() {
-            let quantity = parseInt(document.getElementById('quantity').value);
+            let quantity = parseInt($('#quantity').val());
             let stock = <?= intval($headImage->COUNTINSTOCK) ?>;
 
             if (quantity > stock) {
@@ -242,28 +232,17 @@ $continueImages = $stmt->fetchAll();
                     confirmButtonText: 'OK'
                 });
             } else {
-                document.getElementById('quantityForm').submit();
+                $('#quantityForm').submit();
             }
         }
 
         function addToWishlist() {
-            let form = document.createElement('form');
-            form.method = 'post';
-            form.action = '';
+            let form = $('<form>', { method: 'post', action: '' });
 
-            let actionField = document.createElement('input');
-            actionField.type = 'hidden';
-            actionField.name = 'action';
-            actionField.value = 'addToWishlist';
-            form.appendChild(actionField);
+            $('<input>', { type: 'hidden', name: 'action', value: 'addToWishlist' }).appendTo(form);
+            $('<input>', { type: 'hidden', name: 'productId', value: '<?= urlencode($headImage->PRODUCT_ID) ?>' }).appendTo(form);
 
-            let productIdField = document.createElement('input');
-            productIdField.type = 'hidden';
-            productIdField.name = 'productId';
-            productIdField.value = '<?= urlencode($headImage->PRODUCT_ID) ?>';
-            form.appendChild(productIdField);
-
-            document.body.appendChild(form);
+            $('body').append(form);
             form.submit();
         }
 
@@ -279,8 +258,8 @@ $continueImages = $stmt->fetchAll();
         }
 
         function showSlides(n) {
-            let slides = document.getElementsByClassName("slide");
-            let dots = document.getElementsByClassName("dot");
+            let slides = $(".slide");
+            let dots = $(".dot");
 
             if (n > slides.length) {
                 slideIndex = 1;
@@ -289,17 +268,17 @@ $continueImages = $stmt->fetchAll();
                 slideIndex = slides.length;
             }
 
-            for (let i = 0; i < slides.length; i++) {
-                slides[i].style.display = "none";
-            }
+            slides.hide();
+            dots.removeClass("active");
 
-            for (let i = 0; i < dots.length; i++) {
-                dots[i].className = dots[i].className.replace(" active", "");
-            }
-
-            slides[slideIndex - 1].style.display = "block";
-            dots[slideIndex - 1].className += " active";
+            $(slides[slideIndex - 1]).show();
+            $(dots[slideIndex - 1]).addClass("active");
         }
+
+        // Auto slide every 3 seconds
+        setInterval(function() {
+            changeSlide(1);
+        }, 3000);
 
         <?php if ($quantityExceeded) { ?>
             Swal.fire({
@@ -309,6 +288,36 @@ $continueImages = $stmt->fetchAll();
                 confirmButtonText: 'OK'
             });
         <?php } ?>
+
+        <?php if (isset($_SESSION['wishlist_info'])): ?>
+            Swal.fire({
+                icon: 'info',
+                title: 'Already in Wishlist',
+                text: '<?= htmlspecialchars($_SESSION['wishlist_info']) ?>',
+                confirmButtonText: 'OK'
+            });
+            <?php unset($_SESSION['wishlist_info']); ?>
+        <?php endif; ?>
+
+        <?php if (isset($_SESSION['wishlist_success'])): ?>
+            Swal.fire({
+                icon: 'success',
+                title: 'Added to Wishlist',
+                text: '<?= htmlspecialchars($_SESSION['wishlist_success']) ?>',
+                confirmButtonText: 'OK'
+            });
+            <?php unset($_SESSION['wishlist_success']); ?>
+        <?php endif; ?>
+
+        <?php if (isset($_SESSION['add_to_cart_success'])): ?>
+            Swal.fire({
+                icon: 'success',
+                title: 'Added to Cart',
+                text: '<?= htmlspecialchars($_SESSION['add_to_cart_success']) ?>',
+                confirmButtonText: 'OK'
+            });
+            <?php unset($_SESSION['add_to_cart_success']); ?>
+        <?php endif; ?>
     </script>
 </body>
 
