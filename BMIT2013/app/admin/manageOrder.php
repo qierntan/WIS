@@ -737,7 +737,7 @@ $arr = $stm->fetchAll();
                                 </a>
                             </th>
 
-                            <?php if ($_SESSION['filterOrderStatus'] != 'All'&& $_SESSION['filterOrderCourierServiceStatus'] != 'All'): ?>
+                            <?php if ($_SESSION['filterOrderStatus'] == 'Parcel has been delivered'&& $_SESSION['filterOrderCourierServiceStatus'] == 'Pending' || $_SESSION['filterOrderCourierServiceStatus'] == 'J&T' || $_SESSION['filterOrderCourierServiceStatus'] == 'Ninja Van'): ?>
                                 <th>STATUS</th>
                                 <th>STATUS ACTION</th>
                                 <th>COURIER SERVICE</th>
