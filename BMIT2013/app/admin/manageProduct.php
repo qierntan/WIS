@@ -5,10 +5,40 @@ require '../_base.php';
 $manageProduct = "active";
 include 'sideBar.php';
 
-// Fetch the original product list
-$stm = $db->prepare('SELECT * FROM product p JOIN productimage pi ON p.PRODUCT_ID = pi.PRODUCT_ID WHERE pi.SEQUENCE = "head"');
+// Define products per page
+$productsPerPage = 10;
+
+// Get the current page or set default to 1
+$page = isset($_GET['page']) ? (int)$_GET['page'] : 1;
+$offset = ($page - 1) * $productsPerPage;
+
+// Fetch the products for the current page with correct LIMIT
+$stm = $db->prepare('
+    SELECT p.*, pi.IMAGE 
+    FROM product p 
+    JOIN productimage pi ON p.PRODUCT_ID = pi.PRODUCT_ID 
+    WHERE pi.SEQUENCE = "head" 
+    LIMIT :offset, :limit');
+$stm->bindParam(':offset', $offset, PDO::PARAM_INT);
+$stm->bindParam(':limit', $productsPerPage, PDO::PARAM_INT);
 $stm->execute();
 $productListt = $stm->fetchAll(PDO::FETCH_ASSOC);
+
+// Fetch total number of products for pagination
+$stm = $db->prepare('SELECT COUNT(*) FROM product');
+$stm->execute();
+$totalProducts = $stm->fetchColumn();
+
+// Calculate total pages
+$totalPages = ceil($totalProducts / $productsPerPage);
+
+// Fetch product images grouped by product ID
+$productImages = [];
+$stm = $db->prepare('SELECT * FROM productimage');
+$stm->execute();
+foreach ($stm->fetchAll(PDO::FETCH_ASSOC) as $image) {
+    $productImages[$image['PRODUCT_ID']][] = $image;
+}
 
 // Fetch product images grouped by product ID
 $productImages = [];
@@ -221,7 +251,7 @@ ob_end_flush();
                     </ul>
                 </div>
                 <!-- Add Product Button -->
-                <button onclick="showAddForm()" class="add-user-button">+ Add Product</button>
+                <button onclick="showAddForm()" class="add-product-button">+ Add Product</button>
             </div>
 
             <!-- Table Displaying Products -->
@@ -291,6 +321,17 @@ ob_end_flush();
                     </table>
                 </div>
             </div>
+
+            <div class="pagination">
+                <?php if ($page > 1) { ?>
+                    <a href="?page=<?= $page - 1 ?>">Previous</a>
+                <?php } ?>
+                <span>Page <?= $page ?> of <?= $totalPages ?></span>
+                <?php if ($page < $totalPages) { ?>
+                    <a href="?page=<?= $page + 1 ?>">Next</a>
+                <?php } ?>
+            </div>
+
             <input type="hidden" id="ProdStatus" value="<?= $productMessage ?>">
         </main>
         <!-- MAIN -->
