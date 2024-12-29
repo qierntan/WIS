@@ -62,16 +62,15 @@
 }
 
 .add-to-wishlist-btn {
-    background-color: #5E8A75;
-    color: white;
-    border: none;
-    padding: 10px 20px;
-    font-size: 18px;
+    background-color: #E9E6E1;
+    color: grey;
+    border: 4px;
+    font-size: 20px; /* Increased font size */
     cursor: pointer;
     border-radius: 5px;
 }
 .add-to-wishlist-btn:hover {
-    background-color: #4c7160;
+    color: red;
 }
 
 .sidebar {
@@ -179,21 +178,36 @@
 /* Align buttons horizontally */
 #quantity-form .modal-buttons {
     display: flex;
-    justify-content: space-between; /* Space buttons evenly */
+    justify-content: center; /* Center buttons */
+    gap: 10px; /* Add space between buttons */
     margin-top: 20px;
 }
 
 /* Modal buttons */
-#quantity-form .confirm-cart-btn,
+#quantity-form .confirm-btn,
 #quantity-form .cancel-btn {
     padding: 10px 20px;
     border-radius: 10px;
     cursor: pointer;
-    width: 45%; /* Make each button take up 45% width */
+    width: auto; /* Adjust width to fit content */
 }
 
-#quantity-form .cancel-btn {
-    background-color: #ccc;
+
+.wishlist-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 24px;
+    color: grey;
+    transition: color 0.3s ease;
+}
+
+.wishlist-btn.active {
+    color: red; /* Filled heart color */
+}
+
+.wishlist-btn i {
+    pointer-events: none; /* Prevent click on the icon itself */
 }
 
 

@@ -71,6 +71,7 @@ if (is_post()) {
         }
 
         if (!$quantityExceeded) {
+            $_SESSION['add_to_cart_success'] = 'Product added to cart successfully!';
             redirect();
         }
     } elseif ($action === 'addToWishlist') {
@@ -88,14 +89,8 @@ if (is_post()) {
 
         if ($existingWishlist) {
             // Show a message if the product is already in the wishlist
-            echo "<script>
-                Swal.fire({
-                    icon: 'info',
-                    title: 'Already in Wishlist',
-                    text: 'This product is already in your wishlist.',
-                    confirmButtonText: 'OK'
-                });
-            </script>";
+            $_SESSION['wishlist_info'] = 'This product is already in your wishlist.';
+            redirect();
         } else {
             // Insert the product into the wishlist
             $stm = $db->prepare('
@@ -105,14 +100,9 @@ if (is_post()) {
             $stm->execute([$wishlistId, $memberId, $productId, $dateAdded]);
 
             // Show a success message
-            echo "<script>
-                Swal.fire({
-                    icon: 'success',
-                    title: 'Added to Wishlist',
-                    text: 'The product has been successfully added to your wishlist.',
-                    confirmButtonText: 'OK'
-                });
-            </script>";
+            $_SESSION['wishlist_success'] = 'The product has been successfully added to your wishlist.';
+            redirect();
+            
         }
     }
 }
@@ -199,7 +189,7 @@ $continueImages = $stmt->fetchAll();
                 <p class="product-stock">Product Sold: <?= intval($headImage->PRODUCTSOLD) ?></p>
                 <p class="product-description"><?= htmlspecialchars($headImage->DESCRIPTION) ?></p>
                 <button class="add-to-cart-btn" onclick="showQuantitySelection('addToCart')">Add to Cart</button>
-                <button class="add-to-wishlist-btn" onclick="addToWishlist()">Add to Wishlist</button>
+                <button class="add-to-wishlist-btn" onclick="addToWishlist()"><i class="fas fa-heart"></i></button>
                 <!-- Quantity selection form (modal) -->
                 <div id="quantity-form">
                     <div class="modal-content">
@@ -309,6 +299,36 @@ $continueImages = $stmt->fetchAll();
                 confirmButtonText: 'OK'
             });
         <?php } ?>
+
+        <?php if (isset($_SESSION['wishlist_info'])): ?>
+            Swal.fire({
+                icon: 'info',
+                title: 'Already in Wishlist',
+                text: '<?= htmlspecialchars($_SESSION['wishlist_info']) ?>',
+                confirmButtonText: 'OK'
+            });
+            <?php unset($_SESSION['wishlist_info']); ?>
+        <?php endif; ?>
+
+        <?php if (isset($_SESSION['wishlist_success'])): ?>
+            Swal.fire({
+                icon: 'success',
+                title: 'Added to Wishlist',
+                text: '<?= htmlspecialchars($_SESSION['wishlist_success']) ?>',
+                confirmButtonText: 'OK'
+            });
+            <?php unset($_SESSION['wishlist_success']); ?>
+        <?php endif; ?>
+
+        <?php if (isset($_SESSION['add_to_cart_success'])): ?>
+            Swal.fire({
+                icon: 'success',
+                title: 'Added to Cart',
+                text: '<?= htmlspecialchars($_SESSION['add_to_cart_success']) ?>',
+                confirmButtonText: 'OK'
+            });
+            <?php unset($_SESSION['add_to_cart_success']); ?>
+        <?php endif; ?>
     </script>
 </body>
 
