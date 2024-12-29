@@ -737,15 +737,16 @@ $arr = $stm->fetchAll();
                                 </a>
                             </th>
 
-                            <?php if ($_SESSION['filterOrderStatus'] == 'Parcel has been delivered'&& $_SESSION['filterOrderCourierServiceStatus'] == 'Pending' || $_SESSION['filterOrderCourierServiceStatus'] == 'J&T' || $_SESSION['filterOrderCourierServiceStatus'] == 'Ninja Van'): ?>
-                                <th>STATUS</th>
-                                <th>STATUS ACTION</th>
-                                <th>COURIER SERVICE</th>
-                                <th>COURIER SERVICE ACTION</th>
-                            <?php elseif ($_SESSION['filterOrderStatus'] != 'All' && !empty($_SESSION['filterOrderStatus'])): ?>
+                            
+                            <?php if ($_SESSION['filterOrderStatus'] != 'All' && !empty($_SESSION['filterOrderStatus'])): ?>
                                 <?php if ($_SESSION['filterOrderStatus'] == "Order Received"): ?>
                                     <th>STATUS</th>
                                     <th>Action</th>
+                                <?php elseif ($_SESSION['filterOrderStatus'] == "Parcel has been delivered" && $_SESSION['filterOrderCourierServiceStatus'] != "All"): ?>
+                                    <th>STATUS</th>
+                                    <th>STATUS ACTION</th>
+                                    <th>COURIER SERVICE</th>
+                                    <th>COURIER SERVICE ACTION</th>
                                 <?php else: ?>
                                     <th>STATUS</th>
                                     <th>STATUS ACTION</th>
@@ -755,7 +756,7 @@ $arr = $stm->fetchAll();
                                 <th>CANCEL ORDER ACTION</th>
                             <?php elseif ($_SESSION['filterOrderCourierServiceStatus'] != "All" && !empty($_SESSION['filterOrderCourierServiceStatus'])): ?>
                                 <th>COURIER SERVICE</th>
-                                <th>COURIER SERVICE ACTION</th>
+                                    <th>COURIER SERVICE ACTION</th>     
                             <?php elseif ($_SESSION['filterOrderReviewStatus'] != "All" && !empty($_SESSION['filterOrderReviewStatus'])): ?>
                                 <th>REVIEW STATUS</th>
                                 <th>REVIEW ACTION</th>
