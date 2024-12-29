@@ -24,14 +24,20 @@ $adminRole = $_SESSION['admin']['ROLE'];
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&display=swap" rel="stylesheet">
     <link href='https://unpkg.com/boxicons@2.0.9/css/boxicons.min.css' rel='stylesheet'>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.10.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
     <title>Admin</title>
 </head>
 
 <body>
     <section id="sidebar">
-        <div class="username">
-            <p style="font-size:22px;">Welcome, <?php echo encode($adminName); ?>!</p>
-        </div>
+    <div class="username">
+        <p style="font-size:22px;">
+            Welcome, <?php echo encode($adminName); ?>! 
+            <a href="notifications.php" style="color:black; font-size:20px; margin-left:10px;">
+            <i class="fa-solid fa-bell"></i>
+            </a>
+        </p>
+    </div>
         <ul class="side-menu top">
             <li class="<?= $dashboard ?>">
                 <a id="admin-dashboard-link" href="adminDashboard.php">
