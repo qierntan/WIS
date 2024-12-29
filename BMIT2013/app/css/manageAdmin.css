@@ -66,6 +66,12 @@ td {
   opacity: 0.8;
 }
 
+
+.search{
+border-radius: 5px;
+max-width: 220px;
+}
+
 /* Modal styling */
 .modal {
   display: none;

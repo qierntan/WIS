@@ -209,6 +209,11 @@ select {
     color: red;
     margin-top: 10px;
   }
+
+  .search{
+    border-radius: 5px;
+    max-width: 235px;
+    }
   
   /* Pagination Styling */
   .pagination {

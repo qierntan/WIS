@@ -122,14 +122,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <div>
             <button class="add-button" onclick="openAddModal()">+ Add Category</button>
         </div>
-
+        <div class="search-box">
+            <input type="text" id="categorySearch" placeholder="Search Category by ID or Name" class="search" />
+        </div>
         <!-- Form for batch delete -->
         <form action="manageCategory.php" method="POST">
             <table>
                 <thead>
                     <tr>
                         <th>
-                            <input type="checkbox" id="selectAll" onclick="toggleSelectAll()" style="margin-left: -1px;">
+                            <input type="checkbox" id="selectAll" onclick="toggleSelectAll()"
+                                style="margin-left: -1px;">
                         </th>
                         <th>
                             <a href="?sortColumn=CATEGORY_ID&sortOrder=<?php echo $sortOrder == 'asc' ? 'desc' : 'asc'; ?>"
@@ -163,13 +166,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                     <input type="hidden" name="action" value="update_status">
                                     <input type="hidden" name="category_id" value="<?php echo $category->CATEGORY_ID; ?>">
                                     <select name="new_status" onchange="this.form.submit()">
-                                        <option value="Active" <?php echo $category->STATUS == 'Active' ? 'selected' : ''; ?>>Active</option>
+                                        <option value="Active" <?php echo $category->STATUS == 'Active' ? 'selected' : ''; ?>>
+                                            Active</option>
                                         <option value="Inactive" <?php echo $category->STATUS == 'Inactive' ? 'selected' : ''; ?>>Inactive</option>
                                     </select>
                                 </form>
                             </td>
                             <td>
-                                <button type="button" class="delete-button" onclick="openDeleteModal('<?php echo $category->CATEGORY_ID; ?>')">Delete</button>
+                                <button type="button" class="delete-button"
+                                    onclick="openDeleteModal('<?php echo $category->CATEGORY_ID; ?>')">Delete</button>
                             </td>
                         </tr>
                     <?php endforeach; ?>
@@ -257,6 +262,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         function closeAddModal() {
             document.getElementById('addCategoryModal').style.display = 'none';
         }
+
+        document.getElementById("categorySearch").addEventListener("input", function () {
+            var input = this.value.trim().toLowerCase(); 
+            var rows = document.querySelectorAll("table tbody tr"); // Get all table rows
+
+            rows.forEach(function (row) {
+                var categoryIdCell = row.querySelector("td:nth-child(2)"); // Get the admin ID cell
+                var categoryNameCell = row.querySelector("td:nth-child(3)"); // Get the admin Name cell
+
+                // Check if either Admin ID or Name contains the search input
+                if (categoryIdCell && categoryNameCell) {
+                    var categoryId = categoryIdCell.textContent.trim().toLowerCase();
+                    var categoryName = categoryNameCell.textContent.trim().toLowerCase();
+
+                    if (categoryId.includes(input) || categoryName.includes(input)) {
+                        row.style.display = ""; // Show row if it matches
+                    } else {
+                        row.style.display = "none"; // Hide row if it doesn't match
+                    }
+                }
+            });
+        });
     </script>
 </body>
 
