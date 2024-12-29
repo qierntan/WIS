@@ -19,17 +19,17 @@ $sortOrder = isset($_GET['sortOrder']) && $_GET['sortOrder'] == 'desc' ? 'desc' 
 
 // Pagination variables
 $recordsPerPage = 5;
-$currentPage = isset($_GET['page']) ? (int)$_GET['page'] : 1;
+$currentPage = isset($_GET['page']) ? (int) $_GET['page'] : 1;
 $offset = ($currentPage - 1) * $recordsPerPage;
 
 // Fetch the total number of admins to calculate total pages
-$stmt = $db->prepare("SELECT COUNT(*) FROM ADMIN");
+$stmt = $db->prepare("SELECT COUNT(*) FROM ADMIN WHERE ROLE = 'Admin'");
 $stmt->execute();
 $totalRecords = $stmt->fetchColumn();
 $totalPages = ceil($totalRecords / $recordsPerPage);
 
 // Fetch admins with LIMIT and OFFSET
-$stmt = $db->prepare("SELECT * FROM ADMIN ORDER BY $sortColumn $sortOrder LIMIT :limit OFFSET :offset");
+$stmt = $db->prepare("SELECT * FROM ADMIN WHERE ROLE = 'Admin' ORDER BY $sortColumn $sortOrder LIMIT :limit OFFSET :offset");
 $stmt->bindParam(':limit', $recordsPerPage, PDO::PARAM_INT);
 $stmt->bindParam(':offset', $offset, PDO::PARAM_INT);
 $stmt->execute();
@@ -86,6 +86,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 header("Location: manageAdmin.php");
                 exit();
+            } elseif ($action === 'batch_delete') {
+                // Get the selected admin IDs
+                if (isset($_POST['adminIds']) && is_array($_POST['adminIds'])) {
+                    $adminIds = $_POST['adminIds'];
+
+                    // Prepare the placeholders for the SQL query
+                    $placeholders = implode(',', array_fill(0, count($adminIds), '?'));
+
+                    // Delete admins in batch
+                    $stmt = $db->prepare("DELETE FROM ADMIN WHERE ADMIN_ID IN ($placeholders)");
+                    $stmt->execute($adminIds);
+
+                    header("Location: manageAdmin.php"); // Redirect after deleting
+                    exit();
+                } else {
+                    $errorMessage = "No admins selected for deletion.";
+                }
             }
         }
     }
@@ -95,11 +112,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="../css/manageAdmin.css">
 </head>
+
 <body>
     <?php include('sideBar.php'); ?>
 
@@ -116,48 +135,63 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <div>
             <button class="add-button" onclick="openAddModal()">+ Add Admin</button>
         </div>
-
-        <table>
-            <thead>
-                <tr>
-                    <th>
-                        <a href="?sortColumn=ADMIN_ID&sortOrder=<?php echo $sortOrder == 'asc' ? 'desc' : 'asc'; ?>" style="color:black;">
-                            ADMIN ID
-                            <?php echo $sortColumn == 'ADMIN_ID' ? ($sortOrder == 'asc' ? '▲' : '▼') : ''; ?>
-                        </a>
-                    </th>
-                    <th>NAME</th>
-                    <th>EMAIL</th>
-                    <th>ROLE</th>
-                    <th>ACTION</th>
-                </tr>
-            </thead>
-            <tbody>
-                <?php foreach ($admins as $admin): ?>
+        <form action="manageAdmin.php" method="POST">
+            <input type="hidden" name="action" value="batch_delete">
+            <table>
+                <thead>
                     <tr>
-                        <td><?php echo htmlspecialchars($admin->ADMIN_ID); ?></td>
-                        <td><?php echo htmlspecialchars($admin->NAME); ?></td>
-                        <td><?php echo htmlspecialchars($admin->EMAIL); ?></td>
-                        <td><?php echo htmlspecialchars($admin->ROLE); ?></td>
-                        <td class="action-buttons">
-                            <button class="edit" onclick="openEditModal('<?php echo $admin->ADMIN_ID; ?>', '<?php echo htmlspecialchars($admin->NAME); ?>', '<?php echo htmlspecialchars($admin->EMAIL); ?>')">Edit</button>
-                            <button class="delete" onclick="confirmDelete('<?php echo $admin->ADMIN_ID; ?>')">Delete</button>
-                        </td>
+                        <th><input type="checkbox" id="selectAll" onclick="selectAllAdmins()"></th>
+                        <th>
+                            <a href="?sortColumn=ADMIN_ID&sortOrder=<?php echo $sortOrder == 'asc' ? 'desc' : 'asc'; ?>"
+                                style="color:black;">
+                                ADMIN ID
+                                <?php echo $sortColumn == 'ADMIN_ID' ? ($sortOrder == 'asc' ? '▲' : '▼') : ''; ?>
+                            </a>
+                        </th>
+                        <th>NAME</th>
+                        <th>EMAIL</th>
+                        <th>ROLE</th>
+                        <th>ACTION</th>
                     </tr>
-                <?php endforeach; ?>
-            </tbody>
-        </table>
+                </thead>
+                <tbody>
+                    <?php foreach ($admins as $admin): ?>
+                        <tr>
+                            <td><input type="checkbox" name="adminIds[]" value="<?php echo $admin->ADMIN_ID; ?>"></td>
+                            <td><?php echo htmlspecialchars($admin->ADMIN_ID); ?></td>
+                            <td><?php echo htmlspecialchars($admin->NAME); ?></td>
+                            <td><?php echo htmlspecialchars($admin->EMAIL); ?></td>
+                            <td><?php echo htmlspecialchars($admin->ROLE); ?></td>
+                            <td class="action-buttons">
+                                <button class="edit"
+                                    onclick="openEditModal('<?php echo $admin->ADMIN_ID; ?>', '<?php echo htmlspecialchars($admin->NAME); ?>', '<?php echo htmlspecialchars($admin->EMAIL); ?>')">Edit</button>
+                                <button class="delete"
+                                    onclick="confirmDelete('<?php echo $admin->ADMIN_ID; ?>')">Delete</button>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+            <div>
+                <button type="submit" class="batch-delete-button"
+                    onclick="return confirm('Are you sure you want to delete selected admins?')">Batch Delete</button>
+            </div>
+        </form>
+
 
         <!-- Pagination Controls -->
         <div class="pagination">
             <?php if ($currentPage > 1): ?>
-                <a href="?page=<?php echo $currentPage - 1; ?>&sortColumn=<?php echo $sortColumn; ?>&sortOrder=<?php echo $sortOrder; ?>">Previous</a>
+                <a
+                    href="?page=<?php echo $currentPage - 1; ?>&sortColumn=<?php echo $sortColumn; ?>&sortOrder=<?php echo $sortOrder; ?>">Previous</a>
             <?php endif; ?>
             <?php for ($i = 1; $i <= $totalPages; $i++): ?>
-                <a href="?page=<?php echo $i; ?>&sortColumn=<?php echo $sortColumn; ?>&sortOrder=<?php echo $sortOrder; ?>" <?php echo ($i == $currentPage) ? 'class="active"' : ''; ?>><?php echo $i; ?></a>
+                <a href="?page=<?php echo $i; ?>&sortColumn=<?php echo $sortColumn; ?>&sortOrder=<?php echo $sortOrder; ?>"
+                    <?php echo ($i == $currentPage) ? 'class="active"' : ''; ?>><?php echo $i; ?></a>
             <?php endfor; ?>
             <?php if ($currentPage < $totalPages): ?>
-                <a href="?page=<?php echo $currentPage + 1; ?>&sortColumn=<?php echo $sortColumn; ?>&sortOrder=<?php echo $sortOrder; ?>">Next</a>
+                <a
+                    href="?page=<?php echo $currentPage + 1; ?>&sortColumn=<?php echo $sortColumn; ?>&sortOrder=<?php echo $sortOrder; ?>">Next</a>
             <?php endif; ?>
         </div>
     </div>
@@ -206,7 +240,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <form action="manageAdmin.php" method="POST">
                 <input type="hidden" name="action" value="delete">
                 <input type="hidden" name="adminId" id="deleteAdminId">
-                <input type="submit" value="Delete Admin" class="submit-button" style="background-color: #f44336; margin-top:20px;">
+                <input type="submit" value="Delete Admin" class="submit-button"
+                    style="background-color: #f44336; margin-top:20px;">
                 <button type="button" onclick="closeDeleteModal()" class="cancel-button">Cancel</button>
             </form>
         </div>
@@ -222,6 +257,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         function openEditModal(adminId, adminName, adminEmail) {
+            event.preventDefault();
             document.getElementById('editAdminModal').style.display = "block";
             document.getElementById('editAdminId').value = adminId;
             document.getElementById('editAdminName').value = adminName;
@@ -233,6 +269,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         function confirmDelete(adminId) {
+            event.preventDefault();
             document.getElementById('deleteAdminModal').style.display = "block";
             document.getElementById('deleteAdminId').value = adminId;
         }
@@ -240,6 +277,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         function closeDeleteModal() {
             document.getElementById('deleteAdminModal').style.display = "none";
         }
+
+        function selectAllAdmins() {
+            var checkboxes = document.querySelectorAll('input[name="adminIds[]"]');
+            var selectAll = document.getElementById('selectAll').checked;
+            checkboxes.forEach(function (checkbox) {
+                checkbox.checked = selectAll;
+            });
+        }
+
     </script>
 </body>
+
 </html>
