@@ -437,6 +437,7 @@ $arr = $stm->fetchAll();
     <title>Manage Order Status</title>
     <link rel="stylesheet" href="../css/manageOrder.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script src="../js/manageOrder.js"></script>
 </head>
 
 <body style="background-color: #EEEEEE">
@@ -561,7 +562,7 @@ $arr = $stm->fetchAll();
                         html_radios('order_courierService_status', $orderCourierServiceStatuses, true);
                         ?>
                         <div class="updated-selected">
-                        <button type="submit" name="updateCourierService" class="update-btn">Update Courier Service Status</button>
+                            <button type="submit" name="updateCourierService" class="update-btn">Update Courier Service Status</button>
                         </div>
                         <!-- Update Selected Button for Parcel has been delivered + J&T -->
                     <?php elseif ($_SESSION['filterOrderStatus'] == 'Parcel has been delivered' && $_SESSION['filterOrderCourierServiceStatus'] == 'J&T'): ?>
@@ -583,7 +584,7 @@ $arr = $stm->fetchAll();
                         html_radios('order_courierService_status', $orderCourierServiceStatuses, true);
                         ?>
                         <div class="updated-selected">
-                        <button type="submit" name="updateCourierService" class="update-btn">Update Courier Service Status</button>
+                            <button type="submit" name="updateCourierService" class="update-btn">Update Courier Service Status</button>
                         </div>
                         <!-- Update Selected Button for Parcel has been delivered + Ninja Van -->
                     <?php elseif ($_SESSION['filterOrderStatus'] == 'Parcel has been delivered' && $_SESSION['filterOrderCourierServiceStatus'] == 'Ninja Van'): ?>
@@ -605,7 +606,7 @@ $arr = $stm->fetchAll();
                         html_radios('order_courierService_status', $orderCourierServiceStatuses, true);
                         ?>
                         <div class="updated-selected">
-                        <button type="submit" name="updateCourierService" class="update-btn">Update Courier Service Status</button>
+                            <button type="submit" name="updateCourierService" class="update-btn">Update Courier Service Status</button>
                         </div>
                 </div>
             <?php elseif ($_SESSION['filterOrderStatus'] != 'All'): ?>
@@ -737,7 +738,7 @@ $arr = $stm->fetchAll();
                                 </a>
                             </th>
 
-                            
+
                             <?php if ($_SESSION['filterOrderStatus'] != 'All' && !empty($_SESSION['filterOrderStatus'])): ?>
                                 <?php if ($_SESSION['filterOrderStatus'] == "Order Received"): ?>
                                     <th>STATUS</th>
@@ -756,7 +757,7 @@ $arr = $stm->fetchAll();
                                 <th>CANCEL ORDER ACTION</th>
                             <?php elseif ($_SESSION['filterOrderCourierServiceStatus'] != "All" && !empty($_SESSION['filterOrderCourierServiceStatus'])): ?>
                                 <th>COURIER SERVICE</th>
-                                    <th>COURIER SERVICE ACTION</th>     
+                                <th>COURIER SERVICE ACTION</th>
                             <?php elseif ($_SESSION['filterOrderReviewStatus'] != "All" && !empty($_SESSION['filterOrderReviewStatus'])): ?>
                                 <th>REVIEW STATUS</th>
                                 <th>REVIEW ACTION</th>
@@ -1123,88 +1124,14 @@ $arr = $stm->fetchAll();
                 <?php endif; ?>
             </div>
         </div>
-
         </main>
     </section>
 
     <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            // Function to update the total number of items in the table
-            function updateTotalItemsCount() {
-                var totalItems = document.querySelectorAll('.product-checkbox').length;
-                totalItemsCount.innerText = totalItems;
-            }
-            updateTotalItemsCount();
-
-            const selectAllCheckbox = document.getElementById('selectAllCheckbox');
-            const checkboxes = document.querySelectorAll('.product-checkbox');
-            // Add event listener for "Select All" checkbox
-            if (selectAllCheckbox) {
-                selectAllCheckbox.addEventListener('change', toggleSelectAll);
-            }
-
-            // Add event listener for individual checkboxes
-            checkboxes.forEach(function(checkbox) {
-                checkbox.addEventListener('change', updateSelectAllState);
-            });
-
-            function toggleSelectAll() {
-                const isChecked = selectAllCheckbox.checked;
-                checkboxes.forEach(function(checkbox) {
-                    if (!checkbox.disabled) {
-                        checkbox.checked = isChecked;
-                    }
-                });
-            }
-
-            function updateSelectAllState() {
-                // Check if all enabled checkboxes are checked
-                const allChecked = Array.from(checkboxes).every(
-                    (checkbox) => checkbox.checked || checkbox.disabled
-                );
-                // Update the "Select All" checkbox state
-                selectAllCheckbox.checked = allChecked;
-            }
-        });
-
-        function confirmDelete(orderID) {
-            return confirm(`Are you sure you want to delete Order Id: ${orderID}?`);
-        }
-
-        document.addEventListener('DOMContentLoaded', function() {
-            const deleteSelectedButton = document.querySelector('.delete-selected button');
-
-            if (deleteSelectedButton) {
-                deleteSelectedButton.addEventListener('click', function(event) {
-                    // Find all selected checkboxes
-                    const selectedCheckboxes = document.querySelectorAll('.product-checkbox:checked');
-                    const selectedCount = selectedCheckboxes.length;
-
-                    if (selectedCount === 0) {
-                        // No products selected
-                        alert("Please select at least one Order to delete.");
-                        event.preventDefault(); // Prevent form submission
-                    } else {
-                        // Dynamic confirmation alert
-                        // Dynamic confirmation alert
-                        const confirmMessage = selectedCount === 1 ?
-                            `Do you want to remove the ${selectedCount} Order?` :
-                            `Do you want to remove the ${selectedCount} Orders?`;
-                        const confirmDeletion = confirm(confirmMessage);
-                        if (!confirmDeletion) {
-                            // Prevent form submission if the user clicks "Cancel"
-                            event.preventDefault();
-                        }
-                    }
-                });
-            }
-        });
-
         // Show the modal when View Review
         <?php if (isset($r) && post('viewReview')): ?>
             document.getElementById('viewReviewModal').style.display = 'flex';
         <?php endif; ?>
-
 
         // Close the modal when clicking the background (View Review modal)
         $('#viewReviewModal').on('click', function(e) {
@@ -1217,7 +1144,6 @@ $arr = $stm->fetchAll();
         function closeViewReviewModal() {
             document.getElementById('viewReviewModal').style.display = 'none';
         }
-
 
         // Show the modal when order data is available
         <?php if (!empty($_SESSION['ordersId'])): ?>
