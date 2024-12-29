@@ -58,7 +58,8 @@ if (is_post()) {
                 $stm = $db->prepare('UPDATE cartitem SET quantity = ? WHERE cartitem_id = ?');
                 $stm->execute([$qty, $cartItemId]);
             } else {
-                $_qtyerr = "Not enough stock...";
+                $qtyCanPurchase = $result->COUNTINSTOCK;
+                $_qtyerr = "Sorry, you can only buy max $qtyCanPurchase in one checkout";
             }
         } else {
             $_qtyerr = "Invalid quantity...";
@@ -249,8 +250,6 @@ ob_end_flush();
 <?php endif; ?>
 
 </tbody>
-
-
 </table>
 
 
@@ -260,98 +259,25 @@ ob_end_flush();
     <div class="shipping-msg" id="shippingMessage"></div>
 </div>
 
-
-
 <div class="checkOut">
     <button type="button" class="checkout" onclick="submitForm()">Check Out</button>
 </div>
-
     </div>
 
     <script>
         document.addEventListener('DOMContentLoaded', function() {
-            var allProductRows = document.querySelectorAll('tbody tr');
-            // Function to update the total number of items in the table
-            function updateTotalItemsCount() {
-                var totalItems = document.querySelectorAll('.product-checkbox').length;
-                totalItemsCount.innerText = totalItems;
-            }
-            updateTotalItemsCount();
-
-            allProductRows.forEach(function(row) {
-                calculateProductTotal(row);
-            });
-
-            function calculateProductTotal(row) {
-                var checkbox = row.querySelector('.product-checkbox');
-                if (checkbox && !checkbox.closest('tr').querySelector('.product-checkbox:disabled')) {
-                    var unitPrice = parseFloat(row.querySelector('.unit-price').innerText.replace('RM', ''));
-                    var quantity = parseInt(row.querySelector('input[name="quantity"]').value);
-                    var productTotal = unitPrice * quantity;
-                    row.querySelector('.product-total').innerText = 'RM' + productTotal.toFixed(2);
-                }
+            const qtyErr = <?= json_encode($_qtyerr ?? '') ?>;
+            if (qtyErr) {
+                alert(qtyErr);
             }
 
-            const selectAllCheckbox = document.getElementById('selectAllCheckbox');
-            const checkboxes = document.querySelectorAll('.product-checkbox');
+            var notEnoughStockBtn = document.getElementById('notEnoughStock').value;
+            var notEnoughStockAlertShown = sessionStorage.getItem('notEnoughStockAlertShown');
 
-            // Add event listener for "Select All" checkbox
-            if (selectAllCheckbox) {
-                selectAllCheckbox.addEventListener('change', toggleSelectAll);
-            }
-
-            // Add event listener for individual checkboxes
-            checkboxes.forEach(function(checkbox) {
-                checkbox.addEventListener('change', updateSelectAllState);
-            });
-
-            function toggleSelectAll() {
-                const isChecked = selectAllCheckbox.checked;
-                checkboxes.forEach(function(checkbox) {
-                    if (!checkbox.disabled) {
-                        checkbox.checked = isChecked;
-                    }
-                });
-                updateTotalPrice(); // Update the total price when toggling all
-            }
-
-            function updateSelectAllState() {
-                // Check if all enabled checkboxes are checked
-                const allChecked = Array.from(checkboxes).every(
-                    (checkbox) => checkbox.checked || checkbox.disabled
-                );
-                // Update the "Select All" checkbox state
-                selectAllCheckbox.checked = allChecked;
-                updateTotalPrice(); // Update the total price when toggling individual checkboxes
-            }
-
-            function updateTotalPrice() {
-                var total = 0;
-                var shippingFee = 0;
-                var checkedCheckboxes = document.querySelectorAll('.product-checkbox:checked');
-                if (checkedCheckboxes.length > 0) {
-                    checkedCheckboxes.forEach(function(checkbox) {
-                        var row = checkbox.closest('tr');
-                        var unitPrice = parseFloat(row.querySelector('.unit-price').innerText.replace('RM', ''));
-                        var quantity = parseInt(row.querySelector('input[name="quantity"]').value);
-                        total += unitPrice * quantity;
-                    });
-                    shippingFee = total < 100 ? 25 : 0;
-                    document.getElementById('cartTotal').innerText = 'RM' + (total + shippingFee).toFixed(2);
-                    document.getElementById('shippingMessage').innerText = shippingFee > 0 ? 'Shipping Fee: RM25.00' : 'Free Shipping!';
-                } else {
-                    document.getElementById('cartTotal').innerText = 'RM0.00';
-                    document.getElementById('shippingMessage').innerText = ''
-                }
-
-            }
-
-        });
-
-        document.addEventListener('DOMContentLoaded', function() {
-            var QtyError = document.getElementById("status").value;
-            if (QtyError && QtyError.trim() !== "") {
-                alert(QtyError);
+            if (notEnoughStockBtn && !notEnoughStockAlertShown) {
+                var productName = document.getElementById('notEnoughStockProductname').value;
+                alert('Not enough stock for product: ' + productName);
+                sessionStorage.setItem('notEnoughStockAlertShown', 'true');
             }
         });
 
@@ -370,62 +296,10 @@ ob_end_flush();
             }
         }
 
-        document.addEventListener('DOMContentLoaded', function() {
-            var notEnoughStockBtn = document.getElementById('notEnoughStock').value;
-            var notEnoughStockAlertShown = sessionStorage.getItem('notEnoughStockAlertShown');
-
-
-            if (notEnoughStockBtn && !notEnoughStockAlertShown) {
-                var productName = document.getElementById('notEnoughStockProductname').value;
-                alert('Not enough stock for product: ' + productName);
-                sessionStorage.setItem('notEnoughStockAlertShown', 'true');
-            }
-
-        });
-
-        document.addEventListener('DOMContentLoaded', function() {
-            const qtyErr = <?= json_encode($_qtyerr ?? '') ?>;
-
-            if (qtyErr) {
-                alert(qtyErr);
-            }
-        });
-
         function confirmDelete(name) {
             return confirm(`Are you sure you want to delete ${name}?`);
         }
-        document.addEventListener('DOMContentLoaded', function() {
-            const deleteSelectedButton = document.querySelector('.delete-selected button');
-
-            if (deleteSelectedButton) {
-                deleteSelectedButton.addEventListener('click', function(event) {
-                    // Find all selected checkboxes
-                    const selectedCheckboxes = document.querySelectorAll('.product-checkbox:checked');
-                    const selectedCount = selectedCheckboxes.length;
-
-                    if (selectedCount === 0) {
-                        // No products selected
-                        alert("Please select at least one product to delete.");
-                        event.preventDefault(); // Prevent form submission
-                    } else {
-                        // Dynamic confirmation alert
-                        // Dynamic confirmation alert
-                        const confirmMessage = selectedCount === 1 ?
-                            `Do you want to remove the ${selectedCount} product?` :
-                            `Do you want to remove the ${selectedCount} products?`;
-                        const confirmDeletion = confirm(confirmMessage);
-                        if (!confirmDeletion) {
-                            // Prevent form submission if the user clicks "Cancel"
-                            event.preventDefault();
-                        }
-                    }
-                });
-            }
-        });
     </script>
-
     <?php include '../_foot.php'; ?>
-
 </body>
-
 </html>

@@ -170,6 +170,8 @@ ob_end_flush();
     <title>Checkout</title>
     <link rel="stylesheet" href="../css/checkOut.css">
     <link rel="icon" href="../images/logo.jpg" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script src="../js/checkout.js"></script>
 </head>
 
 <body style="background-color: #fff;">
@@ -371,26 +373,10 @@ ob_end_flush();
             document.getElementById('shipping-fee-hidden').value = shippingFee.toFixed(2);
             document.getElementById('discount-value-hidden').value = discount.toFixed(2);
             document.getElementById('total-hidden').value = total.toFixed(2);
-
-
         }
-
-        function handleVoucherKeyPress(event) {
-            if (event.key === 'Enter') {
-                event.preventDefault();
-                document.querySelector('form').submit();
-            }
-        }
-
-        var pStatus = document.getElementById("status").value;
-        if (pStatus === "voucherCodeError") {
-            swal("Sorry", "Invalid voucher code or voucher not available.", "error");
-        }
-
         <?php unset($_SESSION['statusMessage']); ?>
     </script>
 
     <?php include '../_foot.php'; ?>
 </body>
-
 </html>
