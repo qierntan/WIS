@@ -174,6 +174,8 @@ $totalPages = ceil($totalRows / $rowsPerPage);
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
     <link rel="stylesheet" href="../css/orderStatus.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script src="../js/orderStatus.js"></script>
     <title>Order Status</title>
 </head>
 
@@ -485,58 +487,6 @@ $totalPages = ceil($totalRows / $rowsPerPage);
     </div>
 
     <script>
-        $(document).ready(function() {
-            // Handle star clicks for rating
-            $('.star').on('click', function() {
-                var ratingValue = $(this).data('value');
-
-                // Reset previous stars
-                $('.star').css('color', 'gray');
-
-                // Highlight the selected stars
-                for (var i = 1; i <= ratingValue; i++) {
-                    $('.star[data-value="' + i + '"]').css('color', 'yellow');
-                }
-
-                // Set the rating value in the hidden input
-                $('#ratingValue').val(ratingValue);
-            });
-
-            // Handle hover effect on stars
-            $('.star').on('mouseenter', function() {
-                var hoverValue = $(this).data('value');
-
-                // Highlight all stars up to the hovered star
-                for (var i = 1; i <= hoverValue; i++) {
-                    $('.star[data-value="' + i + '"]').css('color', 'yellow');
-                }
-            });
-
-            $('.star').on('mouseleave', function() {
-                var currentRating = $('#ratingValue').val();
-
-                // Reset all stars to default color
-                $('.star').css('color', 'gray');
-
-                // Reapply the color to stars based on the selected rating
-                if (currentRating) {
-                    for (var i = 1; i <= currentRating; i++) {
-                        $('.star[data-value="' + i + '"]').css('color', 'yellow');
-                    }
-                }
-            });
-
-            $('#review').on('submit', function(event) {
-                var ratingValue = $('#ratingValue').val();
-
-                // Check if no rating has been selected
-                if (!ratingValue) {
-                    event.preventDefault(); // Prevent form submission
-                    alert("Please select a rating before submitting your review.");
-                }
-            });
-        });
-
         // Show the modal when order data is available
         <?php if (!empty($_SESSION['ordersId'])): ?>
             document.getElementById('orderModal').style.display = 'flex';
@@ -571,7 +521,6 @@ $totalPages = ceil($totalRows / $rowsPerPage);
             document.getElementById('viewReviewModal').style.display = 'none';
         }
 
-
         // Function to open the make review modal with the order ID
         function openReviewModal(orderID) {
             document.getElementById('reviewModal').style.display = 'flex';
@@ -597,7 +546,6 @@ $totalPages = ceil($totalRows / $rowsPerPage);
             var confirmed = window.confirm("Are you sure you want to cancel this order number: " + orderId + "?");
             return confirmed;
         }
-
 
         function confirmReceived() {
             return confirm("Confirm you have received the order in good condition?");
