@@ -17,7 +17,8 @@ $stm = $db->prepare('
     SELECT p.*, pi.IMAGE 
     FROM product p 
     JOIN productimage pi ON p.PRODUCT_ID = pi.PRODUCT_ID 
-    WHERE pi.SEQUENCE = "head" 
+    JOIN category c ON p.CATEGORY_ID = c.CATEGORY_ID
+    WHERE pi.SEQUENCE = "head" AND c.STATUS = "active"
     LIMIT :offset, :limit');
 $stm->bindParam(':offset', $offset, PDO::PARAM_INT);
 $stm->bindParam(':limit', $productsPerPage, PDO::PARAM_INT);
