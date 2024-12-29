@@ -28,6 +28,12 @@ CREATE TABLE `ADMIN` (
    `IMAGE` longblob
 );
 
+CREATE TABLE `CATEGORY` (
+    `CATEGORY_ID` VARCHAR(100) NOT NULL PRIMARY KEY,
+    `CATEGORY_NAME` VARCHAR(255) UNIQUE NOT NULL,
+    `STATUS` ENUM('Active', 'Inactive') DEFAULT 'Active'
+);
+
 CREATE TABLE `PRODUCT` (
    `PRODUCT_ID` VARCHAR(10) NOT NULL PRIMARY KEY,
    `NAME` VARCHAR(80),
@@ -36,8 +42,11 @@ CREATE TABLE `PRODUCT` (
    `PRICE` DOUBLE,
    `PRODUCTSOLD` INT DEFAULT 0,
    `COUNTINSTOCK` INT DEFAULT 0,
-   `STATUS` varchar(9) NOT NULL DEFAULT 'active'
+   `STATUS` varchar(9) NOT NULL DEFAULT 'active',
+   `CATEGORY_ID` VARCHAR(100),
+   FOREIGN KEY (`CATEGORY_ID`) REFERENCES `CATEGORY`(`CATEGORY_ID`)
 );
+
 
 CREATE TABLE `PRODUCTIMAGE` (
    `IMAGE_ID` VARCHAR(10) NOT NULL PRIMARY KEY,
@@ -143,33 +152,39 @@ CREATE TABLE `ADMINTOKEN` (
   FOREIGN KEY (`ADMIN_ID`) REFERENCES `ADMIN`(`ADMIN_ID`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+INSERT INTO `CATEGORY` (`CATEGORY_ID`, `CATEGORY_NAME`, `STATUS`) VALUES 
+('C0001', 'Seeds', 'Active'),
+('C0002', 'Tools', 'Active'),
+('C0003', 'Accessories', 'Active'),
+('C0004', 'Composts', 'Active');
+
 
 -- Insert data into `PRODUCT` table
-INSERT INTO `PRODUCT` (`PRODUCT_ID`, `NAME`, `PRODTYPE`, `DESCRIPTION`, `PRICE`, `PRODUCTSOLD`, `COUNTINSTOCK`) VALUES
-('P001', 'Asparagus High Rise', 'seeds', '1 g = 56 seeds.', 5.00, 0, 50),
-('P002', 'GE Grade A Water Convolvulus', 'seeds', '1 g = 24 seeds.', 5.00, 0, 50),
-('P003', 'Wrap Headed Mustard', 'seeds', '1 g = 526 seeds.', 5.00, 0, 50),
-('P004', 'F1 Mask Melon Sun Shine Sweet', 'seeds', '1 g = 55 seeds.', 5.00, 0, 50),
-('P005', 'American Coriander', 'seeds', '1 g = 109-115 seeds.', 5.00, 0, 50),
-('P006', 'Local Semi Red Rounded Leaf Amaranth', 'seeds', '1 g = 2000 seeds.', 5.00, 0, 50),
-('P007', 'Curly Dwarf Pak Choy', 'seeds', '1 g = 333 seeds.', 5.00, 0, 50),
-('P008', 'F1 Cluster Red Short Chilli', 'seeds', '1 g = 215 seeds.', 5.00, 0, 50),
-('P009', 'Red Flower French Bean', 'seeds', '1 g = 4 seeds.', 5.00, 0, 50),
-('P010', 'F1 Cauliflower Lowland', 'seeds', '1 g = 217 seeds.', 5.00, 0, 50),
-('P011', 'Wooden Axe', 'tools', 'Used for light splitting, chopping, driving tent pegs.', 15.00, 0, 50),
-('P012', 'Basic Trowel', 'tools', 'For planting and transplanting. Hanging hole for easy storage.', 8.00, 0, 50),
-('P013', 'Garden Shovel', 'tools', 'Multipurpose shovel. Can be used to transplant, compost, cut dirt, remove dust and gravel', 15.00, 0, 50),
-('P014', 'Air Plant Spring Holder', 'accessories', 'Allows for airflow around the plant. Eye-catching displays on walls. Minimal maintenance.', 15.00, 0, 50),
-('P015', 'Artifical Grass', 'accessories', 'Made from synthetic fibers, it provides a lush, green appearance year-round without the need for watering, mowing, or fertilizing.', 15.00, 0, 50),
-('P016', 'Garden Stacking Planter Tower', 'accessories', 'Multiple tiers or compartments stacked on top of each other. Grow a variety of plants in a compact space, making it ideal for small gardens.', 15.00, 0, 50),
-('P017', 'Hanging Terrarium', 'accessories', 'Made of glass. Designed to hold a miniature garden. Self-contained ecosystem. Eye-catching decoration.', 15.00, 0, 50),
-('P018', 'Mini Abstract Rockery Water Fountain', 'accessories', 'Is design to resemble natural rock formations and incorporate flowing water. Visual interest with soothing sound.', 15.00, 0, 50),
-('P019', 'Wooden Fencing', 'accessories', 'Made from wood panels. Offers security to outdoor spaces.', 15.00, 0, 50),
-('P020', '1KG Hydro Stone Clay Ball', 'composts', 'This product offers 100% natural expanded clay, ensuring it is eco-friendly, non-toxic, and odorless. Its porous structure aids plant aeration, water retention, and drainage. Ideal for hydroponic systems.', 6.00, 0, 50),
-('P021', '1L Akadama Clay Soil Compost Succulent Cactus Soil', 'composts', 'This product, derived from pozzolanic ash, is bacteria-free, slightly acidic, and offers excellent permeability and water retention.', 15.00, 0, 50),
-('P022', '1L Super Satsuma Soil', 'composts', 'The biggest advantages of super Satsuma soil are its air permeability and water storage.', 6.00, 0, 50),
-('P023', '12KG Natural Organic Soil', 'composts', 'Ingredients included rich humus compound, red burnt soil, coco peat, charcoal powder and fine sand.', 13.00, 0, 50),
-('P024', 'GNC Peat Moss Baba Soil Seedling Substrate Soil', 'composts', 'High Germination rate, Made of organic matters, safe and environment friendly, soft and good drainage.', 10.00, 0, 50);
+INSERT INTO `PRODUCT` (`PRODUCT_ID`, `NAME`, `PRODTYPE`, `DESCRIPTION`, `PRICE`, `PRODUCTSOLD`, `COUNTINSTOCK`, `CATEGORY_ID`) VALUES
+('P001', 'Asparagus High Rise', 'seeds', '1 g = 56 seeds.', 5.00, 0, 50, 'C0001'),
+('P002', 'GE Grade A Water Convolvulus', 'seeds', '1 g = 24 seeds.', 5.00, 0, 50, 'C0001'),
+('P003', 'Wrap Headed Mustard', 'seeds', '1 g = 526 seeds.', 5.00, 0, 50, 'C0001'),
+('P004', 'F1 Mask Melon Sun Shine Sweet', 'seeds', '1 g = 55 seeds.', 5.00, 0, 50, 'C0001'),
+('P005', 'American Coriander', 'seeds', '1 g = 109-115 seeds.', 5.00, 0, 50, 'C0001'),
+('P006', 'Local Semi Red Rounded Leaf Amaranth', 'seeds', '1 g = 2000 seeds.', 5.00, 0, 50, 'C0001'),
+('P007', 'Curly Dwarf Pak Choy', 'seeds', '1 g = 333 seeds.', 5.00, 0, 50, 'C0001'),
+('P008', 'F1 Cluster Red Short Chilli', 'seeds', '1 g = 215 seeds.', 5.00, 0, 50, 'C0001'),
+('P009', 'Red Flower French Bean', 'seeds', '1 g = 4 seeds.', 5.00, 0, 50, 'C0001'),
+('P010', 'F1 Cauliflower Lowland', 'seeds', '1 g = 217 seeds.', 5.00, 0, 50, 'C0001'),
+('P011', 'Wooden Axe', 'tools', 'Used for light splitting, chopping, driving tent pegs.', 15.00, 0, 50, 'C0002'),
+('P012', 'Basic Trowel', 'tools', 'For planting and transplanting. Hanging hole for easy storage.', 8.00, 0, 50, 'C0002'),
+('P013', 'Garden Shovel', 'tools', 'Multipurpose shovel. Can be used to transplant, compost, cut dirt, remove dust and gravel', 15.00, 0, 50, 'C0002'),
+('P014', 'Air Plant Spring Holder', 'accessories', 'Allows for airflow around the plant. Eye-catching displays on walls. Minimal maintenance.', 15.00, 0, 50, 'C0003'),
+('P015', 'Artifical Grass', 'accessories', 'Made from synthetic fibers, it provides a lush, green appearance year-round without the need for watering, mowing, or fertilizing.', 15.00, 0, 50, 'C0003'),
+('P016', 'Garden Stacking Planter Tower', 'accessories', 'Multiple tiers or compartments stacked on top of each other. Grow a variety of plants in a compact space, making it ideal for small gardens.', 15.00, 0, 50, 'C0003'),
+('P017', 'Hanging Terrarium', 'accessories', 'Made of glass. Designed to hold a miniature garden. Self-contained ecosystem. Eye-catching decoration.', 15.00, 0, 50, 'C0003'),
+('P018', 'Mini Abstract Rockery Water Fountain', 'accessories', 'Is design to resemble natural rock formations and incorporate flowing water. Visual interest with soothing sound.', 15.00, 0, 50, 'C0003'),
+('P019', 'Wooden Fencing', 'accessories', 'Made from wood panels. Offers security to outdoor spaces.', 15.00, 0, 50, 'C0003'),
+('P020', '1KG Hydro Stone Clay Ball', 'composts', 'This product offers 100% natural expanded clay, ensuring it is eco-friendly, non-toxic, and odorless. Its porous structure aids plant aeration, water retention, and drainage. Ideal for hydroponic systems.', 6.00, 0, 50, 'C0004'),
+('P021', '1L Akadama Clay Soil Compost Succulent Cactus Soil', 'composts', 'This product, derived from pozzolanic ash, is bacteria-free, slightly acidic, and offers excellent permeability and water retention.', 15.00, 0, 50, 'C0004'),
+('P022', '1L Super Satsuma Soil', 'composts', 'The biggest advantages of super Satsuma soil are its air permeability and water storage.', 6.00, 0, 50, 'C0004'),
+('P023', '12KG Natural Organic Soil', 'composts', 'Ingredients included rich humus compound, red burnt soil, coco peat, charcoal powder and fine sand.', 13.00, 0, 50, 'C0004'),
+('P024', 'GNC Peat Moss Baba Soil Seedling Substrate Soil', 'composts', 'High Germination rate, Made of organic matters, safe and environment friendly, soft and good drainage.', 10.00, 0, 50, 'C0004');
 
 
 INSERT INTO `ADMIN` (`ADMIN_ID`, `NAME`, `CONTACT`, `EMAIL`, `ADDRESS`, `GENDER`, `JOINDATE`, `SALARY`, `PASSWORD`, `ROLE`, `IMAGE`) VALUES 

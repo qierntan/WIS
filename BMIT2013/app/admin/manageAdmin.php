@@ -122,18 +122,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <body>
     <?php include('sideBar.php'); ?>
 
-    <!-- Content Area -->
     <div class="content">
         <h1 style="font-size:35px; margin-top:18px;">Manage Admins</h1>
 
-        <!-- Display error message if email exists -->
         <?php if (isset($errorMessage)): ?>
             <div class="error-message"><?php echo $errorMessage; ?></div>
         <?php endif; ?>
 
-        <!-- Add Button above the table -->
+
         <div>
             <button class="add-button" onclick="openAddModal()">+ Add Admin</button>
+        </div>
+
+        <div class="search-box">
+            <input type="text" id="adminSearch" placeholder="Search Admins by ID or Name" class="search"/>
         </div>
         <form action="manageAdmin.php" method="POST">
             <input type="hidden" name="action" value="batch_delete">
@@ -286,6 +288,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             });
         }
 
+
+        document.getElementById("adminSearch").addEventListener("input", function () {
+            var input = this.value.trim().toLowerCase(); // Get the search input
+            var rows = document.querySelectorAll("table tbody tr"); // Get all table rows
+
+            rows.forEach(function (row) {
+                var adminIdCell = row.querySelector("td:nth-child(2)"); // Get the admin ID cell
+                var adminNameCell = row.querySelector("td:nth-child(3)"); // Get the admin Name cell
+
+                // Check if either Admin ID or Name contains the search input
+                if (adminIdCell && adminNameCell) {
+                    var adminId = adminIdCell.textContent.trim().toLowerCase();
+                    var adminName = adminNameCell.textContent.trim().toLowerCase();
+
+                    if (adminId.includes(input) || adminName.includes(input)) {
+                        row.style.display = ""; // Show row if it matches
+                    } else {
+                        row.style.display = "none"; // Hide row if it doesn't match
+                    }
+                }
+            });
+        });
     </script>
 </body>
 
