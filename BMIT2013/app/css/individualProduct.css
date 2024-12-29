@@ -62,10 +62,11 @@
 }
 
 .add-to-wishlist-btn {
+    size: 30px;
     background-color: #E9E6E1;
     color: grey;
     border: 4px;
-    font-size: 20px; /* Increased font size */
+    padding: 10px 20px;
     cursor: pointer;
     border-radius: 5px;
 }
@@ -172,26 +173,28 @@
     width: 300px;
     max-width: 90%;
     text-align: center;
-    margin: auto;
+    margin: 300px auto;
 }
 
 /* Align buttons horizontally */
 #quantity-form .modal-buttons {
     display: flex;
-    justify-content: center; /* Center buttons */
-    gap: 10px; /* Add space between buttons */
+    justify-content: space-between; /* Space buttons evenly */
     margin-top: 20px;
 }
 
 /* Modal buttons */
-#quantity-form .confirm-btn,
+#quantity-form .confirm-cart-btn,
 #quantity-form .cancel-btn {
     padding: 10px 20px;
     border-radius: 10px;
     cursor: pointer;
-    width: auto; /* Adjust width to fit content */
+    width: 45%; /* Make each button take up 45% width */
 }
 
+#quantity-form .cancel-btn {
+    background-color: #ccc;
+}
 
 .wishlist-btn {
     background: none;

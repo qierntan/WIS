@@ -273,17 +273,22 @@ ob_end_flush();
                             </tr>
                         </thead>
                         <tbody class="mProduct">
-                            <?php foreach ($productListt as $product) {
+                        <?php foreach ($productListt as $product) {
                                 // Determine stock status
                                 $stockStatus = '';
+                                $stockStatusColor = '';
                                 if ($product['COUNTINSTOCK'] <= 2 && $product['COUNTINSTOCK'] > 0) {
                                     $stockStatus = 'Low';
+                                    $stockStatusColor = 'style="color:red;"';
                                 } elseif ($product['COUNTINSTOCK'] >= 10) {
                                     $stockStatus = 'Normal';
+                                    $stockStatusColor = 'style="color:green;"';
                                 } elseif ($product['COUNTINSTOCK'] < 10 && $product['COUNTINSTOCK'] > 2) {
                                     $stockStatus = 'Restock';
+                                    $stockStatusColor = 'style="color:orange;"';
                                 } else {
                                     $stockStatus = 'Out of Stock';
+                                    $stockStatusColor = 'style="color:red;"';
                                 }
                             ?>
                                 <tr>
@@ -293,7 +298,7 @@ ob_end_flush();
                                     <td><?= $product['PRICE'] ?></td>
                                     <td><?= $product['DESCRIPTION'] ?></td>
                                     <td><?= $product['COUNTINSTOCK'] ?></td>
-                                    <td><?= $stockStatus ?></td>
+                                    <td <?= $stockStatusColor ?>><?= $stockStatus ?></td>
                                     <td><?= $product['PRODTYPE'] ?></td>
                                     <td>
                                         <form method="post" class="status-form" style="display:inline;">
