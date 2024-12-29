@@ -23,6 +23,7 @@ $adminRole = $_SESSION['admin']['ROLE'];
     <link rel="stylesheet" href="../css/sideBar.css">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&display=swap" rel="stylesheet">
     <link href='https://unpkg.com/boxicons@2.0.9/css/boxicons.min.css' rel='stylesheet'>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.10.0/css/all.min.css" rel="stylesheet">
     <title>Admin</title>
 </head>
 
@@ -66,7 +67,13 @@ $adminRole = $_SESSION['admin']['ROLE'];
                     <i class='bx bxs-box'></i>
                     <span class="text">Manage Product</span>
                 </a>
+            </li>
 
+            <li class="<?= $manageCategory ?>">
+                <a id="manage-category-link" href="manageCategory.php">
+                <i class="fa fa-list-alt" style="margin-left: 12px;"></i>
+                    <span class="text" style="margin-left: 12px;">Manage Category</span>
+                </a>
             </li>
 
             <li class="?">
