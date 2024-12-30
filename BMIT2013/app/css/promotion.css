@@ -1,0 +1,131 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Poppins', sans-serif;
+}
+
+body {
+    background-color: #E9E6E1;
+}
+
+h1 {
+    text-align: center;
+    margin: 20px;
+    font-size: 2rem;
+    color: #333;
+}
+
+.promo-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(450px, 1fr));
+    padding: 10px 20px 30px;
+    justify-items: center;
+}
+
+.promo-card {
+    background-color: white;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    padding: 15px;
+    width: 100%;
+    height: 100%;
+    max-width: 400px;
+    max-height: 300px;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    transition: transform 0.3s ease;
+    gap: 10px;
+}
+
+.promo-card:hover {
+    transform: translateY(-10px);
+}
+
+/* Header Section: Gift Icon and Name */
+.promo-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.gift-icon {
+    position: absolute;
+    top: 2px;
+    left: 10px;
+    color: #5E8A75 ;
+    border-radius: 50%;
+    padding: 10px;
+    font-size: 30px;
+}
+
+.promo-header h2 {
+    font-size: 1.5rem;
+    color: #333;
+    margin-top: 2px;
+    margin-left: 50px;
+}
+
+/* Description Section */
+.promo-description {
+    font-size: 1rem;
+    color: #555;
+    line-height: 1.5;
+    max-height: 6rem; 
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Code and Copy Section */
+.promo-code-container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.promo-code {
+    background-color: #f7f7f7;
+    padding: 10px 15px;
+    border-radius: 5px;
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: #333;
+    flex-grow: 1;
+    text-align: center;
+    border: 1px solid #ddd;
+}
+
+.copy-btn {
+    padding: 10px 15px;
+    background-color: #007bff;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    font-size: 1rem;
+    cursor: pointer;
+}
+
+.copy-btn:hover {
+    background-color: #0056b3;
+}
+
+/* Footer Section: End Date */
+.promo-end-date {
+    font-size: 0.9rem;
+    color: #888;
+    text-align: right;
+}
+
+
+@media (max-width: 600px) {
+    .promo-container {
+        grid-template-columns: 1fr;
+    }
+
+    .promo-card {
+        max-width: 100%;
+    }
+}

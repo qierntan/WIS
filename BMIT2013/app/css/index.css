@@ -1,0 +1,449 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Poppins', sans-serif;
+}
+
+body {
+    background-color: #E9E6E1;
+}
+
+.content-container {
+    /* margin-top: 60px; */
+    position: relative;
+    width: 100%;
+    height: auto; /* Let the height adjust based on the image's natural ratio */
+    overflow: hidden; /* Prevent any extra content overflow */
+}
+
+.background-image {
+    width: 100%;
+    height: 100%; 
+    object-fit: cover; /* Ensures the image covers the container proportionally */
+    display: block; /* Avoid image being treated as an inline element */
+}
+
+.overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    pointer-events: none; /* Prevent interaction with the overlay */
+}
+
+.main-title {
+    font-size: calc(4vw + 4vh);
+    text-align: center;
+    color: white;
+}
+
+.info-section {
+    text-align: center;
+    padding: 30px 20px;
+    background-color: #f8f9fa;
+    border-bottom: 1px solid #d0d0d0;
+}
+
+.experience-image {
+    width: 300px;
+    height: 450px;
+    margin-right: 20px;
+}
+
+.experience-text {
+    color: #5E8A75;
+    margin-left: 20px;
+    line-height: 2;
+}
+
+.years {
+    font-size: 35px;
+    color:#5E8A75;
+}
+
+.content {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: 60px;
+}
+
+.experience-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    /* padding-top: 55px; */
+    margin: 0;
+    /* height: 100vh;          Makes the container take full viewport height for centering */
+    width: 100%;  
+}
+
+.experience-content {
+    display: flex;
+    align-items: center;
+    max-width: 800px;
+    margin-right: 20px;
+    margin-left: 20px;
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 1s ease, transform 1s ease;
+}
+.experience-text p {
+    line-height: 1.8; /* Adds more space between lines for better readability */
+    font-size: 1rem; /* Adjust font size as needed */
+    text-align: justify; /* Justifies the paragraph text for a more polished look */
+    
+}
+.explore-button {
+    background-color: #5E8A75;
+    color: white;
+    padding: 10px 20px;
+    text-decoration: none;
+    border-radius: 5px;
+    margin-left: 20px;
+}
+
+.seeds-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 0;
+    padding-top: 50px;
+    margin-bottom: -10px;
+    width: 100%;  
+}
+
+.seeds-content {
+    display: flex;
+    align-items: center;
+    max-width: 800px;
+    margin-right: 20px;
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 1s ease, transform 1s ease;
+}
+
+.seeds-content.in-view, .experience-content.in-view {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.seeds-image {
+    width: 150px;
+    height: auto;
+    margin-bottom: 50px;
+    height:200px;
+    width:37.5%;
+}
+
+.seeds-text {
+    color: #5E8A75;
+    margin-left: 20px;
+    line-height: 2;
+    margin-right: 40px; 
+    margin-left: 1px;
+}
+
+/* flip cards */
+.why-us-section {
+    text-align: center;
+    padding: 30px 20px 50px;
+    background-color: #f8f9fa;
+    border-bottom: 1px solid #d0d0d0;
+}
+
+.section-title {
+    font-size: 2rem;
+    color: #212948;
+    margin-bottom: 35px;
+}
+
+.card-container {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 30px;
+}
+
+.flip-card {
+    background-color: transparent;
+    width: 390px;
+    height: 280px;
+    perspective: 1000px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.flip-card-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s;
+    transform-style: preserve-3d;
+    transform-origin: center;
+}
+
+.flip-card:hover .flip-card-inner {
+    transform: rotateY(180deg);
+}
+
+.flip-card-front, .flip-card-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+    border-radius: 10px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    overflow: hidden; 
+}
+
+.flip-card-front {
+    background-color: #e6ebe7; 
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    /* position: relative; */
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.card1-img {
+    position:absolute;
+    left: 62px;
+    bottom: 30px;
+    width: 32%;
+    height: 78%;
+    opacity: 0.9;
+    z-index: 2; /* Keep image on top of background */
+}
+
+.card2-img {
+    position:absolute;
+    left: 4px;
+    bottom: 30px;
+    width: 50%;
+    height: 78%;
+    opacity: 0.9;
+    z-index: 2; /* Keep image on top of background */
+}
+
+.card3-img {
+    position:absolute;
+    right: 165px;
+    top:0.4px;
+    width: 65%;
+    height: 110%;
+    opacity: 0.9;
+    z-index: 2; /* Keep image on top of background */
+}
+
+.card-title {
+    font-size: 1.6rem;
+    color: white;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.4);
+    font-weight: bold;
+    text-align: center; 
+    padding-left: 150px;
+    padding-top: 10px;
+    z-index: 1; /* Keep title above image */
+    line-height: 1.2;
+    white-space: pre-wrap;
+}
+
+.flip-card-back {
+    background-color: #5E8A75;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transform: rotateY(180deg);
+    padding: 20px;
+}
+
+/* .flip-card-front::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+} */
+
+/*slide show top 10 product*/
+.top-sold-section {
+    text-align: center;
+    padding: 30px 20px;
+    background-color: #E9E6E1;
+    border-bottom: 1px solid #d0d0d0;
+}
+
+.slideshow-container {
+    position: relative;
+    margin: auto;
+    width: 20%; /* Change to a smaller percentage */
+    max-width: 600px; /* Reduce the max width */
+    overflow: hidden;
+}
+
+.mySlides {
+    display: none;
+    width: 100%;
+    height:50%;
+    animation: slideToLeft 5s infinite;
+}
+
+@keyframes slideToLeft {
+    0% {
+        transform: translateX(100%);
+    }
+    25% {
+        transform: translateX(0%);
+    }
+    75% {
+        transform: translateX(0%);
+    }
+    100% {
+        transform: translateX(-100%);
+    }
+}
+
+.product-image {
+    width: auto; /* Adjust this if you want smaller images */
+    max-width: 80%;
+    height: auto; /* Ensure aspect ratio is maintained */
+    max-height: 300px; /* Constrain the image height */
+    border-radius: 5px;
+}
+
+/* Navigation arrows */
+.prev, .next {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    padding: 16px;
+    color: white;
+    font-weight: bold;
+    font-size: 20px;
+    cursor: pointer;
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: 1;
+}
+
+.prev {
+    left: 0;
+    border-top-right-radius: 5px;
+    border-bottom-right-radius: 5px;
+}
+
+.next {
+    right: 0;
+    border-top-left-radius: 5px;
+    border-bottom-left-radius: 5px;
+}
+
+/* Caption text */
+.caption-container {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    text-align: center;
+    background-color: rgba(0, 0, 0, 0.5);
+    color: white;
+    padding: 10px 0;
+}
+
+.caption {
+    color: white;
+    font-size: 18px;
+    padding: 8px 12px;
+    border-radius: 5px;
+    background-color: rgba(0, 0, 0, 0.5);
+}
+
+@media (max-width: 768px) {
+    .experience-container {
+        flex-direction: column;
+        margin-left: 20px;
+    }
+    .slideshow-container {
+        width: 90%;
+    }
+}
+
+.section-subtitle {
+    font-size: 1.15rem;
+    color: #777;
+    margin-top: -35px;
+    margin-bottom: 30px;
+}
+
+.section-subtitle::before,
+.section-subtitle::after {
+    content: "—"; 
+    color: #777;
+    font-size: 1.5rem; 
+    margin: 0 10px; 
+    vertical-align: middle; 
+}
+
+.testimonials-section {
+    background-color: #E9E6E1 ;
+    padding: 30px 20px ;
+    text-align: center;
+}
+
+.testimonials-container {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 30px;
+    padding-bottom: 20px;
+}
+
+.testimonial {
+    background-color: #fff;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    padding: 20px;
+    width: 300px;
+    text-align: left;
+}
+
+.testimonial-text {
+    font-style: italic;
+    font-size: 1rem;
+    margin-bottom: 15px;
+    color: #555;
+}
+
+.customer-info {
+    display: flex;
+    align-items: center;
+    margin-top: 10px;
+}
+
+.customer-photo {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    margin-right: 10px;
+}
+
+.customer-name {
+    font-weight: bold;
+    font-size: 1rem;
+    color: #333;
+}

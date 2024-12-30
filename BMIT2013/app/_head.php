@@ -36,10 +36,10 @@ if (isset($_SESSION['member']['MEMBER_ID'])) {
         <!-- Navigation Links -->
         <ul class="nav-links">
             <li><a href="#" onclick="navigateToHomePage()">Home</a></li>
-            <li><a href="aboutUs.php">About Us</a></li>
+            <li><a href="#" onclick="navigateToAboutUsPage()">About Us</a></li>
             <a href="#" onclick="navigateToProduct()">Product</a>
-            <li><a href="#">Promotion</a></li>
-            <li><a href="contactUs.php">Contact</a></li>
+            <li><a href="#" onclick="navigateToPromotionPage()">Promotion</a></li>
+            <li><a href="#" onclick="navigateToContactUsPage()">Contact</a></li>
         </ul>
 
         <!-- Icons -->
@@ -110,7 +110,7 @@ if (isset($_SESSION['member']['MEMBER_ID'])) {
                         <?php endif; ?>
                     </a>
                     <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="profileDropdown" style="min-width: 128px; left: -30px;">
-                        <li><a class="dropdown-item" href="/member/profile.php">Profile</a></li>
+                        <li><a class="dropdown-item" href="/member/memberProfile.php">Profile</a></li>
                         <li><a class="dropdown-item" href="/member/orderStatus.php">Order Status</a></li>
                         <li><a class="dropdown-item" href="/member/memberLogout.php">Logout</a></li>
                     </ul>
@@ -137,6 +137,21 @@ if (isset($_SESSION['member']['MEMBER_ID'])) {
         // Navigate to homepage
         function navigateToHomePage() {
             window.location.href = '/index.php';
+        }
+
+        // Navigate to about us page
+        function navigateToAboutUsPage() {
+            window.location.href = '/aboutUs.php';
+        }
+
+        // Navigate to promotion page
+        function navigateToPromotionPage() {
+            window.location.href = '/promotion.php';
+        }
+
+        // Navigate to about us page
+        function navigateToContactUsPage() {
+            window.location.href = '/contactUs.php';
         }
 
         // Navigate to product page
