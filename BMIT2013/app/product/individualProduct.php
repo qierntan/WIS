@@ -55,7 +55,7 @@ if (is_post()) {
         $countInStock = $r->COUNTINSTOCK;
 
         $stm = $db->prepare('
-            SELECT ci., c. 
+            SELECT ci.*, c.*
             FROM cartItem AS ci 
             JOIN cart AS c ON ci.CART_ID = c.CART_ID 
             WHERE ci.PRODUCT_ID = ? AND c.MEMBER_ID = ? 
