@@ -3,6 +3,8 @@ ob_start();
 $_title = 'Index';
 include '../_head.php';
 
+$prodType = ['all', 'Seeds', 'Tools', 'Accessories', 'Composts']; // Add your product types here
+
 if (is_post()) {
     if (!isset($_SESSION['member']['MEMBER_ID'])) {
         // Redirect to login if user is not logged in
