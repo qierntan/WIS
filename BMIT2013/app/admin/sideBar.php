@@ -71,7 +71,7 @@ $adminRole = $_SESSION['admin']['ROLE'];
             <?php endif; ?>
 
             <li class="?">
-                <a id="manage-member-link" href="hehe.php">
+                <a id="manage-member-link" href="manageMember.php">
                     <i class='bx bxs-user'></i>
                     <span class="text">Manage Member</span>
                 </a>
@@ -98,8 +98,8 @@ $adminRole = $_SESSION['admin']['ROLE'];
                 </a>
             </li>
 
-            <li class="?">
-                <a id="manage-promotion-link" href="#">
+            <li class="<?= $managePromotion ?>">
+                <a id="manage-promotion-link" href="managePromotion.php">
                     <i class='bx bxs-discount'></i>
                     <span class="text">Manage Promotion</span>
                 </a>

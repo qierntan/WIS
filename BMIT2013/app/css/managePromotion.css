@@ -1,0 +1,246 @@
+a {
+    text-decoration: none;
+    color: blue;
+}
+
+a:active {
+    color: darkblue;
+}
+
+#content {
+    position: relative;
+    width: calc(100% - 280px);
+    left: 280px;
+    transition: .3s ease;
+}
+
+#content main {
+    width: 100%;
+    padding: 36px 24px;
+    max-height: calc(100vh - 56px);
+    overflow-y: auto;
+}
+
+#content main .head-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    grid-gap: 16px;
+    flex-wrap: wrap;
+}
+
+#content main .head-title .left h1 {
+    font-size: 36px;
+    font-weight: 600;
+    margin-bottom: 10px;
+    color: black;
+}
+
+/* Table Styling */
+.table-data {
+    margin-top: 20px;
+}
+
+.promotion-table table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.promotion-table table th,
+.promotion-table table td {
+    padding: 12px 15px;
+    text-align: left;
+}
+
+.promotion-table table th {
+    background-color: white;
+}
+
+.add-user-button {
+    display: inline-block;
+    padding: 10px 20px;
+    background-color: #007bff;
+    color: white;
+    text-decoration: none;
+    border-radius: 5px;
+    transition: background-color 0.3s;
+    margin-top: 50px;
+}
+
+.add-user-button:hover {
+    background-color: #007bff;
+}
+
+/* Add Product Form Styling */
+#addPromoModal .modal-content {
+    background-color: #fefefe;
+    margin: 20% auto; /* Center modal vertically and horizontally */
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    width: 80%;
+    max-width: 600px; /* Set maximum width */
+}
+
+#addPromoModal .close-button {
+    color: #aaa;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+#addPromoModal .close-button:hover {
+    color: black;
+}
+
+#addPromoModal form {
+    display: grid;
+    grid-gap: 10px;
+}
+
+#addPromoModal form label {
+    font-weight: bold;
+}
+
+#addPromoModal form input[type="text"],
+#addPromoModal form input[type="number"] {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    box-sizing: border-box;
+}
+
+#addPromoModal form input[type="submit"] {
+    padding: 10px 20px;
+    background-color: #007bff;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+#addPromoModal form input[type="submit"]:hover,
+#addPromoModal form .cancel-button:hover {
+    background-color: #0056b3;
+}
+
+/* Edit Form Styling */
+.modal {
+    display: none; /* Hide modal by default */
+    position: fixed;
+    z-index: 1;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.5); /* Black background with opacity */
+}
+
+.modal-content {
+    background-color: #fefefe;
+    margin: 20% auto; /* Center modal vertically and horizontally */
+    padding: 20px;
+    border: 1px solid #888;
+    width: 80%;
+    max-width: 600px; /* Set maximum width */
+    border-radius: 10px;
+}
+
+.modal-content {
+    background-color: #fefefe;
+    margin: 20% auto; /* Center modal vertically and horizontally */
+    padding: 20px;
+    border: 1px solid #888;
+    width: 80%;
+    max-width: 600px; /* Set maximum width */
+    border-radius: 10px;
+}
+
+.close-button {
+    color: #aaa;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+}
+
+.close-button:hover,
+.close-button:focus {
+    color: black;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.update-form label {
+    margin-top: 10px;
+    display: block;
+}
+
+.update-form input[type="text"],
+.update-form input[type="number"] {
+    width: calc(100% - 20px);
+    padding: 8px;
+    margin-top: 5px;
+    margin-bottom: 15px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    box-sizing: border-box;
+}
+
+.update-form input[type="submit"] {
+    background-color: #007bff;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    padding: 10px 20px;
+    text-align: center;
+    text-decoration: none;
+    display: inline-block;
+    font-size: 16px;
+    margin-right: 10px;
+    cursor: pointer;
+}
+
+.update-form input[type="submit"]:hover {
+    background-color: #0056b3;
+}
+
+/* Adjustments for smaller screens */
+@media only screen and (max-width: 600px) {
+    .modal-content {
+        width: 90%;
+    }
+}
+
+#updateForm label,
+#updateForm input[type="text"],
+#updateForm input[type="number"] {
+    display: block;
+    margin-bottom: 10px; /* Add some space between elements */
+}
+
+/*search style*/
+.search {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+}
+
+.search h1 {
+    font-size: 24px;
+    font-weight: bold; /* Keep the title bold */
+    color: #333;
+}
+
+.search input[type="text"] {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-size: 16px;
+}

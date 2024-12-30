@@ -1,7 +1,7 @@
 <?php
 session_start();  // Start the session
 require_once '../_base.php';  // Include database connection
-
+ 
 // Check if cookies are set and autofill the fields
 $rememberedEmail = isset($_COOKIE['remember_email']) ? $_COOKIE['remember_email'] : '';
 $rememberedPassword = isset($_COOKIE['remember_password']) ? $_COOKIE['remember_password'] : '';
