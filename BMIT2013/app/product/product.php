@@ -3,7 +3,13 @@ ob_start();
 $_title = 'Index';
 include '../_head.php';
 
-$prodType = ['all', 'Seeds', 'Tools', 'Accessories', 'Composts']; // Add your product types here
+// Fetch categories dynamically
+$stm = $db->prepare('SELECT CATEGORY_NAME FROM category WHERE STATUS = "Active"');
+$stm->execute();
+$categories = $stm->fetchAll(PDO::FETCH_COLUMN);
+
+// Prepend "all" to the list of categories for the dropdown
+$prodType = array_merge(['all'], $categories);
 
 if (is_post()) {
     if (!isset($_SESSION['member']['MEMBER_ID'])) {
@@ -97,7 +103,6 @@ $sql = "
         AND c.STATUS = 'Active'
 ";
 
-
 // Add search condition for name if provided
 if (!empty($name)) {
     $sql .= " AND p.NAME LIKE :name";
@@ -105,7 +110,7 @@ if (!empty($name)) {
 
 // Add filter condition for prodType if provided and not "all"
 if ($filterProdType !== 'all') {
-    $sql .= " AND p.PRODTYPE = :prodType";
+    $sql .= " AND c.CATEGORY_NAME = :prodType";
 }
 
 // Add sorting condition
@@ -134,6 +139,7 @@ $productList = $stm->fetchAll(PDO::FETCH_ASSOC);
 $_SESSION['productList'] = $productList;
 ob_end_flush();
 ?>
+
 
 <!DOCTYPE html>
 <html lang="en">
