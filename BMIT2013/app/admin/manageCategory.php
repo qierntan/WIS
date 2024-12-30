@@ -62,20 +62,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit();
     }
 
-    // Handle the category status update
     if (isset($_POST['action']) && $_POST['action'] === 'update_status') {
         $categoryId = $_POST['category_id'];
         $newStatus = $_POST['new_status'];
 
-        // Update category status
         $stmt = $db->prepare("UPDATE CATEGORY SET STATUS = ? WHERE CATEGORY_ID = ?");
         $stmt->execute([$newStatus, $categoryId]);
 
+        $_SESSION['status_updated'] = true;
         header("Location: manageCategory.php");
         exit();
     }
 
-    // Handle the add category functionality
     if (isset($_POST['action']) && $_POST['action'] === 'add') {
         $categoryName = htmlspecialchars($_POST['category_name']);
 
@@ -105,7 +103,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="../css/manageCategory.css">
+    <script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
 </head>
+<?php if (isset($_SESSION['status_updated']) && $_SESSION['status_updated']): ?>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            swal("Success!", "Category status updated successfully.", "success");
+        });
+    </script>
+    <?php unset($_SESSION['status_updated']); ?>
+<?php endif; ?>
 
 <body>
     <?php include('sideBar.php'); ?>
@@ -264,7 +271,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         document.getElementById("categorySearch").addEventListener("input", function () {
-            var input = this.value.trim().toLowerCase(); 
+            var input = this.value.trim().toLowerCase();
             var rows = document.querySelectorAll("table tbody tr"); // Get all table rows
 
             rows.forEach(function (row) {
