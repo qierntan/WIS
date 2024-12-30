@@ -1,34 +1,30 @@
 <?php
 session_start();
-// Check if the admin is logged in
 if (!isset($_SESSION['admin']) || !isset($_SESSION['admin']['ROLE'])) {
-    // Redirect to login page if not logged in or 'role' key is missing
     header("Location: adminLogin.php");
     exit();
 }
 
 $manageAdmin = "active";
 $adminName = $_SESSION['admin']['NAME'];
-$adminRole = $_SESSION['admin']['ROLE']; // Ensure role is set
+$adminRole = $_SESSION['admin']['ROLE'];
 
-include('../_base.php'); // Adjust the path accordingly
+include('../_base.php'); 
 
-// Default sorting options
+// Default Option for Sorting 
 $sortColumn = isset($_GET['sortColumn']) ? $_GET['sortColumn'] : 'ADMIN_ID';
 $sortOrder = isset($_GET['sortOrder']) && $_GET['sortOrder'] == 'desc' ? 'desc' : 'asc';
 
-// Pagination variables
+// Pagination
 $recordsPerPage = 5;
 $currentPage = isset($_GET['page']) ? (int) $_GET['page'] : 1;
 $offset = ($currentPage - 1) * $recordsPerPage;
 
-// Fetch the total number of admins to calculate total pages
 $stmt = $db->prepare("SELECT COUNT(*) FROM ADMIN WHERE ROLE = 'Admin'");
 $stmt->execute();
 $totalRecords = $stmt->fetchColumn();
 $totalPages = ceil($totalRecords / $recordsPerPage);
 
-// Fetch admins with LIMIT and OFFSET
 $stmt = $db->prepare("SELECT * FROM ADMIN WHERE ROLE = 'Admin' ORDER BY $sortColumn $sortOrder LIMIT :limit OFFSET :offset");
 $stmt->bindParam(':limit', $recordsPerPage, PDO::PARAM_INT);
 $stmt->bindParam(':offset', $offset, PDO::PARAM_INT);
@@ -40,7 +36,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (isset($_POST['action'])) {
         $action = $_POST['action'];
 
-        // Check for unique email
         $email = htmlspecialchars($_POST['adminEmail']);
         $stmt = $db->prepare("SELECT COUNT(*) FROM ADMIN WHERE EMAIL = ?");
         $stmt->execute([$email]);
@@ -50,33 +45,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $errorMessage = "This email is already in use. Please choose a different one.";
         } else {
             if ($action === 'add') {
-                // Generate dynamic Admin ID
                 $adminId = 'A' . rand(1000, 9999);
 
                 // Add new admin
                 $name = htmlspecialchars($_POST['adminName']);
-                $role = "Admin";  // Default role set to Admin
+                $role = "Admin";  
                 $password = sha1("Admin12345");
                 $salary = 3500;
                 $joinDate = date("Y-m-d");
 
-                // Insert into database
                 $stmt = $db->prepare("INSERT INTO ADMIN (ADMIN_ID, NAME, EMAIL, ROLE, PASSWORD, SALARY, JOINDATE) VALUES (?, ?, ?, ?, ?, ?, ?)");
                 $stmt->execute([$adminId, $name, $email, $role, $password, $salary, $joinDate]);
 
-                header("Location: manageAdmin.php"); // Redirect after adding
+                header("Location: manageAdmin.php"); 
                 exit();
             } elseif ($action === 'update') {
-                // Edit existing admin (no change in ID)
+                // Edit admin
                 $adminId = $_POST['adminId'];
                 $name = htmlspecialchars($_POST['adminName']);
-                $role = "Admin";  // Default role set to Admin
+                $role = "Admin"; 
 
-                // Update in database
                 $stmt = $db->prepare("UPDATE ADMIN SET NAME = ?, EMAIL = ?, ROLE = ? WHERE ADMIN_ID = ?");
                 $stmt->execute([$name, $email, $role, $adminId]);
 
-                header("Location: manageAdmin.php"); // Redirect after updating
+                header("Location: manageAdmin.php");
                 exit();
             } elseif ($action === 'delete') {
                 $adminId = $_POST['adminId'];
@@ -87,18 +79,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 header("Location: manageAdmin.php");
                 exit();
             } elseif ($action === 'batch_delete') {
-                // Get the selected admin IDs
                 if (isset($_POST['adminIds']) && is_array($_POST['adminIds'])) {
                     $adminIds = $_POST['adminIds'];
 
-                    // Prepare the placeholders for the SQL query
                     $placeholders = implode(',', array_fill(0, count($adminIds), '?'));
 
                     // Delete admins in batch
                     $stmt = $db->prepare("DELETE FROM ADMIN WHERE ADMIN_ID IN ($placeholders)");
                     $stmt->execute($adminIds);
 
-                    header("Location: manageAdmin.php"); // Redirect after deleting
+                    header("Location: manageAdmin.php"); 
                     exit();
                 } else {
                     $errorMessage = "No admins selected for deletion.";
@@ -123,16 +113,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <body>
     <?php include('sideBar.php'); ?>
 
-    <!-- Content Area -->
     <div class="content">
         <h1 style="font-size:35px; margin-top:18px;">Manage Admins</h1>
 
-        <!-- Display error message if email exists -->
         <?php if (isset($errorMessage)): ?>
             <div class="error-message"><?php echo $errorMessage; ?></div>
         <?php endif; ?>
 
-        <!-- Add Button above the table -->
         <div>
             <button class="add-button" onclick="openAddModal()">+ Add Admin</button>
         </div>
@@ -259,17 +246,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     <script>
         $(document).ready(function () {
-            // Open Add Modal
             function openAddModal() {
                 $('#addAdminModal').show();
             }
 
-            // Close Add Modal
             function closeAddModal() {
                 $('#addAdminModal').hide();
             }
 
-            // Open Edit Modal
             function openEditModal(adminId, adminName, adminEmail) {
                 event.preventDefault();
                 $('#editAdminModal').show();
@@ -278,30 +262,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $('#editAdminEmail').val(adminEmail);
             }
 
-            // Close Edit Modal
             function closeEditModal() {
                 $('#editAdminModal').hide();
             }
 
-            // Confirm Delete Modal
             function confirmDelete(adminId) {
                 event.preventDefault();
                 $('#deleteAdminModal').show();
                 $('#deleteAdminId').val(adminId);
             }
 
-            // Close Delete Modal
             function closeDeleteModal() {
                 $('#deleteAdminModal').hide();
             }
 
-            // Select All Admins
             function selectAllAdmins() {
                 var selectAll = $('#selectAll').prop('checked');
                 $('input[name="adminIds[]"]').prop('checked', selectAll);
             }
 
-            // Attach event handlers using jQuery
             $('#selectAll').on('click', selectAllAdmins);
             $('.add-button').on('click', openAddModal);
             $('.close').on('click', function () {
@@ -324,22 +303,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     <script>
         document.getElementById("adminSearch").addEventListener("input", function () {
-            var input = this.value.trim().toLowerCase(); // Get the search input
-            var rows = document.querySelectorAll("table tbody tr"); // Get all table rows
+            var input = this.value.trim().toLowerCase(); 
+            var rows = document.querySelectorAll("table tbody tr");
 
             rows.forEach(function (row) {
-                var adminIdCell = row.querySelector("td:nth-child(2)"); // Get the admin ID cell
-                var adminNameCell = row.querySelector("td:nth-child(3)"); // Get the admin Name cell
+                var adminIdCell = row.querySelector("td:nth-child(2)"); 
+                var adminNameCell = row.querySelector("td:nth-child(3)"); 
 
-                // Check if either Admin ID or Name contains the search input
                 if (adminIdCell && adminNameCell) {
                     var adminId = adminIdCell.textContent.trim().toLowerCase();
                     var adminName = adminNameCell.textContent.trim().toLowerCase();
 
                     if (adminId.includes(input) || adminName.includes(input)) {
-                        row.style.display = ""; // Show row if it matches
+                        row.style.display = ""; 
                     } else {
-                        row.style.display = "none"; // Hide row if it doesn't match
+                        row.style.display = "none";
                     }
                 }
             });

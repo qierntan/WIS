@@ -1,11 +1,8 @@
 <?php
 include '../_base.php';
 
-// ----------------------------------------------------------------------------
-
 $id = req('id');
 
-// TODO: (2) Is token id valid?
 if (!is_exists($id, 'ADMINTOKEN', 'ID')) {
     temp('info', 'Invalid token. Try again');
 }
@@ -30,7 +27,6 @@ if (is_post()) {
         $_err['confirm'] = 'Passwords do not match';
     }
 
-    // DB operation
     if (!$_err) {
         $stm = $db->prepare('
             UPDATE ADMIN
@@ -42,13 +38,11 @@ if (is_post()) {
         $stm->execute([$password, $id, $id]);
 
 
-        // Set session for SweetAlert
-        temp('showSwal', true);  // This flag will trigger the SweetAlert
-        temp('registerSuccess', 'Password updated successfully');  // Success message
+        temp('showSwal', true);  
+        temp('registerSuccess', 'Password updated successfully'); 
     }
 }
 
-// ----------------------------------------------------------------------------
 ?>
 
 <!DOCTYPE html>
@@ -69,7 +63,6 @@ if (is_post()) {
     <div class="container">
         <h1>Reset Password</h1>
 
-        <!-- Show error messages if validation fails -->
         <?php if (isset($_err['password'])): ?>
             <div class="error-message"><?= $_err['password']; ?></div>
         <?php endif; ?>
@@ -100,34 +93,28 @@ if (is_post()) {
         </form>
     </div>
 
-    <!-- SweetAlert JS -->
-
     <script>
         $(document).ready(function () {
-            // Check if 'showSwal' flag is set after form submission
             <?php if (temp('showSwal')): ?>
                 swal("Congrats", "<?= temp('registerSuccess'); ?>", "success")
                     .then(function () {
-                        window.location.href = 'adminLogin.php'; // Redirect after the popup closes
+                        window.location.href = 'adminLogin.php'; 
                     });
             <?php endif; ?>
 
-            // Select all input fields with icons
             $('.input-icon input').each(function () {
                 const $input = $(this);
-                const $icon = $input.prev('i'); // Select the <i> tag before the input
+                const $icon = $input.prev('i'); 
 
-                // Check if the input is already filled (e.g., autofill)
                 if ($input.val().trim() !== '') {
-                    $icon.hide(); // Hide the icon if the field is not empty
+                    $icon.hide(); 
                 }
 
-                // Add event listener for input event
                 $input.on('input', function () {
                     if ($input.val().trim() !== '') {
-                        $icon.hide(); // Hide the icon when typing
+                        $icon.hide(); 
                     } else {
-                        $icon.show(); // Show the icon when input is empty
+                        $icon.show(); 
                     }
                 });
             });

@@ -108,20 +108,6 @@ $adminRole = $_SESSION['admin']['ROLE'];
         </ul>
 
         <ul class="side-menu">
-            <!-- <li>
-                    <a href="#" class="profile" id="profile-link">
-                        <img src="data:image/jpg;base64,${admin.image}" alt="" class="profile-img" style="margin-right: 10px; margin-left: 8px;">
-                        <span class="text">Profile</span>
-                    </a>
-                </li> -->
-
-            <!-- <li>
-                    <a href="#" class="profile" id="profile-link">
-                        <img src="../images/default.png" alt="" class="profile-img" style="margin-right: 10px; margin-left: 8px;">
-                        <span class="text">Profile</span>
-                    </a>
-                    </li> -->
-
             <li>
                 <a href="adminLogout.php" class="logout" id="logout-link">
                     <i class='bx bxs-log-out-circle'></i>

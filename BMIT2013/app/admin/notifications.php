@@ -4,19 +4,16 @@ include('sideBar.php');
 
 $lowStockThreshold = 2;
 
-// Prepare the query
 $query = "SELECT p.PRODUCT_ID, p.NAME, p.COUNTINSTOCK, c.CATEGORY_NAME 
           FROM PRODUCT p 
           JOIN CATEGORY c ON p.CATEGORY_ID = c.CATEGORY_ID
           WHERE p.COUNTINSTOCK < :lowStockThreshold AND p.STATUS = 'active'";
 
-// Prepare the statement
 $stmt = $db->prepare($query);
 
-// Bind the parameter using PDO method
+
 $stmt->bindParam(':lowStockThreshold', $lowStockThreshold, PDO::PARAM_INT);
 
-// Execute the query
 $stmt->execute();
 
 // Check if there are any low stock products
@@ -29,7 +26,6 @@ if ($stmt->rowCount() > 0) {
                 <th>Stock Remaining</th>
             </tr>";
 
-    // Fetch and display the results
     while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
         echo "<tr>
                 <td>" . htmlspecialchars($row['NAME']) . "</td>
@@ -43,7 +39,6 @@ if ($stmt->rowCount() > 0) {
     echo "<p style='color: black;'>No products are low in stock.</p>";
 }
 
-// Close the statement after it's done
 $stmt = null;
 ?>
 
