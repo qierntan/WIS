@@ -38,6 +38,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = "Password must be at least 8 characters long, include an uppercase letter, a lowercase letter, a number, and a special character.";
     }
     
+    // Check if email is already used by another member
+    $emailCheckSql = "SELECT MEMBER_ID FROM MEMBER WHERE EMAIL = ? AND MEMBER_ID != ?";
+    $stmt = $db->prepare($emailCheckSql);
+    $stmt->execute([$email, $memberId]);
+    if ($stmt->fetch()) {
+        $error = "The email is already in use by another account.";
+    }
+
     //Handle image upload
     $profileImageData = null;
     if (isset($_FILES['profileImageInput']) && $_FILES['profileImageInput']['error'] === UPLOAD_ERR_OK) {
@@ -63,10 +71,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $updateSql = "UPDATE MEMBER SET NAME = ?, EMAIL = ?, CONTACT = ?, ADDRESS = ?, PASSWORD = ? WHERE MEMBER_ID = ?";
             $stmt = $db->prepare($updateSql);
             $stmt->execute([$name, $email, $contact, $address, $hashedPassword, $memberId]);
+            temp('updateSuccess', "Profile updated successfully");
+            temp('showSwal', true); 
+            
         } else {
             $updateSql = "UPDATE MEMBER SET NAME = ?, EMAIL = ?, CONTACT = ?, ADDRESS = ? WHERE MEMBER_ID = ?";
             $stmt = $db->prepare($updateSql);
             $stmt->execute([$name, $email, $contact, $address, $memberId]);
+            temp('updateSuccess', "Profile updated successfully");
+            temp('showSwal', true); 
         }
 
         if ($profileImageData !== null) {
@@ -75,6 +88,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stmt->execute([$profileImageData, $memberId]);
 
             $_SESSION['member']['IMAGE'] = $profileImageData; // Update session image
+            temp('updateSuccess', "Image uploaded successfully");
+            temp('showSwal', true); 
         }
 
         header("Location: ../member/memberProfile.php");
@@ -90,6 +105,7 @@ ob_end_flush();
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= htmlspecialchars($_title) ?></title>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert/dist/sweetalert.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/css/memberProfile.css">
 </head>
@@ -148,6 +164,15 @@ ob_end_flush();
             </div>
         </div>
         <button type="submit" class="submit-btn">Update Profile</button>
+
+        <?php if (temp('showSwal')): ?>
+            <script>
+                swal("Congrats", "<?= temp('updateSuccess'); ?>", "success")
+                    .then(function () {
+                        window.location.href = '../member/memberProfile.php'; 
+                    });
+            </script>
+        <?php endif; ?>
     </form>
 </div>
 </div>

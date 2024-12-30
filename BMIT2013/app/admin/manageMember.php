@@ -118,8 +118,12 @@ if (is_post()) {
                     $cartItemsCount = $stmt->fetchColumn();
 
                     if ($cartItemsCount > 0) {
-                        // Add an error message for the specific member
-                        $errorMessages[] = "Member with ID $memberId has items in their cart. Please clear the cart first.";
+                        $setInactiveSql = "UPDATE MEMBER SET STATUS = 'Inactive' WHERE MEMBER_ID = ?";
+                        $stmt = $db->prepare($setInactiveSql);
+                        $stmt->execute([$memberId]);
+                        $inactiveMembers[] = $memberId;
+
+                        $errorMessages[] = "Member has items in their cart. Status set to Inactive.";
                         continue; // Skip to the next member
                     } else {
                         // If the cart has no items, delete the cart record
@@ -139,7 +143,7 @@ if (is_post()) {
                 // If there were issues with some members, set an error message
                 $_SESSION['memberMessageError'] = implode('<br>', $errorMessages);
             } else {
-                $_SESSION['memberMessage'] = 'Selected members deleted successfully.';
+                $_SESSION['memberMessage'] = 'Selected Members Deleted Successfully.';
             }
 
             redirect();
@@ -188,7 +192,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         $cartItemsCount = $stmt->fetchColumn();
 
         if ($cartItemsCount > 0) {
-            $_SESSION['memberMessage'] = 'Member has items in their cart. Please clear the cart first.';
+            $_SESSION['memberMessage'] = 'Member has item(s) in their cart. Please clear the cart first.';
             redirect();
             exit;
         } else {
@@ -204,7 +208,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
     $stmt = $db->prepare($deleteMemberSql);
     $stmt->execute([$memberId]);
 
-    $_SESSION['memberMessage'] = 'Member deleted successfully.';
+    $_SESSION['memberMessage'] = 'Member Deleted Successfully.';
     redirect();
     exit;
 }
@@ -514,8 +518,8 @@ ob_end_flush();
             input.remove();
         });
 
-        // Loop through each selected member
-        selectedMembers.forEach(function (member) {
+            // Loop through each selected member
+            selectedMembers.forEach(function (member) {
             var memberId = member.value;
             var memberName = member.closest('tr').querySelector('td:nth-child(3)').textContent; // Get member name
 
@@ -555,9 +559,9 @@ ob_end_flush();
         swal("Sorry", ltStatus, "error");
     } else if (ltStatus === "Member ID already exists, try again.") {
         swal("Sorry", ltStatus, "error");
-    } else if (ltStatus === "Selected members deleted successfully.") {
+    } else if (ltStatus === "Selected Members Deleted Successfully.") {
         swal("Congrats", ltStatus, "success");
-    } else if (ltStatus === "Member has items in their cart. Please clear the cart first.") {
+    } else if (ltStatus === "Member has item(s) in their cart. Please clear the cart first.") {
         swal("Sorry", ltStatus, "error");
     } else if (ltStatus === "All Members Updated Successfully.") {
         swal("Congrats", ltStatus, "success");
@@ -569,9 +573,8 @@ ob_end_flush();
         swal("Congrats", ltStatus, "success");
     } else if (ltStatus === "All Members Deleted Successfully.") {
         swal("Congrats", ltStatus, "success");
-    } else if (ltStatus === "Some members have items in their cart. Unable to proceed batch deletion.") {
-        swal("Sorry", ltStatus, "error");
-    }
+    } 
+    
     <?php $_SESSION['memberMessage'] = null; ?>
     <?php $_SESSION['memberMessageError'] = null; ?>
 </script>
