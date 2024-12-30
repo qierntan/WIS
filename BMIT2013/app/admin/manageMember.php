@@ -95,6 +95,63 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
     exit;
 }
 
+// Batch Delete Members
+if (is_post()) {
+    if (isset($_POST['deleteSelected'])) {
+
+        $selectedMembers = $_POST['memberIds'] ?? [];
+        $errorMessages = [];
+
+        if (!empty($selectedMembers)) {
+            foreach ($selectedMembers as $memberId) {
+                // Check if the member has any cart items
+                $checkCartSql = "SELECT CART_ID FROM CART WHERE MEMBER_ID = ?";
+                $stmt = $db->prepare($checkCartSql);
+                $stmt->execute([$memberId]);
+                $cartId = $stmt->fetchColumn();
+
+                if ($cartId) {
+                    // Check if the cart has any items
+                    $checkCartItemsSql = "SELECT COUNT(*) FROM CARTITEM WHERE CART_ID = ?";
+                    $stmt = $db->prepare($checkCartItemsSql);
+                    $stmt->execute([$cartId]);
+                    $cartItemsCount = $stmt->fetchColumn();
+
+                    if ($cartItemsCount > 0) {
+                        // Add an error message for the specific member
+                        $errorMessages[] = "Member with ID $memberId has items in their cart. Please clear the cart first.";
+                        continue; // Skip to the next member
+                    } else {
+                        // If the cart has no items, delete the cart record
+                        $deleteCartSql = "DELETE FROM CART WHERE CART_ID = ?";
+                        $stmt = $db->prepare($deleteCartSql);
+                        $stmt->execute([$cartId]);
+                    }
+                }
+
+                // Proceed with member deletion
+                $deleteMemberSql = "DELETE FROM MEMBER WHERE MEMBER_ID = ?";
+                $stmt = $db->prepare($deleteMemberSql);
+                $stmt->execute([$memberId]);
+            }
+
+            if (!empty($errorMessages)) {
+                // If there were issues with some members, set an error message
+                $_SESSION['memberMessageError'] = implode('<br>', $errorMessages);
+            } else {
+                $_SESSION['memberMessage'] = 'Selected members deleted successfully.';
+            }
+
+            redirect();
+        } else {
+            // No members selected
+            $_SESSION['memberMessageError'] = 'No members selected for deletion.';
+            redirect();
+        }
+    }
+}
+
+
 // Batch Edit Member Status
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'batch_update') {
     if (isset($_POST['memberIds']) && is_array($_POST['memberIds'])) {
@@ -152,49 +209,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
     exit;
 }
 
-// Batch Delete Members
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'batch_delete') {
-    if (isset($_POST['memberIds']) && is_array($_POST['memberIds'])) {
-        $memberIds = $_POST['memberIds'];
-
-        foreach ($memberIds as $memberId) {
-            // Check if the member has a cart record
-            $checkCartSql = "SELECT CART_ID FROM CART WHERE MEMBER_ID = ?";
-            $stmt = $db->prepare($checkCartSql);
-            $stmt->execute([$memberId]);
-            $cartId = $stmt->fetchColumn();
-    
-            if ($cartId) {
-                // Check if the cart has any items
-                $checkCartItemsSql = "SELECT COUNT(*) FROM CARTITEM WHERE CART_ID = ?";
-                $stmt = $db->prepare($checkCartItemsSql);
-                $stmt->execute([$cartId]);
-                $cartItemsCount = $stmt->fetchColumn();
-    
-                if ($cartItemsCount > 0) {
-                    $_SESSION['memberMessage'] = 'Some members have items in their cart. Unable to proceed batch deletion.';
-                    redirect();
-                    exit;
-                } else {
-                    // If the cart has no items, delete the cart record
-                    $deleteCartSql = "DELETE FROM CART WHERE CART_ID = ?";
-                    $stmt = $db->prepare($deleteCartSql);
-                    $stmt->execute([$cartId]);
-                }
-            }
-    
-            // Proceed with member deletion
-            $deleteMemberSql = "DELETE FROM MEMBER WHERE MEMBER_ID = ?";
-            $stmt = $db->prepare($deleteMemberSql);
-            $stmt->execute([$memberId]);
-        }
-    
-        $_SESSION['memberMessage'] = 'All Members Deleted Successfully.';
-        redirect();
-        exit;
-    }
-}
-
 $memberMessage = $_SESSION['memberMessage'] ?? null;
 ob_end_flush();
 ?>
@@ -209,6 +223,18 @@ ob_end_flush();
 </head>
 
 <body>
+     <!-- Display error message if email exists -->
+     <?php if (isset($_SESSION['memberMessageError']) && $_SESSION['memberMessageError']): ?>
+    <div style="
+        color: red; 
+        padding: 10px; 
+        margin-top: 10px; 
+        margin-left: 350px;">
+        <?php echo $_SESSION['memberMessageError']; ?>
+    </div>
+<?php endif; ?>
+
+    
 <!-- Content Area -->
 <div class="content">
     <div class="head-title">
@@ -273,7 +299,7 @@ ob_end_flush();
         </table>
         <div class="button-row">
             <button class="batch-update" onclick="openBatchEditModal()">Batch Update</button>
-            <button class="batch-delete" onclick="return confirm('Are you sure you want to delete selected members?')">Batch Delete</button>
+            <button class="batch-delete" type="submit" name="deleteSelected" onclick="return confirm('Are you sure you want to delete selected members?')">Batch Delete</button>
         </div>
     </form>
     <input type="hidden" id="msgStatus" value="<?php echo isset($_SESSION['memberMessage']) ? $_SESSION['memberMessage'] : ''; ?>">
@@ -547,6 +573,7 @@ ob_end_flush();
         swal("Sorry", ltStatus, "error");
     }
     <?php $_SESSION['memberMessage'] = null; ?>
+    <?php $_SESSION['memberMessageError'] = null; ?>
 </script>
 </body>
 </html>
