@@ -82,17 +82,35 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         $editSql = "UPDATE MEMBER SET NAME = ?, CONTACT = ?, EMAIL = ?, ADDRESS = ?, PASSWORD = ?, STATUS = ? WHERE MEMBER_ID = ?";
         $stmt = $db->prepare($editSql);
         $stmt->execute([$name, $contact, $email, $address, $password, $status, $memberId]);
-        $_SESSION['memberMessage'] = 'Member updated successfully.';
+        $_SESSION['memberMessage'] = 'Member Updated Successfully.';
     } else {
         // Update without changing the password
         $editSql = "UPDATE MEMBER SET NAME = ?, CONTACT = ?, EMAIL = ?, ADDRESS = ?, STATUS = ? WHERE MEMBER_ID = ?";
         $stmt = $db->prepare($editSql);
         $stmt->execute([$name, $contact, $email, $address, $status, $memberId]);
-        $_SESSION['memberMessage'] = 'Member updated successfully.';
+        $_SESSION['memberMessage'] = 'Member Updated Successfully.';
     }
 
     redirect();
     exit;
+}
+
+// Batch Edit Member Status
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'batch_update') {
+    if (isset($_POST['memberIds']) && is_array($_POST['memberIds'])) {
+        $memberIds = $_POST['memberIds'];
+        $status = $_POST['status'];
+
+        foreach ($memberIds as $memberId) {
+            $updateSql = "UPDATE MEMBER SET STATUS = ? WHERE MEMBER_ID = ?";
+            $stmt = $db->prepare($updateSql);
+            $stmt->execute([$status, $memberId]);
+        }
+    
+        $_SESSION['memberMessage'] = 'All Members Updated Successfully.';
+        redirect();
+        exit;
+    }
 }
 
 // Individual Delete Member
@@ -171,7 +189,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             $stmt->execute([$memberId]);
         }
     
-        $_SESSION['memberMessage'] = 'All members deleted successfully.';
+        $_SESSION['memberMessage'] = 'All Members Deleted Successfully.';
         redirect();
         exit;
     }
@@ -186,6 +204,7 @@ ob_end_flush();
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
     <link rel="stylesheet" href="../css/manageMember.css">
 </head>
 
@@ -252,11 +271,9 @@ ob_end_flush();
                 <?php endforeach; ?>
             </tbody>
         </table>
-        <div>
+        <div class="button-row">
+            <button class="batch-update" onclick="openBatchEditModal()">Batch Update</button>
             <button class="batch-delete" onclick="return confirm('Are you sure you want to delete selected members?')">Batch Delete</button>
-        </div>
-        <div>
-            <button class="batch-update" onclick="openBatchUpdateModal()">Batch Update</button>
         </div>
     </form>
     <input type="hidden" id="msgStatus" value="<?php echo isset($_SESSION['memberMessage']) ? $_SESSION['memberMessage'] : ''; ?>">
@@ -362,7 +379,31 @@ ob_end_flush();
     </div>
 </div>
 
+<!-- Batch Edit Modal -->
+<div id="batchEditModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeBatchEditModal()">&times;</span>
+        <h2>Batch Update Status</h2>
+        <p>You are about to update the following members:</p>
+        <ul id="selectedMembersList">
+            <!-- dynamically populate member IDs and names -->
+        </ul>
+        <form action="manageMember.php" id="batchEditForm" method="POST">
+            <input type="hidden" name="action" value="batch_update">
+            <select name="status" id="batchStatus" required>
+                <option value="Active">Active</option>
+                <option value="Inactive">Inactive</option>
+                <option value="Blocked">Blocked</option>
+            </select>
+
+            <button type="button" onclick="confirmBatchEdit()">Confirm</button>
+            <button type="button" onclick="closeBatchEditModal()" class="cancel-button">Cancel</button>
+        </form>
+    </div>
+</div>
+
 <script>
+    // Add Function
     function openAddModal() {
         document.getElementById('addMemberModal').style.display = "block";
     }
@@ -371,6 +412,7 @@ ob_end_flush();
         document.getElementById('addMemberModal').style.display = "none";
     }
 
+    // Individiual Edit Function
     function openEditModal(memberId, memberName, memberContact, memberEmail, memberAddress, memberPassword, memberStatus) {
         event.preventDefault();
         var modal = document.getElementById('editMemberModal');
@@ -390,6 +432,7 @@ ob_end_flush();
         document.getElementById('editMemberModal').style.display = "none";
     }
 
+    // Individual Delete Function
     function confirmDelete(memberId) {
         event.preventDefault();
         document.getElementById('deleteMemberModal').style.display = "block";
@@ -400,6 +443,7 @@ ob_end_flush();
         document.getElementById('deleteMemberModal').style.display = "none";
     }
 
+    // Select All Members Function
     function selectAllMembers() {
         var checkboxes = document.querySelectorAll('input[name="memberIds[]"]');
         var selectAll = document.getElementById('selectAll').checked;
@@ -408,6 +452,7 @@ ob_end_flush();
         });
     }
 
+    // Search Function
     document.getElementById("memberSearch").addEventListener("input", function () {
         var input = this.value.trim().toLowerCase(); // Get the search input
         var rows = document.querySelectorAll("table tbody tr"); // Get all table rows
@@ -430,6 +475,52 @@ ob_end_flush();
         });
     });
 
+    //  Batch Edit Function
+        function openBatchEditModal() {
+        event.preventDefault();
+        document.getElementById('batchEditModal').style.display = "block";
+        var selectedMembers = document.querySelectorAll('input[name="memberIds[]"]:checked');
+        var selectedMembersList = document.getElementById('selectedMembersList');
+        var batchEditForm = document.getElementById('batchEditForm');
+        selectedMembersList.innerHTML = '';
+
+        batchEditForm.querySelectorAll('input[name="memberIds[]"]').forEach(function(input) {
+            input.remove();
+        });
+
+        // Loop through each selected member
+        selectedMembers.forEach(function (member) {
+            var memberId = member.value;
+            var memberName = member.closest('tr').querySelector('td:nth-child(3)').textContent; // Get member name
+
+            // Create list item to show in modal
+            var listItem = document.createElement('li');
+            listItem.textContent = memberId + ' - ' + memberName;
+            selectedMembersList.appendChild(listItem);
+
+            // Add hidden input field for each selected member ID to submit with the form
+            var hiddenInput = document.createElement('input');
+            hiddenInput.type = 'hidden';
+            hiddenInput.name = 'memberIds[]'; // Same name as in your checkboxes
+            hiddenInput.value = memberId;
+            batchEditForm.appendChild(hiddenInput);
+        });
+    }
+    
+    function closeBatchEditModal() {
+        document.getElementById('batchEditModal').style.display = "none";
+    }
+
+    function confirmBatchEdit() {
+        const status = document.getElementById('batchStatus').value;
+        const selectedMembers = document.querySelectorAll('#selectedMembersList li');
+        const confirmationMessage = `You are about to update ${selectedMembers.length} members to "${status}". Proceed?`;
+        
+        if (confirm(confirmationMessage)) {
+            document.getElementById('batchEditForm').submit();
+        }
+    }
+
     // Handle messages
     var ltStatus = document.getElementById("msgStatus").value;
     if (ltStatus === "Member Added Successfully.") {
@@ -442,14 +533,19 @@ ob_end_flush();
         swal("Congrats", ltStatus, "success");
     } else if (ltStatus === "Member has items in their cart. Please clear the cart first.") {
         swal("Sorry", ltStatus, "error");
+    } else if (ltStatus === "All Members Updated Successfully.") {
+        swal("Congrats", ltStatus, "success");
+    } else if (ltStatus === "Member Updated Successfully.") {
+        swal("Congrats", ltStatus, "success");
     } else if (ltStatus === "Member Deleted Successfully.") {
         swal("Congrats", ltStatus, "success");
-    }else if (ltStatus === "One or more member has items in their cart. Unable to proceed batch delete.") {
-        swal("Sorry", ltStatus, "error");
-    } else if (ltStatus === "No members selected for deletion.") {
+    } else if (ltStatus === "All Members Updated Successfully.") {
+        swal("Congrats", ltStatus, "success");
+    } else if (ltStatus === "All Members Deleted Successfully.") {
+        swal("Congrats", ltStatus, "success");
+    } else if (ltStatus === "Some members have items in their cart. Unable to proceed batch deletion.") {
         swal("Sorry", ltStatus, "error");
     }
-
     <?php $_SESSION['memberMessage'] = null; ?>
 </script>
 </body>
