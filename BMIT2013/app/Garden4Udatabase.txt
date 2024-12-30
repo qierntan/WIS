@@ -171,20 +171,30 @@ INSERT INTO `PRODUCT` (`PRODUCT_ID`, `NAME`, `PRODTYPE`, `DESCRIPTION`, `PRICE`,
 ('P008', 'F1 Cluster Red Short Chilli', 'seeds', '1 g = 215 seeds.', 5.00, 0, 50, 'C0001'),
 ('P009', 'Red Flower French Bean', 'seeds', '1 g = 4 seeds.', 5.00, 0, 50, 'C0001'),
 ('P010', 'F1 Cauliflower Lowland', 'seeds', '1 g = 217 seeds.', 5.00, 0, 50, 'C0001'),
+
+
 ('P011', 'Wooden Axe', 'tools', 'Used for light splitting, chopping, driving tent pegs.', 15.00, 0, 50, 'C0002'),
 ('P012', 'Basic Trowel', 'tools', 'For planting and transplanting. Hanging hole for easy storage.', 8.00, 0, 50, 'C0002'),
 ('P013', 'Garden Shovel', 'tools', 'Multipurpose shovel. Can be used to transplant, compost, cut dirt, remove dust and gravel', 15.00, 0, 50, 'C0002'),
+('P025', 'Full Finger Latex Garden Glove', 'tools', 'Water resistant, textured latex coating enhances grip strength.', 15.00, 0, 50, 'C0002'),
+('P026', 'Hedge Shear', 'tools', 'Pruning plants, Thicker scissor blades to ensure smoother and more durable cutting.', 15.00, 0, 50, 'C0002'),
+
+
 ('P014', 'Air Plant Spring Holder', 'accessories', 'Allows for airflow around the plant. Eye-catching displays on walls. Minimal maintenance.', 15.00, 0, 50, 'C0003'),
 ('P015', 'Artifical Grass', 'accessories', 'Made from synthetic fibers, it provides a lush, green appearance year-round without the need for watering, mowing, or fertilizing.', 15.00, 0, 50, 'C0003'),
 ('P016', 'Garden Stacking Planter Tower', 'accessories', 'Multiple tiers or compartments stacked on top of each other. Grow a variety of plants in a compact space, making it ideal for small gardens.', 15.00, 0, 50, 'C0003'),
 ('P017', 'Hanging Terrarium', 'accessories', 'Made of glass. Designed to hold a miniature garden. Self-contained ecosystem. Eye-catching decoration.', 15.00, 0, 50, 'C0003'),
 ('P018', 'Mini Abstract Rockery Water Fountain', 'accessories', 'Is design to resemble natural rock formations and incorporate flowing water. Visual interest with soothing sound.', 15.00, 0, 50, 'C0003'),
 ('P019', 'Wooden Fencing', 'accessories', 'Made from wood panels. Offers security to outdoor spaces.', 15.00, 0, 50, 'C0003'),
+
+
 ('P020', '1KG Hydro Stone Clay Ball', 'composts', 'This product offers 100% natural expanded clay, ensuring it is eco-friendly, non-toxic, and odorless. Its porous structure aids plant aeration, water retention, and drainage. Ideal for hydroponic systems.', 6.00, 0, 50, 'C0004'),
 ('P021', '1L Akadama Clay Soil Compost Succulent Cactus Soil', 'composts', 'This product, derived from pozzolanic ash, is bacteria-free, slightly acidic, and offers excellent permeability and water retention.', 15.00, 0, 50, 'C0004'),
 ('P022', '1L Super Satsuma Soil', 'composts', 'The biggest advantages of super Satsuma soil are its air permeability and water storage.', 6.00, 0, 50, 'C0004'),
 ('P023', '12KG Natural Organic Soil', 'composts', 'Ingredients included rich humus compound, red burnt soil, coco peat, charcoal powder and fine sand.', 13.00, 0, 50, 'C0004'),
-('P024', 'GNC Peat Moss Baba Soil Seedling Substrate Soil', 'composts', 'High Germination rate, Made of organic matters, safe and environment friendly, soft and good drainage.', 10.00, 0, 50, 'C0004');
+('P024', 'GNC Peat Moss Baba Soil Seedling Substrate Soil', 'composts', 'High Germination rate, Made of organic matters, safe and environment friendly, soft and good drainage.', 10.00, 0, 50, 'C0004'),
+('P027', '12L Succulent Cactus Soil Stone', 'composts', 'Ideal for Cactus, Succulents planting, no mixture of other planting media needed.', 80.00, 0, 50, 'C0004');
+
 
 
 INSERT INTO `ADMIN` (`ADMIN_ID`, `NAME`, `CONTACT`, `EMAIL`, `ADDRESS`, `GENDER`, `JOINDATE`, `SALARY`, `PASSWORD`, `ROLE`, `IMAGE`) VALUES 
