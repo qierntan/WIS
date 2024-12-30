@@ -29,11 +29,11 @@
             </div>
             <div class="col">
                 <h4>Information</h4>
-                <a href="#" class="btn-link" onclick="footernavigateToHome()">Home</a>
-                <a href="aboutUs.php" class="btn-link">About Us</a>
-                <a href="#" class="btn-link" onclick="footernavigateToProduct()">Product</a>
-                <a href="#" class="btn-link" onclick="footernavigateToFAQ()">FAQs</a>
-                <a href="contactUs.php" class="btn-link">Contact Us</a>
+                <a href="/index.php" class="btn-link">Home</a>
+                <a href="/aboutUs.php" class="btn-link">About Us</a>
+                <a href="/product/product.php" class="btn-link">Product</a>
+                <a href="/faq.php" class="btn-link">FAQs</a>
+                <a href="/contactUs.php" class="btn-link">Contact Us</a>
             </div>
             <div class="col">
                 <h4>Category</h4>

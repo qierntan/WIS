@@ -465,11 +465,19 @@ ob_end_flush();
                 <label for="productCountInStock">Count In Stock :</label>
                 <input type="number" id="countInStock" name="countInStock">
                 <label for="prodType">Product Type :</label>
-                <select name="prodType" id="prodType">
-                    <option value="seeds">Seeds</option>
-                    <option value="tools">Tools</option>
-                    <option value="accessories">Accessories</option>
-                    <option value="composts">Compost</option>
+                <select name="prodType" id="prodType" required>
+                    <option value="">Select a Category</option>
+                    <?php
+                    // Fetch active categories from the database
+                    $stm = $db->prepare("SELECT CATEGORY_NAME FROM category WHERE STATUS = 'Active'");
+                    $stm->execute();
+                    $categories = $stm->fetchAll(PDO::FETCH_ASSOC);
+
+                    // Loop through categories and add them as options
+                    foreach ($categories as $category) {
+                        echo '<option value="' . htmlspecialchars($category['CATEGORY_NAME']) . '">' . htmlspecialchars($category['CATEGORY_NAME']) . '</option>';
+                    }
+                    ?>
                 </select>
                 <input type="submit" value="Update">
                 <button type="button" class="cancel-button" onclick="hideUpdateForm()">Cancel</button>
