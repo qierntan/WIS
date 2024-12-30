@@ -97,21 +97,24 @@ $top10ProductsData[] = $row;
 </div>
 
 <div class="top-sold-section">
-<h2 class="section-title">Top 10 Products Sold</h2>
-        <div class="slideshow-container">
+    <h2 class="section-title">Top 10 Products Sold</h2>
+    <div class="slider-container">
+        <div class="slider">
             <?php foreach ($top10ProductsData as $product): ?>
-                <div class="mySlides">
+                <div class="slide">
                     <img class="product-image" src="data:image/jpeg;base64, <?= base64_encode($product->IMAGE) ?>" alt="<?= htmlspecialchars($product->NAME) ?>">
                     <div class="product-info">
                         <p class="product-name"><?= htmlspecialchars($product->NAME) ?></p>
-                        <p class="product-price">$<?= number_format($product->PRICE, 2) ?></p>
+                        <p class="product-price">RM<?= number_format($product->PRICE, 2) ?></p>
                     </div>
                 </div>
             <?php endforeach; ?>
-
-    <a class="prev" onclick="plusSlides(-1)">&#10094;</a>
-    <a class="next" onclick="plusSlides(1)">&#10095;</a>
-</div> 
+        </div>
+        
+        <!-- Slider navigation buttons -->
+        <a class="prev" onclick="moveSlide(-1)">&#10094;</a>
+        <a class="next" onclick="moveSlide(1)">&#10095;</a>
+    </div> 
 </div>
 
 <div class="info-section">

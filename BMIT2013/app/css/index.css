@@ -82,7 +82,7 @@ body {
     align-items: center;
     /* padding-top: 55px; */
     margin: 0;
-    /* height: 100vh;          Makes the container take full viewport height for centering */
+    /* height: 100vh; */
     width: 100%;  
 }
 
@@ -97,9 +97,9 @@ body {
     transition: opacity 1s ease, transform 1s ease;
 }
 .experience-text p {
-    line-height: 1.8; /* Adds more space between lines for better readability */
-    font-size: 1rem; /* Adjust font size as needed */
-    text-align: justify; /* Justifies the paragraph text for a more polished look */
+    line-height: 1.8; 
+    font-size: 1rem; 
+    text-align: justify; 
     
 }
 .explore-button {
@@ -163,7 +163,7 @@ body {
 .section-title {
     font-size: 2rem;
     color: #212948;
-    margin-bottom: 35px;
+    margin-bottom: 30px;
 }
 
 .card-container {
@@ -225,7 +225,7 @@ body {
     width: 32%;
     height: 78%;
     opacity: 0.9;
-    z-index: 2; /* Keep image on top of background */
+    z-index: 2; 
 }
 
 .card2-img {
@@ -235,7 +235,7 @@ body {
     width: 50%;
     height: 78%;
     opacity: 0.9;
-    z-index: 2; /* Keep image on top of background */
+    z-index: 2; 
 }
 
 .card3-img {
@@ -245,7 +245,7 @@ body {
     width: 65%;
     height: 110%;
     opacity: 0.9;
-    z-index: 2; /* Keep image on top of background */
+    z-index: 2; 
 }
 
 .card-title {
@@ -282,7 +282,7 @@ body {
     z-index: 1;
 } */
 
-/*slide show top 10 product*/
+/*slider top 10 product*/
 .top-sold-section {
     text-align: center;
     padding: 30px 20px;
@@ -290,69 +290,69 @@ body {
     border-bottom: 1px solid #d0d0d0;
 }
 
-.slideshow-container {
+.slider-container {
     position: relative;
     margin: auto;
-    width: 20%; /* Change to a smaller percentage */
-    max-width: 600px; /* Reduce the max width */
+    width: 20%; 
+    max-width: 600px;
     overflow: hidden;
+    padding-bottom: 10px;
 }
 
-.mySlides {
-    display: none;
-    width: 100%;
-    height:50%;
-    animation: slideToLeft 5s infinite;
+.slider {
+    display: flex; 
+    transition: transform 0.5s ease-in-out; 
 }
 
-@keyframes slideToLeft {
-    0% {
-        transform: translateX(100%);
-    }
-    25% {
-        transform: translateX(0%);
-    }
-    75% {
-        transform: translateX(0%);
-    }
-    100% {
-        transform: translateX(-100%);
-    }
+.slide {
+    flex: 0 0 100%; 
+    box-sizing: border-box;
 }
 
 .product-image {
-    width: auto; /* Adjust this if you want smaller images */
+    width: auto; 
     max-width: 80%;
-    height: auto; /* Ensure aspect ratio is maintained */
-    max-height: 300px; /* Constrain the image height */
+    height: auto; 
+    max-height: 300px;
     border-radius: 5px;
 }
 
-/* Navigation arrows */
+.product-info {
+    text-align: center;
+    padding: 5px;
+    background: rgba(0, 0, 0, 0.5);
+    color: #fff;
+}
+
+.product-name, .product-price {
+    margin: 3px 0;
+}
+
+/* Navigation buttons */
 .prev, .next {
     position: absolute;
     top: 50%;
     transform: translateY(-50%);
-    padding: 16px;
-    color: white;
-    font-weight: bold;
-    font-size: 20px;
-    cursor: pointer;
     background-color: rgba(0, 0, 0, 0.5);
+    color: white;
+    padding: 10px;
+    cursor: pointer;
+    font-size: 20px;
     z-index: 1;
 }
 
 .prev {
-    left: 0;
-    border-top-right-radius: 5px;
-    border-bottom-right-radius: 5px;
+    left: 10px;
 }
 
 .next {
-    right: 0;
-    border-top-left-radius: 5px;
-    border-bottom-left-radius: 5px;
+    right: 10px;
 }
+
+.prev:hover, .next:hover {
+    background-color: rgba(0, 0, 0, 0.7);
+}
+
 
 /* Caption text */
 .caption-container {
