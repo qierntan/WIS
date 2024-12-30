@@ -70,7 +70,7 @@ $adminRole = $_SESSION['admin']['ROLE'];
                 </li>
             <?php endif; ?>
 
-            <li class="?">
+            <li class="<?= $manageMember ?>">
                 <a id="manage-member-link" href="manageMember.php">
                     <i class='bx bxs-user'></i>
                     <span class="text">Manage Member</span>
@@ -104,13 +104,6 @@ $adminRole = $_SESSION['admin']['ROLE'];
                     <span class="text">Manage Promotion</span>
                 </a>
 
-            </li>
-
-            <li class="?">
-                <a id="view-top10product-link" href="#">
-                    <i class='bx bxs-report'></i>
-                    <span class="text">Top 10 Product Sold</span>
-                </a>
             </li>
         </ul>
 

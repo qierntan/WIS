@@ -2,8 +2,8 @@
 ob_start();
 session_start();
 require '../_base.php';
-include 'sideBar.php';
 $managePromotion = "active";
+include 'sideBar.php';
 
 if (!isset($_SESSION['admin']) || !isset($_SESSION['admin']['ROLE'])) {
     header("Location: adminLogin.php");

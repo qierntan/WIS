@@ -32,31 +32,29 @@ const contentContainers = document.querySelectorAll('.experience-content, .seeds
 const observer = new IntersectionObserver(entries => {
     entries.forEach(entry => {
         if (entry.isIntersecting) {
-            entry.target.classList.add('in-view'); 
+            entry.target.classList.add('in-view');
         } else {
             entry.target.classList.remove('in-view');
         }
     });
-}, { threshold: 0.4 }); 
+}, { threshold: 0.4 });
 
 contentContainers.forEach(container => {
     observer.observe(container);
 });
 
 
-// Copy jquery
-function copyFunction(button) {
-    const code = $(button).siblings(".promo-code").find(".code").val();
 
-    navigator.clipboard.writeText(code)
-        .then(() => {
-            alert("Promotion code copied: " + code);
-        })
-        .catch(err => {
-            console.error("Failed to copy: ", err);
-            alert("Failed to copy the promotion code. Please try again.");
-        });
+// Copy code to clipboard
+function copyFunction() {
+    const code = promoCodeText.textContent;
+    navigator.clipboard.writeText(code).then(() => {
+        alert('Promo code copied!');
+    }).catch(err => {
+        console.error('Error copying text: ', err);
+    });
 }
+
 
 
 // Function to calculate expiration time

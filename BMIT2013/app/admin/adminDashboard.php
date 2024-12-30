@@ -174,7 +174,7 @@ $totalSales = $stmtSales->fetch(PDO::FETCH_OBJ)->totalSales;
 
     <main>
         <div class="stats-boxes" style="margin-left: 280px;">
-            <a href="activeMembersPage.php" class="stats-box" style="color:black;">
+            <a href="manageMember.php" class="stats-box" style="color:black;">
                 <h3><?php echo $totalMembers; ?></h3>
                 <p>Total Active Members</p>
             </a>
@@ -182,7 +182,7 @@ $totalSales = $stmtSales->fetch(PDO::FETCH_OBJ)->totalSales;
                 <h3><?php echo $totalAdmins; ?></h3>
                 <p>Total Admins</p>
             </a>
-            <a href="salesPage.php?year=<?php echo $selectedYear; ?>" class="stats-box" style="color:black;">
+            <a href="#" class="stats-box" style="color:black;">
                 <h3><?php echo number_format($totalSales, 2); ?></h3>
                 <p>Total Sales for <?php echo $selectedYear; ?></p>
             </a>
