@@ -172,7 +172,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             }
 
             // Delete old continue images if new ones are provided
-            $newContinueImages = array_filter($continueImages, function($image) {
+            $newContinueImages = array_filter($continueImages, function ($image) {
                 return $image && $image['error'] === 0;
             });
 
@@ -283,7 +283,7 @@ ob_end_flush();
                             </tr>
                         </thead>
                         <tbody class="mProduct">
-                        <?php
+                            <?php
                             // Determine sorting order
                             $sortOrder = isset($_GET['order']) && $_GET['order'] === 'asc' ? 'ASC' : 'DESC';
                             $sortColumn = isset($_GET['sort']) && $_GET['sort'] === 'id' ? 'p.PRODUCT_ID' : 'p.PRODUCT_ID';
@@ -409,10 +409,17 @@ ob_end_flush();
                 <label>Product Category:</label>
                 <select name="prodType" id="prodType" required>
                     <option value="">Select a Category</option>
-                    <option value="Seeds">Seeds</option>
-                    <option value="Tools">Tools</option>
-                    <option value="Accessories">Accessories</option>
-                    <option value="Composts">Composts</option>
+                    <?php
+                    // Fetch active categories from the database
+                    $stm = $db->prepare("SELECT CATEGORY_NAME FROM category WHERE STATUS = 'Active'");
+                    $stm->execute();
+                    $categories = $stm->fetchAll(PDO::FETCH_ASSOC);
+
+                    // Loop through categories and add them as options
+                    foreach ($categories as $category) {
+                        echo '<option value="' . htmlspecialchars($category['CATEGORY_NAME']) . '">' . htmlspecialchars($category['CATEGORY_NAME']) . '</option>';
+                    }
+                    ?>
                 </select>
                 <input type="submit" name="add" value="Add Product">
                 <button type="button" class="cancel-button" onclick="hideAddForm()">Cancel</button>
@@ -433,7 +440,7 @@ ob_end_flush();
                 <input type="number" step="0.01" id="productPrice" name="price">
                 <label for="description">Description :</label>
                 <input type="text" id="prodDescription" name="description">
-                
+
                 <label for="headImage">Change Head Image</label>
                 <div id="headImageDropAreaEdit" class="drop-area">
                     <p>Drag & Drop Head Image Here or Click to Upload</p>
@@ -454,7 +461,7 @@ ob_end_flush();
                     <p>Change Continue Image 3</p>
                     <input type="file" id="continueImages3Edit" name="continueImages3" accept="image/*" hidden>
                 </div>
-                
+
                 <label for="productCountInStock">Count In Stock :</label>
                 <input type="number" id="countInStock" name="countInStock">
                 <label for="prodType">Product Type :</label>
@@ -668,19 +675,19 @@ ob_end_flush();
         });
 
         document.addEventListener('DOMContentLoaded', () => {
-        const urlParams = new URLSearchParams(window.location.search);
-        const sortColumn = urlParams.get('sort');
-        const sortOrder = urlParams.get('order');
-        
-        const headerLink = document.querySelector('th a[href*="?sort=id"]');
-        if (headerLink) {
-            if (sortOrder === 'asc') {
-                headerLink.classList.add('sort-icon', 'up');
-            } else if (sortOrder === 'desc') {
-                headerLink.classList.add('sort-icon', 'down');
+            const urlParams = new URLSearchParams(window.location.search);
+            const sortColumn = urlParams.get('sort');
+            const sortOrder = urlParams.get('order');
+
+            const headerLink = document.querySelector('th a[href*="?sort=id"]');
+            if (headerLink) {
+                if (sortOrder === 'asc') {
+                    headerLink.classList.add('sort-icon', 'up');
+                } else if (sortOrder === 'desc') {
+                    headerLink.classList.add('sort-icon', 'down');
+                }
             }
-        }
-    });
+        });
     </script>
 
 </body>
