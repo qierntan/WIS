@@ -136,6 +136,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <div>
             <button class="add-button" onclick="openAddModal()">+ Add Admin</button>
         </div>
+        <div class="search-box">
+            <input type="text" id="adminSearch" placeholder="Search Admins by ID or Name" class="search" />
+        </div>
         <form action="manageAdmin.php" method="POST">
             <input type="hidden" name="action" value="batch_delete">
             <table>
@@ -315,6 +318,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $('.delete').on('click', function () {
                 const adminId = $(this).data('admin-id');
                 confirmDelete(adminId);
+            });
+        });
+    </script>
+
+    <script>
+        document.getElementById("adminSearch").addEventListener("input", function () {
+            var input = this.value.trim().toLowerCase(); // Get the search input
+            var rows = document.querySelectorAll("table tbody tr"); // Get all table rows
+
+            rows.forEach(function (row) {
+                var adminIdCell = row.querySelector("td:nth-child(2)"); // Get the admin ID cell
+                var adminNameCell = row.querySelector("td:nth-child(3)"); // Get the admin Name cell
+
+                // Check if either Admin ID or Name contains the search input
+                if (adminIdCell && adminNameCell) {
+                    var adminId = adminIdCell.textContent.trim().toLowerCase();
+                    var adminName = adminNameCell.textContent.trim().toLowerCase();
+
+                    if (adminId.includes(input) || adminName.includes(input)) {
+                        row.style.display = ""; // Show row if it matches
+                    } else {
+                        row.style.display = "none"; // Hide row if it doesn't match
+                    }
+                }
             });
         });
     </script>
