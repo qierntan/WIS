@@ -41,8 +41,9 @@ $activePromotions = $stmt->fetchAll(PDO::FETCH_ASSOC);
                     <div class="promo-code-container">
                         <div class="promo-code">
                             <?= htmlspecialchars($promotion['CODE']) ?>
+                            <input type="text" class="code" value="<?= htmlspecialchars($promotion['CODE']) ?>" hidden>
                         </div>
-                        <button class="copy-btn">Copy</button>
+                        <button class="copy-btn" onclick="copyFunction(this)">Copy</button>
                     </div>
 
                     <!-- bottom -->
