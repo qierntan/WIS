@@ -336,7 +336,6 @@ a:active {
 .edit-button,
 .delete-button {
     width: 80px;
-    background-color: #007bff;
     color: #fff;
     border: none;
     padding: 10px 20px;
@@ -348,17 +347,24 @@ a:active {
     margin-top: 10px;
 }
 
+.edit-button {
+    background-color: orange;
+}
+
+.delete-button {
+    background-color: red;
+}
+
 /* Button Hover Effect */
 .edit-button:hover,
 .delete-button:hover {
-    background-color: #0056b3;
     transform: scale(1.05);
 }
 
 .edit-button:focus,
 .delete-button:focus {
     outline: none;
-    box-shadow: 0 0 8px #007bff;
+    box-shadow: 0 0 8px;
 }
 
 .pagination {
