@@ -70,6 +70,45 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
     exit;
 }
 
+// Delete Promotion
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'delete') {
+    $promotionId = $_POST['Id'] ?? '';
+    $deleteSql = "DELETE FROM PROMOTION WHERE PROMOTION_ID = ?";
+
+    try{
+        $stmt = $db->prepare($deleteSql);
+        $stmt->execute([$promotionId]);
+        $_SESSION['promoMessage'] = 'Promotion Deleted Successfully.';
+    } catch (Exception $e) {
+        $_SESSION['promoMessage'] = 'Error Deleting Promotion: ' . $e->getMessage();
+    }
+
+    redirect();
+    exit;
+}
+
+//Batch Delete Promotion
+if(is_post()){
+    if (isset($_POST['batchDelete'])) {
+        $promoIds = $_POST['selectedPromos'] ?? [];
+
+        if (!empty($promoIds)) {
+
+            $placeholders = implode(',', array_fill(0, count($promoIds), '?'));
+            $deleteSql = "DELETE FROM PROMOTION WHERE PROMOTION_ID IN ($placeholders)";
+            $stmt = $db->prepare($deleteSql);
+            $stmt->execute($promoIds);
+    
+            $_SESSION['promoMessage'] = 'Selected Promotions Deleted Successfully.';
+        } else {
+            $_SESSION['promoMessage'] = 'No Promotions Selected for Deletion.';
+        }
+
+        redirect();
+        exit();
+    }
+}
+
 // Update Promotion
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'update') {
     $promotionId = $_POST['Id'] ?? '';
@@ -144,23 +183,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
     exit;
 }
 
-// Delete Promotion
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'delete') {
-    $promotionId = $_POST['Id'] ?? '';
-    $deleteSql = "DELETE FROM PROMOTION WHERE PROMOTION_ID = ?";
-
-    try{
-        $stmt = $db->prepare($deleteSql);
-        $stmt->execute([$promotionId]);
-        $_SESSION['promoMessage'] = 'Promotion Deleted Successfully.';
-    } catch (Exception $e) {
-        $_SESSION['promoMessage'] = 'Error Deleting Promotion: ' . $e->getMessage();
-    }
-
-    redirect();
-    exit;
-}
-
 $promoMessage = $_SESSION['promoMessage'] ?? null;
 ob_end_flush();
 ?>
@@ -185,7 +207,7 @@ ob_end_flush();
                 <h1 style="font-weight: bold;">Manage Promotion</h1>
                     <div class="search">
                         <label for="promoSearch" class="form-label"></label>
-                        <input type="text" class="form-control" id="promoSearch" placeholder="Search Promotion ID Here...">
+                        <input type="text" class="form-control" id="promoSearch" placeholder="Search Promotion ID or Status Here...">
                     </div>
             </div>
 
@@ -194,11 +216,13 @@ ob_end_flush();
         </div>
 
         <!-- Display All Promotions -->
+        <form action="managePromotion.php" method="POST">
         <div class="table-data">
             <div class="promotion-table">
                 <table>
                     <thead>
                         <tr>
+                            <th><input type="checkbox" id="selectAll" onclick="selectAllPromos()"></th>
                             <th>ID</th>
                             <th>NAME</th>
                             <th>CODE</th>
@@ -213,6 +237,7 @@ ob_end_flush();
                     <tbody class="mPromotion">
                         <?php foreach ($promotions as $promotion) { ?>
                             <tr>
+                                <td><input type="checkbox" class="promoCheckbox" name="selectedPromos[]" value="<?= $promotion['PROMOTION_ID'] ?>"></td>
                                 <td class="promotionId"><?= $promotion['PROMOTION_ID'] ?></td>
                                 <td><?= $promotion['NAME'] ?></td>
                                 <td><?= $promotion['CODE'] ?></td>
@@ -222,8 +247,8 @@ ob_end_flush();
                                 <td>
                                     <form method="post" class="status-form" style="display:inline;">
                                         <select name="status" class="status-select" data-promotion-id="<?= $promotion['PROMOTION_ID'] ?>" onchange="this.form.submit()" required>
-                                            <option value="active" <?= $promotion['STATUS'] == 'Active' ? 'selected' : '' ?>>Active</option>
-                                            <option value="expired" <?= $promotion['STATUS'] == 'Expired' ? 'selected' : '' ?>>Expired</option>
+                                            <option value="Active" <?= $promotion['STATUS'] == 'Active' ? 'selected' : '' ?>>Active</option>
+                                            <option value="Expired" <?= $promotion['STATUS'] == 'Expired' ? 'selected' : '' ?>>Expired</option>
                                         </select>
                                         <input type="hidden" name="Id" value="<?= $promotion['PROMOTION_ID'] ?>">
                                         <input type="hidden" name="action" value="updateStatus">
@@ -248,8 +273,13 @@ ob_end_flush();
                         <?php } ?>
                     </tbody>
                 </table>
+                <div class="button-row">
+                    <!-- <button class="batch-update" onclick="openBatchEditModal()">Batch Edit</button> -->
+                    <button class="batch-delete" type="submit" name="batchDelete" onclick="return confirm('Are you sure you want to delete selected promotions?')">Batch Delete</button>
+                </div>
             </div>
         </div>
+        </form>
         <input type="hidden" id="promoStatus" value="<?= $promoMessage ?>">
     </main>  
 </section>
@@ -338,14 +368,28 @@ ob_end_flush();
 
         rows.forEach(function(row) {
             var idCell = row.querySelector(".promotionId");
-            if (idCell && idCell.textContent.trim().toLowerCase().includes(input)) {
+            var statusCell = row.querySelector("td:nth-child(7)");
+
+            if (idCell && statusCell) {
+                var id = idCell.textContent.trim().toLowerCase();
+                var status = statusCell.textContent.trim().toLowerCase();
+
+                if (id.includes(input) || status.includes(input)) {
                 row.style.display = "";
-            } else {
+                } else {
                 row.style.display = "none";
+                }
             }
         });
     });
 
+    function selectAllPromos() {
+    var isChecked = document.getElementById("selectAll").checked;
+    var checkboxes = document.querySelectorAll(".promoCheckbox");
+    checkboxes.forEach(function(checkbox) {
+        checkbox.checked = isChecked;
+    });
+}
     // Handle messages
     var ltStatus = document.getElementById("promoStatus").value;
     if (ltStatus === "Promotion Added Successfully.") {
@@ -372,7 +416,11 @@ ob_end_flush();
         swal("Congrats", ltStatus, "success");
     } else if (ltStatus === "Error Deleting Promotion") {
         swal("Sorry", ltStatus, "error");
-    } 
+    } else if (ltStatus === "Selected Promotions Deleted Successfully.") {
+        swal("Congrats", ltStatus, "success");
+    } else if (ltStatus === "No Promotions Selected for Deletion.") {
+        swal("Sorry", ltStatus, "error");
+    }
 
     <?php $_SESSION['promoMessage'] = null; ?>
 </script>
