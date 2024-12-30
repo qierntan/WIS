@@ -49,7 +49,11 @@ if (isset($_POST['register'])) {
             $result = $stmt->fetch();
 
             if ($result) {
-                $registerError = "Email already registered.";
+                if ($result->STATUS === 'Blocked') {
+                    $registerError = "This email is associated with a blocked account.";
+                } else {
+                    $registerError = "Email already registered.";
+                }
             } else {
                 // Check if the username already exists
                 $query = "SELECT * FROM MEMBER WHERE USERNAME = ?";
@@ -58,7 +62,11 @@ if (isset($_POST['register'])) {
                 $result = $stmt->fetch();
 
                 if ($result) {
-                    $registerError = "Username already taken.";
+                    if ($result->STATUS === 'Blocked') {
+                        $registerError = "This contact is associated with a blocked account.";
+                    } else {
+                        $registerError = "Contact already registered.";
+                    }
                 } else {
                     // Insert the new user
                     $verifyToken = bin2hex(random_bytes(50)); // Generate verification token
