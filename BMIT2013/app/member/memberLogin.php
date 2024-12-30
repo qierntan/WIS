@@ -25,7 +25,10 @@ if (isset($_POST['login'])) {
         $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
         if ($user) {
-            if ($user['STATUS'] === 'Inactive') {
+             // Check the user's status first
+             if ($user['STATUS'] === 'Blocked') {
+                $loginError = "Your account has been blocked. Please contact support.";
+            } elseif ($user['STATUS'] === 'Inactive') {
                 $loginError = "Your account is inactive. Please contact support.";
             } elseif (sha1($password) === $user['PASSWORD']) {
                 // Reset failed attempts on successful login
