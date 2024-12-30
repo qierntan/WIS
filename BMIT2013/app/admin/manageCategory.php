@@ -42,25 +42,54 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (isset($_POST['batchDelete'])) {
         if (isset($_POST['selectedCategories']) && is_array($_POST['selectedCategories'])) {
             $selectedCategories = $_POST['selectedCategories'];
-            $placeholders = implode(',', array_fill(0, count($selectedCategories), '?'));
-            $stmt = $db->prepare("DELETE FROM CATEGORY WHERE CATEGORY_ID IN ($placeholders)");
-            $stmt->execute($selectedCategories);
+            $errors = [];
+
+            foreach ($selectedCategories as $categoryId) {
+                // Check if the category has associated products
+                $stmt = $db->prepare("SELECT COUNT(*) FROM PRODUCT WHERE CATEGORY_ID = ?");
+                $stmt->execute([$categoryId]);
+                $productCount = $stmt->fetchColumn();
+
+                if ($productCount > 0) {
+                    $errors[] = "Category ID $categoryId cannot be deleted because it has associated products.";
+                } else {
+                    // Proceed to delete the category
+                    $stmt = $db->prepare("DELETE FROM CATEGORY WHERE CATEGORY_ID = ?");
+                    $stmt->execute([$categoryId]);
+                }
+            }
+
+            if (!empty($errors)) {
+                $_SESSION['delete_errors'] = $errors;
+            }
+
             header("Location: manageCategory.php");
             exit();
         }
     }
 
+
     // Handle individual category deletion
     if (isset($_POST['action']) && $_POST['action'] === 'delete_single') {
         $categoryId = $_POST['category_id'];
 
-        // Delete the specific category
-        $stmt = $db->prepare("DELETE FROM CATEGORY WHERE CATEGORY_ID = ?");
+        // Check if the category has associated products
+        $stmt = $db->prepare("SELECT COUNT(*) FROM PRODUCT WHERE CATEGORY_ID = ?");
         $stmt->execute([$categoryId]);
+        $productCount = $stmt->fetchColumn();
+
+        if ($productCount > 0) {
+            $_SESSION['delete_error'] = "Category ID $categoryId cannot be deleted because it has associated products.";
+        } else {
+            // Delete the specific category
+            $stmt = $db->prepare("DELETE FROM CATEGORY WHERE CATEGORY_ID = ?");
+            $stmt->execute([$categoryId]);
+        }
 
         header("Location: manageCategory.php");
         exit();
     }
+
 
     if (isset($_POST['action']) && $_POST['action'] === 'update_status') {
         $categoryId = $_POST['category_id'];
@@ -125,6 +154,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <?php if (isset($errorMessage)): ?>
             <div class="error-message"><?php echo $errorMessage; ?></div>
         <?php endif; ?>
+
+        <?php if (isset($_SESSION['delete_error'])): ?>
+            <div class="error-message">
+                <?php echo $_SESSION['delete_error']; ?>
+            </div>
+            <?php unset($_SESSION['delete_error']); ?>
+        <?php endif; ?>
+
+        <?php if (isset($_SESSION['delete_errors']) && is_array($_SESSION['delete_errors'])): ?>
+            <div class="error-message">
+                <?php foreach ($_SESSION['delete_errors'] as $error): ?>
+                    <p><?php echo $error; ?></p>
+                <?php endforeach; ?>
+            </div>
+            <?php unset($_SESSION['delete_errors']); ?>
+        <?php endif; ?>
+
 
         <!-- Add Button above the table -->
         <div>
