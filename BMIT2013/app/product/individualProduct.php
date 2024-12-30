@@ -1,11 +1,28 @@
 <?php
+ob_start();
 $_title = "Product";
 include '../_head.php';
 
 // Get product ID from the URL
 $productId = isset($_GET['id']) ? trim($_GET['id']) : '';
+$memberId = $_SESSION['member']['MEMBER_ID'];
 
 $quantityExceeded = false;
+
+// Check if product is already in the wishlist
+$stm = $db->prepare('
+SELECT * FROM wishlist 
+WHERE MEMBER_ID = ? AND PRODUCT_ID = ?
+');
+$stm->execute([$memberId, $productId]);
+$existingWishlist = $stm->fetch();
+
+if ($existingWishlist) {
+    $_SESSION['wishList'] = $existingWishlist;
+    $wishListColor = !empty($_SESSION['wishList']) ? 'style=color:red;' : '';
+}else{
+    $wishListColor = !empty($_SESSION['wishList']) ? 'stylecolor:red;' : '';
+}
 
 if (is_post()) {
     if (!isset($_SESSION['member']['MEMBER_ID'])) {
@@ -38,7 +55,7 @@ if (is_post()) {
         $countInStock = $r->COUNTINSTOCK;
 
         $stm = $db->prepare('
-            SELECT ci.*, c.* 
+            SELECT ci., c. 
             FROM cartItem AS ci 
             JOIN cart AS c ON ci.CART_ID = c.CART_ID 
             WHERE ci.PRODUCT_ID = ? AND c.MEMBER_ID = ? 
@@ -79,19 +96,7 @@ if (is_post()) {
         $wishlistId = 'W' . sprintf('%03d', rand(000, 999));
         $dateAdded = date('Y-m-d H:i:s');
 
-        // Check if product is already in the wishlist
-        $stm = $db->prepare('
-            SELECT * FROM wishlist 
-            WHERE MEMBER_ID = ? AND PRODUCT_ID = ?
-        ');
-        $stm->execute([$memberId, $productId]);
-        $existingWishlist = $stm->fetch();
 
-        if ($existingWishlist) {
-            // Show a message if the product is already in the wishlist
-            $_SESSION['wishlist_info'] = 'This product is already in your wishlist.';
-            redirect();
-        } else {
             // Insert the product into the wishlist
             $stm = $db->prepare('
                 INSERT INTO wishlist (WISHLIST_ID, MEMBER_ID, PRODUCT_ID, DATE_ADDED) 
@@ -102,7 +107,7 @@ if (is_post()) {
             // Show a success message
             $_SESSION['wishlist_success'] = 'The product has been successfully added to your wishlist.';
             redirect();
-        }
+        
     }
 }
 
@@ -138,6 +143,7 @@ $stmt = $db->prepare("SELECT p.*,
                       WHERE p.PRODUCT_ID = ? AND pi.SEQUENCE = 'continue'");
 $stmt->execute([$productId]);
 $continueImages = $stmt->fetchAll();
+ob_end_flush();
 ?>
 
 <!DOCTYPE html>
@@ -189,7 +195,7 @@ $continueImages = $stmt->fetchAll();
                 <p class="product-stock">Product Sold: <?= intval($headImage->PRODUCTSOLD) ?></p>
                 <p class="product-description"><?= htmlspecialchars($headImage->DESCRIPTION) ?></p>
                 <button class="add-to-cart-btn" onclick="showQuantitySelection('addToCart')">Add to Cart</button>
-                <button class="add-to-wishlist-btn" onclick="addToWishlist()"><i class="fas fa-heart"></i></button>
+                <button class="add-to-wishlist-btn" <?php echo $wishListColor ?> onclick="addToWishlist()"><i class="fas fa-heart"></i></button>
                 <!-- Quantity selection form (modal) -->
                 <div id="quantity-form">
                     <div class="modal-content">
@@ -317,6 +323,7 @@ $continueImages = $stmt->fetchAll();
                 confirmButtonText: 'OK'
             });
             <?php unset($_SESSION['add_to_cart_success']); ?>
+           
         <?php endif; ?>
     </script>
 </body>

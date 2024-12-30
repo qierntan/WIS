@@ -1,5 +1,5 @@
 <?php
-
+ob_start();
 $_title = 'Index';
 include '../_head.php';
 
@@ -119,6 +119,7 @@ $stm->execute();
 $productList = $stm->fetchAll(PDO::FETCH_ASSOC);
 
 $_SESSION['productList'] = $productList;
+ob_end_flush();
 ?>
 
 <!DOCTYPE html>
