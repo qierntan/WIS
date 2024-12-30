@@ -130,24 +130,24 @@ if (isset($_POST['login'])) {
     </div>
 
     <script>
-        $(document).ready(function() { <!-- jQuery change: Replaced 'DOMContentLoaded' event with jQuery's $(document).ready() -->
+        $(document).ready(function() { // jQuery change: Replaced 'DOMContentLoaded' event with jQuery's $(document).ready() 
             // Select all input fields with icons
-            $('.input-icon input').each(function() { <!-- jQuery change: Replaced 'document.querySelectorAll' with jQuery selector -->
-                var $input = $(this);  <!-- jQuery change: Using jQuery variable to reference each input -->
+            $('.input-icon input').each(function() { // jQuery change: Replaced 'document.querySelectorAll' with jQuery selector -->
+                var $input = $(this);  // jQuery change: Using jQuery variable to reference each input -->
                 var $icon = $input.prev('i'); // <i> tag
 
                 // Add event listener for input event
-                $input.on('input', function() { <!-- jQuery change: Replaced 'addEventListener' with jQuery's .on() method -->
+                $input.on('input', function() { // jQuery change: Replaced 'addEventListener' with jQuery's .on() method -->
                     if ($input.val().trim() !== '') {
-                        $icon.hide(); <!-- jQuery change: Used jQuery's .hide() method -->
+                        $icon.hide(); // jQuery change: Used jQuery's .hide() method -->
                     } else {
-                        $icon.show(); <!-- jQuery change: Used jQuery's .show() method -->
+                        $icon.show(); // jQuery change: Used jQuery's .show() method -->
                     }
                 });
 
                 // Check if the input is autofilled and hide the icon
                 if ($input.val().trim() !== '') {
-                    $icon.hide(); <!-- jQuery change: Used jQuery's .hide() method -->
+                    $icon.hide(); // jQuery change: Used jQuery's .hide() method -->
                 }
             });
         });
