@@ -78,14 +78,25 @@ $sortOrder = isset($_GET['sortOrder']) ? trim($_GET['sortOrder']) : 'low'; // De
 
 // Build SQL query with JOIN to fetch product and image
 $sql = "
-    SELECT p.*, 
-           pi.IMAGE AS image 
-    FROM product p
-    LEFT JOIN productimage pi 
-    ON p.PRODUCT_ID = pi.PRODUCT_ID 
-    AND pi.sequence = 'head' 
-    WHERE p.STATUS = 'active' AND p.COUNTINSTOCK > 0
+    SELECT 
+        p.*, 
+        c.*, 
+        pi.IMAGE AS image
+    FROM 
+        product p
+    LEFT JOIN 
+        productimage pi  
+        ON p.PRODUCT_ID = pi.PRODUCT_ID 
+        AND pi.sequence = 'head' 
+    JOIN 
+        category c 
+        ON p.CATEGORY_ID = c.CATEGORY_ID
+    WHERE 
+        p.STATUS = 'active' 
+        AND p.COUNTINSTOCK > 0 
+        AND c.STATUS = 'Active'
 ";
+
 
 // Add search condition for name if provided
 if (!empty($name)) {
@@ -143,7 +154,8 @@ ob_end_flush();
         <script>
             swal("Success", "Product added to cart successfully!", "success");
         </script>
-        <?php unset($_SESSION['add_to_cart_success']); // Unset the session variable after displaying the message ?>
+        <?php unset($_SESSION['add_to_cart_success']); // Unset the session variable after displaying the message 
+        ?>
     <?php endif; ?>
 
     <!-- Show error message if product cannot be added to cart -->
@@ -151,7 +163,8 @@ ob_end_flush();
         <script>
             swal("Error", "<?= htmlspecialchars($_SESSION['add_to_cart_error']) ?>", "error");
         </script>
-        <?php unset($_SESSION['add_to_cart_error']); // Unset the session variable after displaying the message ?>
+        <?php unset($_SESSION['add_to_cart_error']); // Unset the session variable after displaying the message 
+        ?>
     <?php endif; ?>
 
     <h1>All Products</h1>
@@ -179,8 +192,8 @@ ob_end_flush();
                     <a href="individualProduct.php?id=<?= urlencode($product['PRODUCT_ID']) ?>" class="individualProduct">
                         <div class="product">
                             <?php if (!empty($product['image'])) { ?>
-                                <img src="data:image/jpeg;base64,<?= base64_encode($product['image']) ?>" 
-                                     alt="<?= htmlspecialchars($product['NAME']) ?>">
+                                <img src="data:image/jpeg;base64,<?= base64_encode($product['image']) ?>"
+                                    alt="<?= htmlspecialchars($product['NAME']) ?>">
                             <?php } else { ?>
                                 <img src="../images/placeholder.png" alt="No image available">
                             <?php } ?>
@@ -189,8 +202,8 @@ ob_end_flush();
                                 <h4 class="product-price">RM <?= number_format($product['PRICE'], 2) ?></h4>
                             </div>
                             <form method="post">
-                            <input type="text" hidden  value="<?= urlencode($product['PRODUCT_ID']) ?>" name="productId"/>   
-                            <button type="submit">Add to Cart</button>
+                                <input type="text" hidden value="<?= urlencode($product['PRODUCT_ID']) ?>" name="productId" />
+                                <button type="submit">Add to Cart</button>
                             </form>
                         </div>
                     </a>
