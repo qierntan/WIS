@@ -21,7 +21,7 @@ $stmt->execute();
 
 // Check if there are any low stock products
 if ($stmt->rowCount() > 0) {
-    echo "<h1>Low Stock Notifications</h1>";
+    echo "<h1>Low Stock Alert</h1>";
     echo "<table>
             <tr>
                 <th>Product Name</th>
@@ -61,7 +61,7 @@ $stmt = null;
         }
 
         h1 {
-            color: #333;
+            color: red;
             text-align: center;
             margin-top: 20px;
         }
