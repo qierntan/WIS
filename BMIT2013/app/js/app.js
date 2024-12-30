@@ -44,7 +44,19 @@ contentContainers.forEach(container => {
 });
 
 
-// Copy js
+// Copy jquery
+function copyFunction(button) {
+    const code = $(button).siblings(".promo-code").find(".code").val();
+
+    navigator.clipboard.writeText(code)
+        .then(() => {
+            alert("Promotion code copied: " + code);
+        })
+        .catch(err => {
+            console.error("Failed to copy: ", err);
+            alert("Failed to copy the promotion code. Please try again.");
+        });
+}
 
 
 // Function to calculate expiration time

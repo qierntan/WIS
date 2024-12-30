@@ -33,7 +33,7 @@ if (is_post()) {
             $stm = $db->prepare('SELECT * FROM promotion WHERE code = ?');
             $stm->execute([$voucherCode]);
             $voucher = $stm->fetch();
-            if ($voucher->STATUS == 'Available') {
+            if ($voucher->STATUS == 'Active') {
                 $_SESSION['voucherCode'] = $voucher->CODE;
                 $_SESSION['voucherAmount'] = $voucher->DISCOUNT;
                 redirect();

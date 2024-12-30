@@ -120,7 +120,7 @@ if (isset($_SESSION['Orders'])) {
     exit;
 }
 
-function uploadImageToImgBB($imageData, $apiKey)
+function uploadImageToFreeImageHost($imageData, $apiKey)
 {
     $base64Image = base64_encode($imageData);
     $maxRetries = 10;
@@ -128,11 +128,12 @@ function uploadImageToImgBB($imageData, $apiKey)
 
     while ($retryCount < $maxRetries) {
         $ch = curl_init();
-        curl_setopt($ch, CURLOPT_URL, 'https://api.imgbb.com/1/upload');
+        curl_setopt($ch, CURLOPT_URL, 'https://freeimage.host/api/1/upload'); // FreeImage.host API URL
         curl_setopt($ch, CURLOPT_POST, 1);
         curl_setopt($ch, CURLOPT_POSTFIELDS, array(
-            'key' => $apiKey,
-            'image' => $base64Image,
+            'key' => $apiKey, // FreeImage.host API key
+            'source' => $base64Image, // Base64-encoded image
+            'format' => 'json', // Ensure the response is in JSON format
         ));
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false); // Disable SSL verification (for testing purposes)
@@ -151,16 +152,17 @@ function uploadImageToImgBB($imageData, $apiKey)
 
         $responseData = json_decode($response, true);
 
-        if (isset($responseData['data']['url'])) {
-            return $responseData['data']['url'];
+        if (isset($responseData['image']['url'])) {
+            return $responseData['image']['url']; // Return the uploaded image URL
         } else {
-            error_log('ImgBB API error: ' . json_encode($responseData));
+            error_log('FreeImage.host API error: ' . json_encode($responseData));
             return false;
         }
     }
 
     return false;
 }
+
 
 // Compose the email body using heredoc syntax
 $body = <<<EOD
@@ -218,7 +220,7 @@ $arr = $stm->fetchAll();
 
 foreach ($arr as $value) {
     $totalPrice = number_format($value->TOTALPRICE, 2);
-    $imageUrl = uploadImageToImgBB($value->image, $imgbbApiKey);
+    $imageUrl = uploadImageToFreeImageHost($value->image, $imgbbApiKey);
     if ($imageUrl) {
         $body .= <<<EOD
         <div class="order-item">
