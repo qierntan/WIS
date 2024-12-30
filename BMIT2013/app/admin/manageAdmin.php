@@ -117,25 +117,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="../css/manageAdmin.css">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 </head>
 
 <body>
     <?php include('sideBar.php'); ?>
 
+    <!-- Content Area -->
     <div class="content">
         <h1 style="font-size:35px; margin-top:18px;">Manage Admins</h1>
 
+        <!-- Display error message if email exists -->
         <?php if (isset($errorMessage)): ?>
             <div class="error-message"><?php echo $errorMessage; ?></div>
         <?php endif; ?>
 
-
+        <!-- Add Button above the table -->
         <div>
             <button class="add-button" onclick="openAddModal()">+ Add Admin</button>
         </div>
-
         <div class="search-box">
-            <input type="text" id="adminSearch" placeholder="Search Admins by ID or Name" class="search"/>
+            <input type="text" id="adminSearch" placeholder="Search Admins by ID or Name" class="search" />
         </div>
         <form action="manageAdmin.php" method="POST">
             <input type="hidden" name="action" value="batch_delete">
@@ -165,10 +167,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             <td><?php echo htmlspecialchars($admin->EMAIL); ?></td>
                             <td><?php echo htmlspecialchars($admin->ROLE); ?></td>
                             <td class="action-buttons">
-                                <button class="edit"
-                                    onclick="openEditModal('<?php echo $admin->ADMIN_ID; ?>', '<?php echo htmlspecialchars($admin->NAME); ?>', '<?php echo htmlspecialchars($admin->EMAIL); ?>')">Edit</button>
-                                <button class="delete"
-                                    onclick="confirmDelete('<?php echo $admin->ADMIN_ID; ?>')">Delete</button>
+                                <button class="edit" data-admin-id="<?php echo $admin->ADMIN_ID; ?>"
+                                    data-admin-name="<?php echo htmlspecialchars($admin->NAME); ?>"
+                                    data-admin-email="<?php echo htmlspecialchars($admin->EMAIL); ?>">
+                                    Edit
+                                </button>
+
+                                <button class="delete" data-admin-id="<?php echo $admin->ADMIN_ID; ?>">
+                                    Delete
+                                </button>
+
                             </td>
                         </tr>
                     <?php endforeach; ?>
@@ -250,45 +258,71 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </div>
 
     <script>
-        function openAddModal() {
-            document.getElementById('addAdminModal').style.display = "block";
-        }
+        $(document).ready(function () {
+            // Open Add Modal
+            function openAddModal() {
+                $('#addAdminModal').show();
+            }
 
-        function closeAddModal() {
-            document.getElementById('addAdminModal').style.display = "none";
-        }
+            // Close Add Modal
+            function closeAddModal() {
+                $('#addAdminModal').hide();
+            }
 
-        function openEditModal(adminId, adminName, adminEmail) {
-            event.preventDefault();
-            document.getElementById('editAdminModal').style.display = "block";
-            document.getElementById('editAdminId').value = adminId;
-            document.getElementById('editAdminName').value = adminName;
-            document.getElementById('editAdminEmail').value = adminEmail;
-        }
+            // Open Edit Modal
+            function openEditModal(adminId, adminName, adminEmail) {
+                event.preventDefault();
+                $('#editAdminModal').show();
+                $('#editAdminId').val(adminId);
+                $('#editAdminName').val(adminName);
+                $('#editAdminEmail').val(adminEmail);
+            }
 
-        function closeEditModal() {
-            document.getElementById('editAdminModal').style.display = "none";
-        }
+            // Close Edit Modal
+            function closeEditModal() {
+                $('#editAdminModal').hide();
+            }
 
-        function confirmDelete(adminId) {
-            event.preventDefault();
-            document.getElementById('deleteAdminModal').style.display = "block";
-            document.getElementById('deleteAdminId').value = adminId;
-        }
+            // Confirm Delete Modal
+            function confirmDelete(adminId) {
+                event.preventDefault();
+                $('#deleteAdminModal').show();
+                $('#deleteAdminId').val(adminId);
+            }
 
-        function closeDeleteModal() {
-            document.getElementById('deleteAdminModal').style.display = "none";
-        }
+            // Close Delete Modal
+            function closeDeleteModal() {
+                $('#deleteAdminModal').hide();
+            }
 
-        function selectAllAdmins() {
-            var checkboxes = document.querySelectorAll('input[name="adminIds[]"]');
-            var selectAll = document.getElementById('selectAll').checked;
-            checkboxes.forEach(function (checkbox) {
-                checkbox.checked = selectAll;
+            // Select All Admins
+            function selectAllAdmins() {
+                var selectAll = $('#selectAll').prop('checked');
+                $('input[name="adminIds[]"]').prop('checked', selectAll);
+            }
+
+            // Attach event handlers using jQuery
+            $('#selectAll').on('click', selectAllAdmins);
+            $('.add-button').on('click', openAddModal);
+            $('.close').on('click', function () {
+                closeAddModal();
+                closeEditModal();
+                closeDeleteModal();
             });
-        }
+            $('.edit').on('click', function () {
+                const adminId = $(this).data('admin-id');
+                const adminName = $(this).data('admin-name');
+                const adminEmail = $(this).data('admin-email');
+                openEditModal(adminId, adminName, adminEmail);
+            });
+            $('.delete').on('click', function () {
+                const adminId = $(this).data('admin-id');
+                confirmDelete(adminId);
+            });
+        });
+    </script>
 
-
+    <script>
         document.getElementById("adminSearch").addEventListener("input", function () {
             var input = this.value.trim().toLowerCase(); // Get the search input
             var rows = document.querySelectorAll("table tbody tr"); // Get all table rows

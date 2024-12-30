@@ -69,7 +69,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
 
     // Handle uploaded images
     $headImage = $_FILES['headImage'] ?? null;
-    $continueImages = [$_FILES['contImage1'] ?? null, $_FILES['contImage2'] ?? null, $_FILES['contImage3'] ?? null];
+    $continueImages = [$_FILES['continueImages1'] ?? null, $_FILES['continueImages2'] ?? null, $_FILES['continueImages3'] ?? null];
 
     if (empty($productName) || empty($description)) {
         $_SESSION['ProductMessage'] = 'Product name or Description are required.';
@@ -154,6 +154,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             $stm = $db->prepare('UPDATE product SET NAME = ?, PRICE = ?, DESCRIPTION = ?, COUNTINSTOCK = ?, PRODTYPE = ? WHERE PRODUCT_ID = ?');
             $stm->execute([$productName, $price, $description, $countInStock, $prodType, $productId]);
 
+            // Handle uploaded images
+            $headImage = $_FILES['headImage'] ?? null;
+            $continueImages = [$_FILES['continueImages1'] ?? null, $_FILES['continueImages2'] ?? null, $_FILES['continueImages3'] ?? null];
+
             // Update head image
             if ($headImage && $headImage['error'] === 0) {
                 $headImageData = file_get_contents($headImage['tmp_name']);
@@ -161,17 +165,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                 $stm->execute([$headImageData, $productId]);
             }
 
-            // Handle uploaded images
-            $headImage = $_FILES['headImage'] ?? null;
-            $continueImages = [$_FILES['contImage1'] ?? null, $_FILES['contImage2'] ?? null, $_FILES['contImage3'] ?? null];
-
             // Update continue images
             foreach ($continueImages as $index => $continueImage) {
                 if ($continueImage && $continueImage['error'] === 0) {
                     $imageData = file_get_contents($continueImage['tmp_name']);
-                    $sequence = 'continue'; // Single sequence value
-                    $stm = $db->prepare('INSERT INTO productimage (PRODUCT_ID, IMAGE, SEQUENCE) VALUES (?, ?, ?)');
-                    $stm->execute([$productId, $imageData, $sequence]);
+                    $imageId = 'PI' . sprintf('%03d', rand(000, 999));
+                    $stm = $db->prepare('INSERT INTO productimage (IMAGE_ID, PRODUCT_ID, IMAGE, SEQUENCE) VALUES (?, ?, ?, "continue")');
+                    $stm->execute([$imageId, $productId, $imageData]);
                 }
             }
 
@@ -345,14 +345,26 @@ ob_end_flush();
                 <input type="hidden" name="action" value="add">
                 <label for="productName">Product Name:</label>
                 <input type="text" id="name" name="name" required><br>
-                <label for="imageUrl">Head Image:</label>
-                <input type="file" id="headImage" name="headImage" required><br>
-                <label for="imageUrl">Continue Image 1 :</label>
-                <input type="file" id="continueImage" name="contImage1">
-                <label for="imageUrl">Continue Image 2 :</label>
-                <input type="file" id="continueImage" name="contImage2">
-                <label for="imageUrl">Continue Image 3 :</label>
-                <input type="file" id="continueImage" name="contImage3"><br>
+                <label for="headImage">Head Image</label>
+                <div id="headImageDropArea" class="drop-area">
+                    <p>Drag & Drop Head Image Here or Click to Upload</p>
+                    <input type="file" id="headImage" name="headImage" accept="image/*" required hidden>
+                </div>
+
+                <div id="continueImageDropArea1" class="drop-area">
+                    <p>Continue Image 1</p>
+                    <input type="file" id="continueImages1" name="continueImages1" accept="image/*" hidden>
+                </div>
+
+                <div id="continueImageDropArea2" class="drop-area">
+                    <p>Continue Image 2</p>
+                    <input type="file" id="continueImages2" name="continueImages2" accept="image/*" hidden>
+                </div>
+
+                <div id="continueImageDropArea3" class="drop-area">
+                    <p>Continue Image 3</p>
+                    <input type="file" id="continueImages3" name="continueImages3" accept="image/*" hidden>
+                </div>
                 <label for="productPrice">Price:</label>
                 <input type="number" id="price" name="price" step="0.01" required><br>
                 <label for="description">Description:</label>
@@ -386,16 +398,28 @@ ob_end_flush();
                 <input type="number" step="0.01" id="productPrice" name="price">
                 <label for="description">Description :</label>
                 <input type="text" id="prodDescription" name="description">
-                <div id="currentImages" class="current-images-container">
+                
+                <label for="headImage">Change Head Image</label>
+                <div id="headImageDropAreaEdit" class="drop-area">
+                    <p>Drag & Drop Head Image Here or Click to Upload</p>
+                    <input type="file" id="headImageEdit" name="headImage" accept="image/*" required hidden>
                 </div>
-                <label for="newImage">Change Head Image:</label>
-                <input type="file" id="newHImage" name="headImage">
-                <label for="newCImage">Change Continue Image 1:</label>
-                <input type="file" id="newCImage1" name="contImage1">
-                <label for="newCImage">Change Continue Image 2:</label>
-                <input type="file" id="newCImage2" name="contImage2">
-                <label for="newCImage">Change Continue Image 3:</label>
-                <input type="file" id="newCImage3" name="contImage3">
+
+                <div id="continueImageDropArea1Edit" class="drop-area">
+                    <p>Change Continue Image 1</p>
+                    <input type="file" id="continueImages1Edit" name="continueImages1" accept="image/*" hidden>
+                </div>
+
+                <div id="continueImageDropArea2Edit" class="drop-area">
+                    <p>Change Continue Image 2</p>
+                    <input type="file" id="continueImages2Edit" name="continueImages2" accept="image/*" hidden>
+                </div>
+
+                <div id="continueImageDropArea3Edit" class="drop-area">
+                    <p>Change Continue Image 3</p>
+                    <input type="file" id="continueImages3Edit" name="continueImages3" accept="image/*" hidden>
+                </div>
+                
                 <label for="productCountInStock">Count In Stock :</label>
                 <input type="number" id="countInStock" name="countInStock">
                 <label for="prodType">Product Type :</label>
@@ -480,6 +504,133 @@ ob_end_flush();
         }
 
         <?php $_SESSION['ProductMessage'] = null; ?>
+        // Drag and drop 
+        document.addEventListener('DOMContentLoaded', () => {
+            // for add form
+            const headImageDropArea = document.getElementById('headImageDropArea');
+            const headImageInput = document.getElementById('headImage');
+            const continueImageDropArea1 = document.getElementById('continueImageDropArea1');
+            const continueImageInput1 = document.getElementById('continueImages1');
+            const continueImageDropArea2 = document.getElementById('continueImageDropArea2');
+            const continueImageInput2 = document.getElementById('continueImages2');
+            const continueImageDropArea3 = document.getElementById('continueImageDropArea3');
+            const continueImageInput3 = document.getElementById('continueImages3');
+
+            // Handle drag and drop for head image
+            headImageDropArea.addEventListener('click', () => headImageInput.click());
+            headImageDropArea.addEventListener('dragover', (e) => e.preventDefault());
+            headImageDropArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                headImageInput.files = e.dataTransfer.files;
+                displayImagePreview(headImageInput, headImageDropArea);
+            });
+            headImageInput.addEventListener('change', () => displayImagePreview(headImageInput, headImageDropArea));
+
+            // Handle drag and drop for continue image 1
+            continueImageDropArea1.addEventListener('click', () => continueImageInput1.click());
+            continueImageDropArea1.addEventListener('dragover', (e) => e.preventDefault());
+            continueImageDropArea1.addEventListener('drop', (e) => {
+                e.preventDefault();
+                continueImageInput1.files = e.dataTransfer.files;
+                displayImagePreview(continueImageInput1, continueImageDropArea1);
+            });
+            continueImageInput1.addEventListener('change', () => displayImagePreview(continueImageInput1, continueImageDropArea1));
+
+            // Handle drag and drop for continue image 2
+            continueImageDropArea2.addEventListener('click', () => continueImageInput2.click());
+            continueImageDropArea2.addEventListener('dragover', (e) => e.preventDefault());
+            continueImageDropArea2.addEventListener('drop', (e) => {
+                e.preventDefault();
+                continueImageInput2.files = e.dataTransfer.files;
+                displayImagePreview(continueImageInput2, continueImageDropArea2);
+            });
+            continueImageInput2.addEventListener('change', () => displayImagePreview(continueImageInput2, continueImageDropArea2));
+
+            // Handle drag and drop for continue image 3
+            continueImageDropArea3.addEventListener('click', () => continueImageInput3.click());
+            continueImageDropArea3.addEventListener('dragover', (e) => e.preventDefault());
+            continueImageDropArea3.addEventListener('drop', (e) => {
+                e.preventDefault();
+                continueImageInput3.files = e.dataTransfer.files;
+                displayImagePreview(continueImageInput3, continueImageDropArea3);
+            });
+            continueImageInput3.addEventListener('change', () => displayImagePreview(continueImageInput3, continueImageDropArea3));
+
+            // Function to display image preview inside the drop area
+            function displayImagePreview(input, dropArea) {
+                const file = input.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        dropArea.style.backgroundImage = `url(${e.target.result})`;
+                        dropArea.querySelector('p').style.display = 'none'; // Hide the text when image is present
+                    };
+                    reader.readAsDataURL(file);
+                }
+            }
+            // for Edit form
+            const headImageDropAreaEdit = document.getElementById('headImageDropAreaEdit');
+            const headImageInputEdit = document.getElementById('headImageEdit');
+            const continueImageDropArea1Edit = document.getElementById('continueImageDropArea1Edit');
+            const continueImageInput1Edit = document.getElementById('continueImages1Edit');
+            const continueImageDropArea2Edit = document.getElementById('continueImageDropArea2Edit');
+            const continueImageInput2Edit = document.getElementById('continueImages2Edit');
+            const continueImageDropArea3Edit = document.getElementById('continueImageDropArea3Edit');
+            const continueImageInput3Edit = document.getElementById('continueImages3Edit');
+
+            // Handle drag and drop for head image
+            headImageDropAreaEdit.addEventListener('click', () => headImageInputEdit.click());
+            headImageDropAreaEdit.addEventListener('dragover', (e) => e.preventDefault());
+            headImageDropAreaEdit.addEventListener('drop', (e) => {
+                e.preventDefault();
+                headImageInputEdit.files = e.dataTransfer.files;
+                displayImagePreview(headImageInputEdit, headImageDropAreaEdit);
+            });
+            headImageInputEdit.addEventListener('change', () => displayImagePreview(headImageInputEdit, headImageDropAreaEdit));
+
+            // Handle drag and drop for continue image 1
+            continueImageDropArea1Edit.addEventListener('click', () => continueImageInput1Edit.click());
+            continueImageDropArea1Edit.addEventListener('dragover', (e) => e.preventDefault());
+            continueImageDropArea1Edit.addEventListener('drop', (e) => {
+                e.preventDefault();
+                continueImageInput1Edit.files = e.dataTransfer.files;
+                displayImagePreview(continueImageInput1Edit, continueImageDropArea1Edit);
+            });
+            continueImageInput1Edit.addEventListener('change', () => displayImagePreview(continueImageInput1Edit, continueImageDropArea1Edit));
+
+            // Handle drag and drop for continue image 2
+            continueImageDropArea2Edit.addEventListener('click', () => continueImageInput2Edit.click());
+            continueImageDropArea2Edit.addEventListener('dragover', (e) => e.preventDefault());
+            continueImageDropArea2Edit.addEventListener('drop', (e) => {
+                e.preventDefault();
+                continueImageInput2Edit.files = e.dataTransfer.files;
+                displayImagePreview(continueImageInput2Edit, continueImageDropArea2Edit);
+            });
+            continueImageInput2Edit.addEventListener('change', () => displayImagePreview(continueImageInput2Edit, continueImageDropArea2Edit));
+
+            // Handle drag and drop for continue image 3
+            continueImageDropArea3Edit.addEventListener('click', () => continueImageInput3Edit.click());
+            continueImageDropArea3Edit.addEventListener('dragover', (e) => e.preventDefault());
+            continueImageDropArea3Edit.addEventListener('drop', (e) => {
+                e.preventDefault();
+                continueImageInput3Edit.files = e.dataTransfer.files;
+                displayImagePreview(continueImageInput3Edit, continueImageDropArea3Edit);
+            });
+            continueImageInput3Edit.addEventListener('change', () => displayImagePreview(continueImageInput3Edit, continueImageDropArea3Edit));
+
+            // Function to display image preview inside the drop area
+            function displayImagePreview(input, dropArea) {
+                const file = input.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        dropArea.style.backgroundImage = `url(${e.target.result})`;
+                        dropArea.querySelector('p').style.display = 'none'; // Hide the text when image is present
+                    };
+                    reader.readAsDataURL(file);
+                }
+            }
+        });
     </script>
 
 </body>

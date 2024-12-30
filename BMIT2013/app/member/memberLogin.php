@@ -77,6 +77,7 @@ if (isset($_POST['login'])) {
     <link rel="stylesheet" href="../../css/login.css">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script> 
     <script src="https://cdn.jsdelivr.net/npm/sweetalert/dist/sweetalert.min.js"></script>
     <script src="https://www.google.com/recaptcha/api.js" async defer></script>
 </head>
@@ -129,26 +130,24 @@ if (isset($_POST['login'])) {
     </div>
 
     <script>
-        document.addEventListener('DOMContentLoaded', function () {
+        $(document).ready(function() { <!-- jQuery change: Replaced 'DOMContentLoaded' event with jQuery's $(document).ready() -->
             // Select all input fields with icons
-            const inputs = document.querySelectorAll('.input-icon input');
-
-            inputs.forEach(input => {
-                // Get the icon that corresponds to the input field
-                const icon = input.previousElementSibling; // <i> tag
+            $('.input-icon input').each(function() { <!-- jQuery change: Replaced 'document.querySelectorAll' with jQuery selector -->
+                var $input = $(this);  <!-- jQuery change: Using jQuery variable to reference each input -->
+                var $icon = $input.prev('i'); // <i> tag
 
                 // Add event listener for input event
-                input.addEventListener('input', function () {
-                    if (input.value.trim() !== '') {
-                        icon.style.display = 'none'; // Hide the icon when typing
+                $input.on('input', function() { <!-- jQuery change: Replaced 'addEventListener' with jQuery's .on() method -->
+                    if ($input.val().trim() !== '') {
+                        $icon.hide(); <!-- jQuery change: Used jQuery's .hide() method -->
                     } else {
-                        icon.style.display = 'inline-block'; // Show the icon when input is empty
+                        $icon.show(); <!-- jQuery change: Used jQuery's .show() method -->
                     }
                 });
 
                 // Check if the input is autofilled and hide the icon
-                if (input.value.trim() !== '') {
-                    icon.style.display = 'none';
+                if ($input.val().trim() !== '') {
+                    $icon.hide(); <!-- jQuery change: Used jQuery's .hide() method -->
                 }
             });
         });

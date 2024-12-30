@@ -62,20 +62,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit();
     }
 
-    // Handle the category status update
     if (isset($_POST['action']) && $_POST['action'] === 'update_status') {
         $categoryId = $_POST['category_id'];
         $newStatus = $_POST['new_status'];
 
-        // Update category status
         $stmt = $db->prepare("UPDATE CATEGORY SET STATUS = ? WHERE CATEGORY_ID = ?");
         $stmt->execute([$newStatus, $categoryId]);
 
+        $_SESSION['status_updated'] = true;
         header("Location: manageCategory.php");
         exit();
     }
 
-    // Handle the add category functionality
     if (isset($_POST['action']) && $_POST['action'] === 'add') {
         $categoryName = htmlspecialchars($_POST['category_name']);
 
@@ -105,7 +103,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="../css/manageCategory.css">
+    <script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 </head>
+<?php if (isset($_SESSION['status_updated']) && $_SESSION['status_updated']): ?>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            swal("Success!", "Category status updated successfully.", "success");
+        });
+    </script>
+    <?php unset($_SESSION['status_updated']); ?>
+<?php endif; ?>
 
 <body>
     <?php include('sideBar.php'); ?>
@@ -236,54 +244,52 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <script>
         // Open the delete modal and set the category id
         function openDeleteModal(categoryId) {
-            document.getElementById('category_id_to_delete').value = categoryId;
-            document.getElementById('deleteCategoryModal').style.display = 'block';
+            $('#category_id_to_delete').val(categoryId);
+            $('#deleteCategoryModal').fadeIn();
         }
 
         // Close the delete modal
         function closeDeleteModal() {
-            document.getElementById('deleteCategoryModal').style.display = 'none';
+            $('#deleteCategoryModal').fadeOut();
         }
 
         // Toggle select all checkboxes
         function toggleSelectAll() {
-            var checkboxes = document.querySelectorAll('input[name="selectedCategories[]"]');
-            var selectAll = document.getElementById('selectAll').checked;
-            checkboxes.forEach(function (checkbox) {
-                checkbox.checked = selectAll;
-            });
+            var selectAll = $('#selectAll').prop('checked');
+            $('input[name="selectedCategories[]"]').prop('checked', selectAll);
         }
 
         // Open and close Add Modal
         function openAddModal() {
-            document.getElementById('addCategoryModal').style.display = 'block';
+            $('#addCategoryModal').fadeIn();
         }
 
         function closeAddModal() {
-            document.getElementById('addCategoryModal').style.display = 'none';
+            $('#addCategoryModal').fadeOut();
         }
 
-        document.getElementById("categorySearch").addEventListener("input", function () {
-            var input = this.value.trim().toLowerCase(); 
-            var rows = document.querySelectorAll("table tbody tr"); // Get all table rows
+        // Search functionality for categories
+        $('#categorySearch').on('input', function () {
+            var input = $(this).val().trim().toLowerCase();
+            $('table tbody tr').each(function () {
+                var categoryId = $(this).find('td:nth-child(2)').text().trim().toLowerCase();
+                var categoryName = $(this).find('td:nth-child(3)').text().trim().toLowerCase();
 
-            rows.forEach(function (row) {
-                var categoryIdCell = row.querySelector("td:nth-child(2)"); // Get the admin ID cell
-                var categoryNameCell = row.querySelector("td:nth-child(3)"); // Get the admin Name cell
-
-                // Check if either Admin ID or Name contains the search input
-                if (categoryIdCell && categoryNameCell) {
-                    var categoryId = categoryIdCell.textContent.trim().toLowerCase();
-                    var categoryName = categoryNameCell.textContent.trim().toLowerCase();
-
-                    if (categoryId.includes(input) || categoryName.includes(input)) {
-                        row.style.display = ""; // Show row if it matches
-                    } else {
-                        row.style.display = "none"; // Hide row if it doesn't match
-                    }
+                if (categoryId.includes(input) || categoryName.includes(input)) {
+                    $(this).show();
+                } else {
+                    $(this).hide();
                 }
             });
         });
+
+        // SweetAlert for category status update success
+        <?php if (isset($_SESSION['status_updated']) && $_SESSION['status_updated']): ?>
+            $(document).ready(function () {
+                swal("Success!", "Category status updated successfully.", "success");
+            });
+            <?php unset($_SESSION['status_updated']); ?>
+        <?php endif; ?>
     </script>
 </body>
 

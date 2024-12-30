@@ -1,6 +1,4 @@
 $(() => {
-
-    $(document).ready(function () {
         // Handle decrease button clicks
         $("[id^='decrease_']").on("click", function () {
             const formId = $(this).attr("id").split("_")[1]; // Extract unique identifier
@@ -105,6 +103,5 @@ $(() => {
                 }
             }
         });
-    });
 
 });

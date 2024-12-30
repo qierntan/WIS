@@ -62,9 +62,10 @@ if (is_post()) {
     <link rel="stylesheet" href="../../css/resetPassword.css">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-
-    <!-- SweetAlert CSS -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/sweetalert/2.1.2/sweetalert.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert/2.1.2/sweetalert.min.js"></script>
+
 </head>
 
 <body>
@@ -102,11 +103,8 @@ if (is_post()) {
         </form>
     </div>
 
-    <!-- SweetAlert JS -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert/2.1.2/sweetalert.min.js"></script>
-
     <script>
-        document.addEventListener('DOMContentLoaded', function () {
+        $(document).ready(function () {
             // Check if 'showSwal' flag is set after form submission
             <?php if (temp('showSwal')): ?>
                 swal("Congrats", "<?= temp('registerSuccess'); ?>", "success")
@@ -114,34 +112,29 @@ if (is_post()) {
                         window.location.href = 'memberLogin.php'; // Redirect after the popup closes
                     });
             <?php endif; ?>
-        });
-    </script>
 
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
             // Select all input fields with icons
-            const inputs = document.querySelectorAll('.input-icon input');
-
-            inputs.forEach(input => {
-                // Get the icon that corresponds to the input field
-                const icon = input.previousElementSibling; // <i> tag
+            $('.input-icon input').each(function () {
+                var $input = $(this);
+                var $icon = $input.prev('i'); // <i> tag
 
                 // Add event listener for input event
-                input.addEventListener('input', function () {
-                    if (input.value.trim() !== '') {
-                        icon.style.display = 'none'; // Hide the icon when typing
+                $input.on('input', function () {
+                    if ($input.val().trim() !== '') {
+                        $icon.hide(); // Hide the icon when typing
                     } else {
-                        icon.style.display = 'inline-block'; // Show the icon when input is empty
+                        $icon.show(); // Show the icon when input is empty
                     }
                 });
 
                 // Check if the input is autofilled and hide the icon
-                if (input.value.trim() !== '') {
-                    icon.style.display = 'none';
+                if ($input.val().trim() !== '') {
+                    $icon.hide();
                 }
             });
         });
     </script>
+
 </body>
 
 </html>

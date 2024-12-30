@@ -309,10 +309,14 @@ $prodType = ['all', 'seeds', 'tools', 'accessories'];
 //=============================================================================
 // Stripe
 //=============================================================================
+$port = $_SERVER['SERVER_PORT'];
+$base_url_success = "http://localhost:$port/member/receipt.php";
+$base_url_cancel = "http://localhost:$port/member/payment-cancel.php";
+
 define('STRIPE_SECRET_KEY', 'sk_test_51QRVuBCZjeQ5zPAE1bDm7TsEKEFKVXGbtkWWivl1Trnwh9cJVMfM7zcsyNRVxkpEhvoGdlS2wytC1hYL2sRYR6nM003YWOPlVH'); 
 define('STRIPE_PUBLISHABLE_KEY', 'pk_test_51QRVuBCZjeQ5zPAEctkgC51LYtfzpvXs2led9k6wDn2oOk8mUZ9v7XC72ZJtpCozNJEhwetiQU5C0x8Kel168bEe00ID7EbjcE'); 
-define('STRIPE_SUCCESS_URL', 'http://localhost:8001/member/receipt.php'); //Payment success URL 
-define('STRIPE_CANCEL_URL', 'http://localhost:8001/member/payment-cancel.php'); //Payment cancel URL 
+define('STRIPE_SUCCESS_URL', $base_url_success); // Payment success URL //Payment success URL 
+define('STRIPE_CANCEL_URL', $base_url_cancel); //Payment cancel URL 
 
 //=============================================================================
 // Imgbb

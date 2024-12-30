@@ -1,5 +1,4 @@
 $(() => {
-    $(document).ready(function () {
         // Voucher code error handling
         var pStatus = $("#status").val();
         if (pStatus === "voucherCodeError") {
@@ -13,5 +12,5 @@ $(() => {
                 $(this).closest("form").submit();
             }
         });
-    });
+
 });

@@ -1,4 +1,5 @@
 <?php
+ob_start();
 session_start();
 require '../_base.php';
 if ($_SESSION['admin'] == null) {
@@ -426,6 +427,7 @@ $query .= " LIMIT $recordsPerPage OFFSET $offset";
 $stm = $db->prepare($query);
 $stm->execute($params);
 $arr = $stm->fetchAll();
+ob_end_flush();
 ?>
 
 <!DOCTYPE html>
@@ -898,7 +900,7 @@ $arr = $stm->fetchAll();
                             <form method="post">
                                 <input type="hidden" name="orderID_cancelStatus" value="<?= htmlspecialchars($i->ORDER_ID); ?>" />
                                 <button type="submit" class="button" name="ApproveCancel" value="ApproveCancel">Approve</button>
-                                <button type="submit" class="button" name="DeclineCancel" value="DeclineCancel">Decline</button>
+                                <button type="submit" class="button delete-btn" name="DeclineCancel" value="DeclineCancel">Decline</button>
                             </form>
                         <?php endif ?>
                     <?php elseif ($_SESSION['filterOrderCancelStatus'] == 'Approved'): ?>
@@ -907,7 +909,7 @@ $arr = $stm->fetchAll();
                         <?php if ($i->CANCELSTATUS && $i->STATUS != 'Order Received'): ?>
                             <form method="post">
                                 <input type="hidden" name="orderID_cancelStatus" value="<?= htmlspecialchars($i->ORDER_ID); ?>" />
-                                <button type="submit" class="button" name="DeclineCancel" value="DeclineCancel">Decline</button>
+                                <button type="submit" class="button delete-btn" name="DeclineCancel" value="DeclineCancel">Decline</button>
                             </form>
                         <?php endif ?>
 
@@ -974,7 +976,7 @@ $arr = $stm->fetchAll();
                             <form method="post">
                                 <input type="hidden" name="orderID_ReviewStatus" value="<?= htmlspecialchars($i->ORDER_ID); ?>" />
                                 <button type="submit" class="button" name="ApproveReview" value="Approve">Approve</button>
-                                <button type="submit" class="button" name="DeclineReview" value="Decline">Decline</button>
+                                <button type="submit" class="button delete-btn" name="DeclineReview" value="Decline">Decline</button>
                                 <button type="submit" class="button" name="viewReview" value="viewReview">View Review</button>
                             </form>
                         </td>
@@ -984,7 +986,7 @@ $arr = $stm->fetchAll();
                         <td class="action-buttons">
                             <form method="post">
                                 <input type="hidden" name="orderID_ReviewStatus" value="<?= htmlspecialchars($i->ORDER_ID); ?>" />
-                                <button type="submit" class="button" name="DeclineReview" value="Decline">Decline</button>
+                                <button type="submit" class="button delete-btn" name="DeclineReview" value="Decline">Decline</button>
                                 <button type="submit" class="button" name="viewReview" value="viewReview">View Review</button>
                             </form>
                         </td>

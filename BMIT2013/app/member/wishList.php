@@ -1,4 +1,5 @@
 <?php
+ob_start();
 $_title = 'Wish List';
 include '../_head.php';
 
@@ -24,10 +25,12 @@ if($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stm = $db->prepare('DELETE FROM wishlist WHERE WISHLIST_ID = ?');
         $stm->execute([$wishlistId]);
         $_SESSION['wishlist_deleted'] = true;
-        header('Location: wishList.php');
+        redirect();
         exit;
     }
 }
+
+ob_end_flush();
 ?>
 
 <!DOCTYPE html>
