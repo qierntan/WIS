@@ -18,30 +18,51 @@ if (isset($_POST['login'])) {
 
     // Check if the reCAPTCHA was successful
     if ($recaptchaResult->success) {
-        // If reCAPTCHA is verified, proceed with the login check       
-        $query = "SELECT * FROM MEMBER WHERE EMAIL = ? AND STATUS = 'Active'";
+        // Check if the user exists and is active
+        $query = "SELECT * FROM MEMBER WHERE EMAIL = ?";
         $stmt = $db->prepare($query);
         $stmt->execute([$email]);
-
         $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
-        // If user exists and password matches
-        if ($user && sha1($password) === $user['PASSWORD']) {
-            $_SESSION['member'] = $user; // Store session for logged-in user
+        if ($user) {
+            if ($user['STATUS'] === 'Inactive') {
+                $loginError = "Your account is inactive. Please contact support.";
+            } elseif (sha1($password) === $user['PASSWORD']) {
+                // Reset failed attempts on successful login
+                $resetAttemptsQuery = "UPDATE MEMBER SET FAILED_LOGIN_ATTEMPTS = 0 WHERE EMAIL = ?";
+                $resetStmt = $db->prepare($resetAttemptsQuery);
+                $resetStmt->execute([$email]);
 
-            // Set "Remember Me" cookie if checked
-            if (isset($_POST['remember_me']) && $_POST['remember_me'] == 'on') {
-                // Set cookies for email and password
-                setcookie('remember_email', $email, time() + (30 * 24 * 60 * 60), "/");  // Expires in 30 days
-                setcookie('remember_password', $password, time() + (30 * 24 * 60 * 60), "/");  // Expires in 30 days
+                // Set session and redirect
+                $_SESSION['member'] = $user;
+
+                // Set "Remember Me" cookie if checked
+                if (isset($_POST['remember_me']) && $_POST['remember_me'] == 'on') {
+                    setcookie('remember_email', $email, time() + (30 * 24 * 60 * 60), "/");  // Expires in 30 days
+                    setcookie('remember_password', $password, time() + (30 * 24 * 60 * 60), "/");  // Expires in 30 days
+                }
+                header("Location: ../index.php");
+                exit();
+            } else {
+                // Increment failed attempts
+                $incrementAttemptsQuery = "UPDATE MEMBER SET FAILED_LOGIN_ATTEMPTS = FAILED_LOGIN_ATTEMPTS + 1 WHERE EMAIL = ?";
+                $incrementStmt = $db->prepare($incrementAttemptsQuery);
+                $incrementStmt->execute([$email]);
+
+                // Check if failed attempts reached the limit
+                if ($user['FAILED_LOGIN_ATTEMPTS'] + 1 >= 3) {
+                    $deactivateQuery = "UPDATE MEMBER SET STATUS = 'Inactive' WHERE EMAIL = ?";
+                    $deactivateStmt = $db->prepare($deactivateQuery);
+                    $deactivateStmt->execute([$email]);
+                    $loginError = "Your account has been deactivated due to too many failed login attempts.";
+                } else {
+                    $loginError = "Invalid email or password.";
+                }
             }
-            header("Location: ../index.php");
-            exit();
         } else {
             $loginError = "Invalid email or password.";
         }
     } else {
-        // If reCAPTCHA failed
         $loginError = "Please verify that you are not a robot.";
     }
 }
@@ -56,6 +77,7 @@ if (isset($_POST['login'])) {
     <link rel="stylesheet" href="../../css/login.css">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script> 
     <script src="https://cdn.jsdelivr.net/npm/sweetalert/dist/sweetalert.min.js"></script>
     <script src="https://www.google.com/recaptcha/api.js" async defer></script>
 </head>
@@ -108,26 +130,24 @@ if (isset($_POST['login'])) {
     </div>
 
     <script>
-        document.addEventListener('DOMContentLoaded', function () {
+        $(document).ready(function() { <!-- jQuery change: Replaced 'DOMContentLoaded' event with jQuery's $(document).ready() -->
             // Select all input fields with icons
-            const inputs = document.querySelectorAll('.input-icon input');
-
-            inputs.forEach(input => {
-                // Get the icon that corresponds to the input field
-                const icon = input.previousElementSibling; // <i> tag
+            $('.input-icon input').each(function() { <!-- jQuery change: Replaced 'document.querySelectorAll' with jQuery selector -->
+                var $input = $(this);  <!-- jQuery change: Using jQuery variable to reference each input -->
+                var $icon = $input.prev('i'); // <i> tag
 
                 // Add event listener for input event
-                input.addEventListener('input', function () {
-                    if (input.value.trim() !== '') {
-                        icon.style.display = 'none'; // Hide the icon when typing
+                $input.on('input', function() { <!-- jQuery change: Replaced 'addEventListener' with jQuery's .on() method -->
+                    if ($input.val().trim() !== '') {
+                        $icon.hide(); <!-- jQuery change: Used jQuery's .hide() method -->
                     } else {
-                        icon.style.display = 'inline-block'; // Show the icon when input is empty
+                        $icon.show(); <!-- jQuery change: Used jQuery's .show() method -->
                     }
                 });
 
                 // Check if the input is autofilled and hide the icon
-                if (input.value.trim() !== '') {
-                    icon.style.display = 'none';
+                if ($input.val().trim() !== '') {
+                    $icon.hide(); <!-- jQuery change: Used jQuery's .hide() method -->
                 }
             });
         });

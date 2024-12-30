@@ -1,20 +1,18 @@
 <?php
 session_start();
-// Check if the admin is logged in
 if (!isset($_SESSION['admin'])) {
-    // Redirect to login page if not logged in
     header("Location: adminLogin.php");
     exit();
 }
 
+$dashboard = "active";
+
 $adminName = $_SESSION['admin']['NAME'];
 
-include('../_base.php'); // Adjust the path accordingly
+include('../_base.php'); 
 
-// Get the selected year (default to current year if not set)
 $selectedYear = isset($_GET['year']) ? $_GET['year'] : date('Y');
 
-// Define all months of the year
 $months = [];
 for ($i = 1; $i <= 12; $i++) {
     $months[] = str_pad($i, 2, '0', STR_PAD_LEFT);  // Format months as "01", "02", ..., "12"
@@ -26,7 +24,7 @@ $salesData = array_fill_keys($months, 0);
 $salesQuery = "
     SELECT DATE_FORMAT(ORDERDATE, '%m') AS Month, SUM(TOTALAMOUNT) AS TotalSales 
     FROM ORDERS 
-    WHERE YEAR(ORDERDATE) = :selectedYear
+    WHERE YEAR(ORDERDATE) = :selectedYear AND (CANCELSTATUS = 'Decline' OR CANCELSTATUS IS NULL OR CANCELSTATUS = 'Requested')
     GROUP BY Month 
     ORDER BY Month;
 ";
@@ -35,7 +33,6 @@ $stmt->bindParam(':selectedYear', $selectedYear, PDO::PARAM_INT);
 $stmt->execute();
 
 while ($row = $stmt->fetch(PDO::FETCH_OBJ)) {
-    // Store sales data for each month
     $salesData[$row->Month] = $row->TotalSales;
 }
 
@@ -45,7 +42,7 @@ $topProductsQuery = "
     FROM ORDERITEM OI
     JOIN ORDERS O ON O.ORDER_ID = OI.ORDER_ID
     JOIN PRODUCT P ON OI.PRODUCT_ID = P.PRODUCT_ID
-    WHERE YEAR(O.ORDERDATE) = :selectedYear
+    WHERE YEAR(O.ORDERDATE) = :selectedYear AND (CANCELSTATUS = 'Decline' OR CANCELSTATUS IS NULL OR CANCELSTATUS = 'Requested')
     GROUP BY P.PRODUCT_ID, P.NAME
     ORDER BY PRODUCTSOLD DESC
     LIMIT 5;
@@ -58,28 +55,25 @@ while ($row = $stmtTopProducts->fetch(PDO::FETCH_OBJ)) {
     $topProductsData[] = $row;
 }
 
-// Generate the last 5 years (4 years before and current year)
 $currentYear = date('Y');
 $yearsArray = [];
 for ($i = 0; $i < 5; $i++) {
     $yearsArray[] = $currentYear - (4 - $i);
 }
 
-// Fetch the total number of active members
 $totalMembersQuery = "SELECT COUNT(*) AS totalActiveMembers FROM MEMBER WHERE STATUS = 'Active'";
 $stmtMembers = $db->query($totalMembersQuery);
 $totalMembers = $stmtMembers->fetch(PDO::FETCH_OBJ)->totalActiveMembers;
 
-// Fetch the total number of admins
 $totalAdminsQuery = "SELECT COUNT(*) AS totalAdmins FROM ADMIN WHERE ROLE = 'Admin'";
 $stmtAdmins = $db->query($totalAdminsQuery);
 $totalAdmins = $stmtAdmins->fetch(PDO::FETCH_OBJ)->totalAdmins;
 
-// Fetch the total sales for the selected year
 $totalSalesQuery = "
     SELECT SUM(TOTALAMOUNT) AS totalSales 
     FROM ORDERS 
-    WHERE YEAR(ORDERDATE) = :selectedYear
+    WHERE YEAR(ORDERDATE) = :selectedYear 
+    AND (CANCELSTATUS = 'Decline' OR CANCELSTATUS IS NULL OR CANCELSTATUS = 'Requested')
 ";
 $stmtSales = $db->prepare($totalSalesQuery);
 $stmtSales->bindParam(':selectedYear', $selectedYear, PDO::PARAM_INT);
@@ -97,7 +91,9 @@ $totalSales = $stmtSales->fetch(PDO::FETCH_OBJ)->totalSales;
     <link rel="stylesheet" href="../css/sideBar.css">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&display=swap" rel="stylesheet">
     <link href='https://unpkg.com/boxicons@2.0.9/css/boxicons.min.css' rel='stylesheet'>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
     <style>
         body {
             display: flex;
@@ -174,12 +170,9 @@ $totalSales = $stmtSales->fetch(PDO::FETCH_OBJ)->totalSales;
 </head>
 
 <body>
-    <!-- Include Sidebar -->
     <?php include('sideBar.php'); ?>
 
-    <!-- Main Content -->
     <main>
-        <!-- Stats Boxes -->
         <div class="stats-boxes" style="margin-left: 280px;">
             <a href="activeMembersPage.php" class="stats-box" style="color:black;">
                 <h3><?php echo $totalMembers; ?></h3>
@@ -195,12 +188,10 @@ $totalSales = $stmtSales->fetch(PDO::FETCH_OBJ)->totalSales;
             </a>
         </div>
 
-        <!-- Year Selection -->
         <div class="year-selector" style="margin-left:1050px; margin-top: 70px;">
             <label for="yearSelect">Select Year: </label>
             <select id="yearSelect" onchange="window.location.href = 'adminDashboard.php?year=' + this.value;">
-                <!-- Years will be populated dynamically by PHP -->
-                <?php foreach ($yearsArray as $year) : ?>
+                <?php foreach ($yearsArray as $year): ?>
                     <option value="<?php echo $year; ?>" <?php echo $year == $selectedYear ? 'selected' : ''; ?>>
                         <?php echo $year; ?>
                     </option>
@@ -221,79 +212,103 @@ $totalSales = $stmtSales->fetch(PDO::FETCH_OBJ)->totalSales;
     </main>
 
     <script>
-        const yearlySalesData = <?php echo json_encode($salesData); ?>;
-        const months = [
-            "01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12"
-        ];
+        $(document).ready(function () {
+            const yearlySalesData = <?php echo json_encode($salesData); ?>;
+            const months = [
+                "01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12"
+            ];
 
-        // Map the sales data to match months in the correct order
-        let yearlySales = months.map(month => {
-            const data = yearlySalesData[month];
-            return data ? parseFloat(data) : 0;
-        });
+            let yearlySales = $.map(months, function (month) {
+                const data = yearlySalesData[month];
+                return data ? parseFloat(data) : 0;
+            });
 
-        // Convert months (01-12) to month names
-        const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-        const monthLabels = months.map(month => monthNames[parseInt(month, 10) - 1]);
+            const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+            const monthLabels = $.map(months, function (month) {
+                return monthNames[parseInt(month, 10) - 1];
+            });
 
-        const ctx1 = document.getElementById('yearlySalesChart').getContext('2d');
-        new Chart(ctx1, {
-            type: 'line',
-            data: {
-                labels: monthLabels, // Use the month names
-                datasets: [{
-                    label: 'Yearly Sales',
-                    data: yearlySales,
-                    borderColor: 'rgba(75, 192, 192, 1)',
-                    borderWidth: 2,
-                    fill: false,
-                    tension: 0.1
-                }]
-            },
-            options: {
-                responsive: true,
-                plugins: { legend: { position: 'top' } },
-                scales: { y: { beginAtZero: true } }
-            }
-        });
+            const ctx1 = $('#yearlySalesChart')[0].getContext('2d');
+            new Chart(ctx1, {
+                type: 'line',
+                data: {
+                    labels: monthLabels,
+                    datasets: [{
+                        label: 'Yearly Sales',
+                        data: yearlySales,
+                        borderColor: 'rgba(75, 192, 192, 1)',
+                        borderWidth: 2,
+                        fill: false,
+                        tension: 0.1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { position: 'top' } },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Amount',
+                                font: {
+                                    family: 'Poppins',
+                                    size: 14
+                                }
+                            }
+                        }
+                    }
+                }
+            });
 
-        // Top-Selling Products Data
-        const topProductsData = <?php echo json_encode($topProductsData); ?>;
-        const productLabels = topProductsData.map(item => item.NAME);
-        const productsSold = topProductsData.map(item => parseInt(item.PRODUCTSOLD));
+            // Top-Selling Products Data
+            const topProductsData = <?php echo json_encode($topProductsData); ?>;
+            const productLabels = $.map(topProductsData, function (item) {
+                return item.NAME;
+            });
+            const productsSold = $.map(topProductsData, function (item) {
+                return parseInt(item.PRODUCTSOLD);
+            });
 
-        // Render Top-Selling Products Pie Chart
-        const ctx2 = document.getElementById('topProductsPieChart').getContext('2d');
-        new Chart(ctx2, {
-            type: 'pie',
-            data: {
-                labels: productLabels,
-                datasets: [{
-                    label: 'Top-Selling Products',
-                    data: productsSold,
-                    backgroundColor: [
-                        'rgba(255, 99, 132, 0.2)',
-                        'rgba(54, 162, 235, 0.2)',
-                        'rgba(255, 206, 86, 0.2)',
-                        'rgba(75, 192, 192, 0.2)',
-                        'rgba(153, 102, 255, 0.2)'
-                    ],
-                    borderColor: [
-                        'rgba(255, 99, 132, 1)',
-                        'rgba(54, 162, 235, 1)',
-                        'rgba(255, 206, 86, 1)',
-                        'rgba(75, 192, 192, 1)',
-                        'rgba(153, 102, 255, 1)'
-                    ],
-                    borderWidth: 1
-                }]
-            },
-            options: {
-                responsive: true,
-                plugins: { legend: { position: 'top' } }
-            }
+            const ctx2 = $('#topProductsPieChart')[0].getContext('2d');
+            new Chart(ctx2, {
+                type: 'pie',
+                data: {
+                    labels: productLabels,
+                    datasets: [{
+                        label: 'Top-Selling Products',
+                        data: productsSold,
+                        backgroundColor: [
+                            'rgba(255, 99, 132, 0.2)',
+                            'rgba(54, 162, 235, 0.2)',
+                            'rgba(255, 206, 86, 0.2)',
+                            'rgba(75, 192, 192, 0.2)',
+                            'rgba(153, 102, 255, 0.2)'
+                        ],
+                        borderColor: [
+                            'rgba(255, 99, 132, 1)',
+                            'rgba(54, 162, 235, 1)',
+                            'rgba(255, 206, 86, 1)',
+                            'rgba(75, 192, 192, 1)',
+                            'rgba(153, 102, 255, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { position: 'top' } }
+                }
+            });
+
+            // Handle year selection change
+            $('#yearSelect').on('change', function () {
+                const selectedYear = $(this).val();
+                window.location.href = 'adminDashboard.php?year=' + selectedYear;
+            });
         });
     </script>
+
 </body>
 
 </html>

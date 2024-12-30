@@ -269,22 +269,6 @@ a:active {
     background-color: #0056b3;
 }
 
-.update-form input[type="file"] {
-    padding-top: 10px;
-}
-
-.update-form input[type="file"]::file-selector-button {
-    border: none;
-    padding: 8px 20px;
-    border-radius: 4px;
-    background-color: #007bff;
-    color: white;
-    cursor: pointer;
-}
-
-.update-form input[type="file"]::file-selector-button:hover {
-    background-color: #0056b3;
-}
 
 /* Adjustments for smaller screens */
 @media only screen and (max-width: 600px) {
@@ -296,7 +280,6 @@ a:active {
 #updateForm label,
 #updateForm input[type="text"],
 #updateForm input[type="number"],
-#updateForm input[type="file"],
 #updateForm textarea,
 #updateForm select {
     display: block;
@@ -353,7 +336,6 @@ a:active {
 .edit-button,
 .delete-button {
     width: 80px;
-    background-color: #007bff;
     color: #fff;
     border: none;
     padding: 10px 20px;
@@ -365,17 +347,24 @@ a:active {
     margin-top: 10px;
 }
 
+.edit-button {
+    background-color: orange;
+}
+
+.delete-button {
+    background-color: red;
+}
+
 /* Button Hover Effect */
 .edit-button:hover,
 .delete-button:hover {
-    background-color: #0056b3;
     transform: scale(1.05);
 }
 
 .edit-button:focus,
 .delete-button:focus {
     outline: none;
-    box-shadow: 0 0 8px #007bff;
+    box-shadow: 0 0 8px;
 }
 
 .pagination {
@@ -400,21 +389,46 @@ a:active {
     background-color: #ddd;
 }
 
-.drop-zone {
+/* Drag and Drop css */
+
+.drop-area {
+    position: relative;
+    width: 200px;  /* Set a fixed width */
+    height: 200px; /* Set a fixed height */
     border: 2px dashed #ccc;
-    border-radius: 10px;
-    padding: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-size: cover;  /* Ensure image fits inside */
+    background-position: center; /* Center the image */
     text-align: center;
-    cursor: pointer;
 }
 
-.drop-zone.dragover {
-    border-color: #000;
+.drop-area p {
+    margin: 0;
+    padding: 10px;
+    font-size: 14px;
+    color: #666;
 }
 
-.drop-zone img {
-    max-width: 100%;
-    max-height: 200px;
-    display: block;
-    margin: 10px auto;
+input[type="file"] {
+    display: none;
 }
+
+.image-preview {
+    display: none;
+}
+
+.image-preview {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+}
+.image-preview img {
+    max-width: 100px;
+    max-height: 100px;
+    border-radius: 5px;
+    border: 1px solid #ddd;
+}
+

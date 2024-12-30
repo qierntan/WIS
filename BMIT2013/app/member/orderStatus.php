@@ -7,6 +7,7 @@ if ($_SESSION['member'] == null) {
 ?>
 
 <?php
+$_SESSION['ordersId'] = []; 
 if (is_post()) {
     if (post('orderDeliveredID')) {
         $orderID = req('orderDeliveredID');
@@ -30,20 +31,10 @@ if (is_post()) {
         $r = $stm->fetch();
     }
 
-    if (isset($_POST['orderNumber'])) {
-        $orderNumber = req('orderNumber');
-
-        // Fetch order items using the order number
-        $stm = $db->prepare('
-        SELECT i.*, p.name, pi.image, o.*
-        FROM orderitem AS i
-        INNER JOIN product AS p ON i.product_ID = p.product_id
-        INNER JOIN orders AS o ON i.order_id = o.ORDER_ID
-        INNER JOIN productimage AS pi ON i.product_id = pi.product_id
-        WHERE i.order_id = ? AND pi.sequence = "head"
-    ');
-        $stm->execute([$orderNumber]);
-        $orderItems = $stm->fetchAll();
+    // Assuming $db is your PDO database connection
+    if (isset($_POST['orderDetailsNumber'])) {
+        $orderNumber = $_POST['orderDetailsNumber'];
+        $_SESSION['ordersId'] = $orderNumber;
     }
 
     if (post('cancel')) {
@@ -98,6 +89,7 @@ $offset = ($page - 1) * $rowsPerPage;
 $query = "SELECT o.*, m.name FROM orders AS o ";
 $query .= "JOIN member AS m ON o.MEMBER_ID = m.member_id ";
 $query .= "WHERE 1=1";
+$query .= " AND o.STATUS != 'Deleted'";
 
 // Initialize the $params array
 $params = [];
@@ -149,6 +141,7 @@ $arr = $stm->fetchAll();
 // Count total rows for pagination
 $totalQuery = "SELECT COUNT(*) FROM orders AS o JOIN member AS m ON o.MEMBER_ID = m.member_id WHERE 1=1";
 $totalQuery .= " AND o.MEMBER_ID = ?";
+$totalQuery .= " AND o.STATUS != 'Deleted'";
 $totalParams = [$memberId];
 if (!empty($_SESSION['searchOrder'])) {
     $totalQuery .= " AND (o.ORDER_ID LIKE ? OR m.name LIKE ?)";
@@ -181,6 +174,8 @@ $totalPages = ceil($totalRows / $rowsPerPage);
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
     <link rel="stylesheet" href="../css/orderStatus.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script src="../js/orderStatus.js"></script>
     <title>Order Status</title>
 </head>
 
@@ -237,12 +232,12 @@ $totalPages = ceil($totalRows / $rowsPerPage);
                     <th>Order Total</th>
                     <th>PAYMENT METHOD</th>
                     <th>
-                        ORDERDATE
+                        ORDER DATE
                         <?php
                         // Determine the next sort order based on the current sort order
                         $nextSortOrder = ($sortColumn == 'o.ORDERDATE' && $sortOrder == 'asc') ? 'desc' : 'asc';
                         ?>
-                        <a href="?OrderStatus=<?= urlencode($orderStatus); ?>&sort=o.ORDERDATE&order=<?= $nextSortOrder; ?>&page=<?= $page; ?>" class="sortable <?= ($sortColumn == 'o.ORDERDATE' && $sortOrder) ? $sortOrder : 'desc'; ?>">
+                        <a href="?keyword=<?= $_SESSION['searchOrder'] ?>&OrderStatus=<?= urlencode($orderStatus); ?>&OrderCancelStatus=<?= urlencode($cancelStatus); ?>&sort=o.ORDERDATE&order=<?= $nextSortOrder; ?>&page=<?= $page; ?>" class="sortable <?= ($sortColumn == 'o.ORDERDATE' && $sortOrder) ? $sortOrder : 'desc'; ?>">
                             <?= $sortColumn == 'o.ORDERDATE' ? ($sortOrder == 'asc' ? '▲' : '▼') : '▼'; ?>
                         </a>
                     </th>
@@ -303,7 +298,7 @@ $totalPages = ceil($totalRows / $rowsPerPage);
                             <!-- View Order Form -->
                             <form method="POST">
                                 <td>
-                                    <input type="hidden" name="orderNumber" value="<?= htmlspecialchars($i->ORDER_ID); ?>" />
+                                    <input type="hidden" name="orderDetailsNumber" value="<?= htmlspecialchars($i->ORDER_ID); ?>" />
                                     <button type="submit" class="details-btn" title="View Order" style="margin-left: 16px;">&#8505;</button>
                                 </td>
                             </form>
@@ -386,19 +381,19 @@ $totalPages = ceil($totalRows / $rowsPerPage);
         <!-- Pagination links -->
         <div class="pagination">
             <?php if ($page > 1): ?>
-                <a href="?OrderStatus=<?= urlencode($orderStatus) ?>&sort=<?= urlencode($sortColumn) ?>&order=<?= urlencode($sortOrder) ?>&page=<?= $page - 1 ?>">Previous</a>
+                <a href="?OrderStatus=<?= urlencode($orderStatus) ?>&OrderCancelStatus=<?= urlencode($cancelStatus); ?>&sort=<?= urlencode($sortColumn) ?>&order=<?= urlencode($sortOrder) ?>&page=<?= $page - 1 ?>">Previous</a>
             <?php endif; ?>
 
             <?php for ($i = 1; $i <= $totalPages; $i++): ?>
                 <?php if ($i == $page): ?>
                     <span><?= $i ?></span>
                 <?php else: ?>
-                    <a href="?OrderStatus=<?= urlencode($orderStatus) ?>&sort=<?= urlencode($sortColumn) ?>&order=<?= urlencode($sortOrder) ?>&page=<?= $i ?>"><?= $i ?></a>
+                    <a href="?OrderStatus=<?= urlencode($orderStatus) ?>&OrderCancelStatus=<?= urlencode($cancelStatus); ?>&sort=<?= urlencode($sortColumn) ?>&order=<?= urlencode($sortOrder) ?>&page=<?= $i ?>"><?= $i ?></a>
                 <?php endif; ?>
             <?php endfor; ?>
 
             <?php if ($page < $totalPages): ?>
-                <a href="?OrderStatus=<?= urlencode($orderStatus) ?>&sort=<?= urlencode($sortColumn) ?>&order=<?= urlencode($sortOrder) ?>&page=<?= $page + 1 ?>">Next</a>
+                <a href="?OrderStatus=<?= urlencode($orderStatus) ?>&OrderCancelStatus=<?= urlencode($cancelStatus); ?>&sort=<?= urlencode($sortColumn) ?>&order=<?= urlencode($sortOrder) ?>&page=<?= $page + 1 ?>">Next</a>
             <?php endif; ?>
         </div>
 
@@ -406,7 +401,7 @@ $totalPages = ceil($totalRows / $rowsPerPage);
         <div id="orderModal" class="order-modal" style="display: none;">
             <div class="order-modal-content">
                 <span class="close-btn" onclick="closeModal()">&times;</span>
-                <h2>Order Details: <?= $orderItems[0]->ORDER_ID ?></h2>
+                <h2>Order Details: <?= $_SESSION['ordersId'] ?></h2>
                 <table>
                     <thead>
                         <tr>
@@ -417,6 +412,19 @@ $totalPages = ceil($totalRows / $rowsPerPage);
                         </tr>
                     </thead>
                     <tbody>
+                        <?php
+                        // Fetch order items using the order number
+                        $stm = $db->prepare('
+                        SELECT i.*, p.name, pi.image, o.*
+                        FROM orderitem AS i
+                        INNER JOIN product AS p ON i.product_ID = p.product_id
+                        INNER JOIN orders AS o ON i.order_id = o.ORDER_ID
+                        INNER JOIN productimage AS pi ON i.product_id = pi.product_id
+                        WHERE i.order_id = ? AND pi.sequence = "head"
+                        ');
+                        $stm->execute([$_SESSION['ordersId']]);
+                        $orderItems = $stm->fetchAll();
+                        ?>
                         <?php if (isset($orderItems)): ?>
                             <?php foreach ($orderItems as $item): ?>
                                 <tr>
@@ -479,60 +487,8 @@ $totalPages = ceil($totalRows / $rowsPerPage);
     </div>
 
     <script>
-        $(document).ready(function() {
-            // Handle star clicks for rating
-            $('.star').on('click', function() {
-                var ratingValue = $(this).data('value');
-
-                // Reset previous stars
-                $('.star').css('color', 'gray');
-
-                // Highlight the selected stars
-                for (var i = 1; i <= ratingValue; i++) {
-                    $('.star[data-value="' + i + '"]').css('color', 'yellow');
-                }
-
-                // Set the rating value in the hidden input
-                $('#ratingValue').val(ratingValue);
-            });
-
-            // Handle hover effect on stars
-            $('.star').on('mouseenter', function() {
-                var hoverValue = $(this).data('value');
-
-                // Highlight all stars up to the hovered star
-                for (var i = 1; i <= hoverValue; i++) {
-                    $('.star[data-value="' + i + '"]').css('color', 'yellow');
-                }
-            });
-
-            $('.star').on('mouseleave', function() {
-                var currentRating = $('#ratingValue').val();
-
-                // Reset all stars to default color
-                $('.star').css('color', 'gray');
-
-                // Reapply the color to stars based on the selected rating
-                if (currentRating) {
-                    for (var i = 1; i <= currentRating; i++) {
-                        $('.star[data-value="' + i + '"]').css('color', 'yellow');
-                    }
-                }
-            });
-
-            $('#review').on('submit', function(event) {
-                var ratingValue = $('#ratingValue').val();
-
-                // Check if no rating has been selected
-                if (!ratingValue) {
-                    event.preventDefault(); // Prevent form submission
-                    alert("Please select a rating before submitting your review.");
-                }
-            });
-        });
-
         // Show the modal when order data is available
-        <?php if (isset($orderItems)): ?>
+        <?php if (!empty($_SESSION['ordersId'])): ?>
             document.getElementById('orderModal').style.display = 'flex';
         <?php endif; ?>
 
@@ -565,7 +521,6 @@ $totalPages = ceil($totalRows / $rowsPerPage);
             document.getElementById('viewReviewModal').style.display = 'none';
         }
 
-
         // Function to open the make review modal with the order ID
         function openReviewModal(orderID) {
             document.getElementById('reviewModal').style.display = 'flex';
@@ -591,7 +546,6 @@ $totalPages = ceil($totalRows / $rowsPerPage);
             var confirmed = window.confirm("Are you sure you want to cancel this order number: " + orderId + "?");
             return confirmed;
         }
-
 
         function confirmReceived() {
             return confirm("Confirm you have received the order in good condition?");

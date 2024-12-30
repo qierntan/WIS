@@ -81,7 +81,7 @@ th {
     border-radius: 10px;
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
     text-align: center;
-    max-width: 500px;
+    max-width: 700px;
     width: 100%;
     overflow-y: auto;
     max-height: 80vh;
@@ -324,7 +324,6 @@ textarea {
 
 .sortable {
     cursor: pointer;
-    padding-left: 10px;
     text-decoration: none;
     color: #5E8A75;
 }
@@ -352,7 +351,7 @@ textarea {
 }
 
 .pagination span {
-    background-color: #f1f1f1;
+    background-color: lightgrey;
     border: 1px solid #ccc;
 }
 

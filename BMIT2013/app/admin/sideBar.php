@@ -10,6 +10,7 @@ if (!isset($_SESSION['admin'])) {
 }
 
 $adminName = $_SESSION['admin']['NAME'];
+$adminRole = $_SESSION['admin']['ROLE'];
 ?>
 
 <!DOCTYPE html>
@@ -22,39 +23,41 @@ $adminName = $_SESSION['admin']['NAME'];
     <link rel="stylesheet" href="../css/sideBar.css">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&display=swap" rel="stylesheet">
     <link href='https://unpkg.com/boxicons@2.0.9/css/boxicons.min.css' rel='stylesheet'>
-    <title>Side Bar Page</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.10.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <title>Admin</title>
 </head>
 
 <body>
     <section id="sidebar">
-        <div class="username">
-            <p style="font-size:22px;">Welcome, <?php echo encode($adminName); ?>!</p>
-        </div>
+    <div class="username">
+        <p style="font-size:22px;">
+            Welcome, <?php echo encode($adminName); ?>! 
+            <a href="notifications.php" style="color:black; font-size:20px; margin-left:10px;">
+            <i class="fa-solid fa-bell"></i>
+            </a>
+        </p>
+    </div>
         <ul class="side-menu top">
-            <li class="?">
+            <li class="<?= $dashboard ?>">
                 <a id="admin-dashboard-link" href="adminDashboard.php">
                     <i class='bx bxs-dashboard'></i>
                     <span class="text">Dashboard</span>
                 </a>
             </li>
-            <!-- <li class="?">
-                    <a id="staff-dashboard-link" href="" onclick="navigateToStaffDashBoard()">
-                        <i class='bx bxs-dashboard'></i>
-                        <span class="text">Dashboard</span>
-                    </a>
-                </li> -->
-
-            <li class="?">
+            <?php if ($adminRole === 'Superadmin') : ?>
+            <li class="<?= $manageAdmin ?>">
                 <a id="manage-admin-link" href="manageAdmin.php">
                     <i class='bx bxs-user-circle'></i>
                     <span class="text">Manage Admin</span>
                 </a>
             </li>
+            <?php endif; ?>
 
             <li class="?">
-                <a id="manage-user-link" href="hehe.php">
+                <a id="manage-member-link" href="hehe.php">
                     <i class='bx bxs-user'></i>
-                    <span class="text">Manage User</span>
+                    <span class="text">Manage Member</span>
                 </a>
             </li>
 
@@ -65,19 +68,18 @@ $adminName = $_SESSION['admin']['NAME'];
                 </a>
             </li>
 
-            <li class="?">
-                <a id="manage-staff-link" href="#">
-                    <i class='bx bxs-user-circle'></i>
-                    <span class="text">Manage Staff</span>
-                </a>
-            </li>
-
-            <li class="?">
+            <li class="<?= $manageProduct ?>">
                 <a id="manage-product-link" href="manageProduct.php">
                     <i class='bx bxs-box'></i>
                     <span class="text">Manage Product</span>
                 </a>
+            </li>
 
+            <li class="<?= $manageCategory ?>">
+                <a id="manage-category-link" href="manageCategory.php">
+                <i class="fa fa-list-alt" style="margin-left: 12px;"></i>
+                    <span class="text" style="margin-left: 12px;">Manage Category</span>
+                </a>
             </li>
 
             <li class="?">
@@ -99,7 +101,7 @@ $adminName = $_SESSION['admin']['NAME'];
         <ul class="side-menu">
             <!-- <li>
                     <a href="#" class="profile" id="profile-link">
-                        <img src="data:image/jpg;base64,${staff.image}" alt="" class="profile-img" style="margin-right: 10px; margin-left: 8px;">
+                        <img src="data:image/jpg;base64,${admin.image}" alt="" class="profile-img" style="margin-right: 10px; margin-left: 8px;">
                         <span class="text">Profile</span>
                     </a>
                 </li> -->
@@ -112,7 +114,7 @@ $adminName = $_SESSION['admin']['NAME'];
                     </li> -->
 
             <li>
-                <a href="adminLogin.php" class="logout" id="logout-link">
+                <a href="adminLogout.php" class="logout" id="logout-link">
                     <i class='bx bxs-log-out-circle'></i>
                     <span class="text">Logout</span>
                 </a>

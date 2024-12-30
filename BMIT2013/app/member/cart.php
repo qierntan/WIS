@@ -14,6 +14,15 @@ $member = $stm->fetch();
 
 <?php
 if (is_post()) {
+    if (isset($_POST['deleteSelected'])) {
+        $selectedCartItems = $_POST['cartChkBox'] ?? [];
+        if (!empty($selectedCartItems)) {
+            $placeholders = implode(',', array_fill(0, count($selectedCartItems), '?'));
+            $stm = $db->prepare("DELETE FROM cartitem WHERE cartitem_id IN ($placeholders)");
+            $stm->execute($selectedCartItems);
+            redirect();
+        }
+    }
     $selectedCart = $_POST['cartChkBox'] ?? [];
     if (!empty($selectedCart)) {
         $_SESSION['chk-carts'] = $selectedCart;
@@ -49,7 +58,8 @@ if (is_post()) {
                 $stm = $db->prepare('UPDATE cartitem SET quantity = ? WHERE cartitem_id = ?');
                 $stm->execute([$qty, $cartItemId]);
             } else {
-                $_qtyerr = "Not enough stock...";
+                $qtyCanPurchase = $result->COUNTINSTOCK;
+                $_qtyerr = "Sorry, you can only buy max $qtyCanPurchase in one checkout";
             }
         } else {
             $_qtyerr = "Invalid quantity...";
@@ -94,11 +104,19 @@ ob_end_flush();
         </form>
 
         <form id="cartForm" method="post">
-            <!-- select all check -->
-            <div class="select-all-checkbox">
-                <input type="checkbox" id="selectAllCheckbox" onchange="toggleSelectAll()">
-                <label for="selectAllCheckbox">Select All</label>
+            <div class="select-all-container">
+                <!-- Select All Check -->
+                <div class="select-all-checkbox">
+                    <input type="checkbox" id="selectAllCheckbox" onchange="toggleSelectAll()">
+                    <label for="selectAllCheckbox">Select All (<span id="totalItemsCount">0</span>)</label>
+                </div>
+
+                <!-- Delete Selected Button -->
+                <div class="delete-selected">
+                    <button type="submit" name="deleteSelected" class="delete-btn">Delete</button>
+                </div>
             </div>
+
 
             <table>
                 <thead>
@@ -217,7 +235,7 @@ ob_end_flush();
 <?php else:  ?>
     <?php if (isset($_SESSION['searchCart']) && !empty($_SESSION['searchCart'])): ?>
         <tr id="search-wrong">
-            <td colspan="6">No Orders Found</td>
+            <td colspan="6">No cart item found</td>
         </tr>
     <?php else:  ?>
         <!-- Display a message when no products are in the cart -->
@@ -232,8 +250,6 @@ ob_end_flush();
 <?php endif; ?>
 
 </tbody>
-
-
 </table>
 
 
@@ -243,80 +259,25 @@ ob_end_flush();
     <div class="shipping-msg" id="shippingMessage"></div>
 </div>
 
-
-
 <div class="checkOut">
     <button type="button" class="checkout" onclick="submitForm()">Check Out</button>
 </div>
-
     </div>
 
     <script>
         document.addEventListener('DOMContentLoaded', function() {
-            var allProductRows = document.querySelectorAll('tbody tr');
-
-            allProductRows.forEach(function(row) {
-                calculateProductTotal(row);
-            });
-
-            function calculateProductTotal(row) {
-                var checkbox = row.querySelector('.product-checkbox');
-                if (checkbox && !checkbox.closest('tr').querySelector('.product-checkbox:disabled')) {
-                    var unitPrice = parseFloat(row.querySelector('.unit-price').innerText.replace('RM', ''));
-                    var quantity = parseInt(row.querySelector('input[name="quantity"]').value);
-                    var productTotal = unitPrice * quantity;
-                    row.querySelector('.product-total').innerText = 'RM' + productTotal.toFixed(2);
-                }
+            const qtyErr = <?= json_encode($_qtyerr ?? '') ?>;
+            if (qtyErr) {
+                alert(qtyErr);
             }
 
-            var checkboxes = document.querySelectorAll('.product-checkbox');
-            checkboxes.forEach(function(checkbox) {
-                checkbox.addEventListener('change', updateTotalPrice);
-            });
+            var notEnoughStockBtn = document.getElementById('notEnoughStock').value;
+            var notEnoughStockAlertShown = sessionStorage.getItem('notEnoughStockAlertShown');
 
-            var selectAllCheckbox = document.getElementById('selectAllCheckbox');
-            if (selectAllCheckbox) {
-                selectAllCheckbox.addEventListener('change', toggleSelectAll);
-            }
-
-            function toggleSelectAll() {
-                var checkboxes = document.querySelectorAll('.product-checkbox');
-                var selectAllCheckbox = document.getElementById('selectAllCheckbox');
-                checkboxes.forEach(function(checkbox) {
-                    if (!checkbox.disabled) {
-                        checkbox.checked = selectAllCheckbox.checked;
-                    }
-                });
-                updateTotalPrice();
-            }
-
-            function updateTotalPrice() {
-                var total = 0;
-                var shippingFee = 0;
-                var checkedCheckboxes = document.querySelectorAll('.product-checkbox:checked');
-                if (checkedCheckboxes.length > 0) {
-                    checkedCheckboxes.forEach(function(checkbox) {
-                        var row = checkbox.closest('tr');
-                        var unitPrice = parseFloat(row.querySelector('.unit-price').innerText.replace('RM', ''));
-                        var quantity = parseInt(row.querySelector('input[name="quantity"]').value);
-                        total += unitPrice * quantity;
-                    });
-                    shippingFee = total < 100 ? 25 : 0;
-                    document.getElementById('cartTotal').innerText = 'RM' + (total + shippingFee).toFixed(2);
-                    document.getElementById('shippingMessage').innerText = shippingFee > 0 ? 'Shipping Fee: RM25.00' : 'Free Shipping!';
-                } else {
-                    document.getElementById('cartTotal').innerText = 'RM0.00';
-                    document.getElementById('shippingMessage').innerText = ''
-                }
-
-            }
-        });
-
-
-        document.addEventListener('DOMContentLoaded', function() {
-            var QtyError = document.getElementById("status").value;
-            if (QtyError && QtyError.trim() !== "") {
-                alert(QtyError);
+            if (notEnoughStockBtn && !notEnoughStockAlertShown) {
+                var productName = document.getElementById('notEnoughStockProductname').value;
+                alert('Not enough stock for product: ' + productName);
+                sessionStorage.setItem('notEnoughStockAlertShown', 'true');
             }
         });
 
@@ -335,34 +296,10 @@ ob_end_flush();
             }
         }
 
-        document.addEventListener('DOMContentLoaded', function() {
-            var notEnoughStockBtn = document.getElementById('notEnoughStock').value;
-            var notEnoughStockAlertShown = sessionStorage.getItem('notEnoughStockAlertShown');
-
-
-            if (notEnoughStockBtn && !notEnoughStockAlertShown) {
-                var productName = document.getElementById('notEnoughStockProductname').value;
-                alert('Not enough stock for product: ' + productName);
-                sessionStorage.setItem('notEnoughStockAlertShown', 'true');
-            }
-
-        });
-
-        document.addEventListener('DOMContentLoaded', function() {
-            const qtyErr = <?= json_encode($_qtyerr ?? '') ?>;
-
-            if (qtyErr) {
-                alert(qtyErr);
-            }
-        });
-
         function confirmDelete(name) {
             return confirm(`Are you sure you want to delete ${name}?`);
         }
     </script>
-
     <?php include '../_foot.php'; ?>
-
 </body>
-
 </html>

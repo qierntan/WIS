@@ -36,10 +36,10 @@ if (isset($_SESSION['member']['MEMBER_ID'])) {
         <!-- Navigation Links -->
         <ul class="nav-links">
             <li><a href="#" onclick="navigateToHomePage()">Home</a></li>
-            <li><a href="#">About Us</a></li>
+            <li><a href="aboutUs.php">About Us</a></li>
             <a href="#" onclick="navigateToProduct()">Product</a>
             <li><a href="#">Promotion</a></li>
-            <li><a href="#">Contact</a></li>
+            <li><a href="contactUs.php">Contact</a></li>
         </ul>
 
         <!-- Icons -->

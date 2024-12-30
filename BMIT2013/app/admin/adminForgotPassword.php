@@ -14,7 +14,7 @@ if (is_post()) {
     } else if (!is_email($email)) {
         $_err['email'] = 'Invalid email';
     } else if (!is_exists($email, 'ADMIN', 'EMAIL')) {
-        $_err['email'] = 'Not exists';
+        $_err['email'] = 'Email not exists';
     }
 
     // Send reset token (if valid)
@@ -41,8 +41,11 @@ if (is_post()) {
 
         // Send the reset password email
         $m = get_mail();
-        $m->addAddress($u->EMAIL
-        , $u->NAME);
+        $m->addAddress(
+            $u->EMAIL
+            ,
+            $u->NAME
+        );
         $m->isHTML(true);
         $m->Subject = 'Reset Password';
         $m->Body = "
@@ -77,6 +80,7 @@ if (is_post()) {
     <link rel="stylesheet" href="../../css/forgotPassword.css">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 </head>
 
 <body>
@@ -107,27 +111,25 @@ if (is_post()) {
         </form>
     </div>
     <script>
-        document.addEventListener('DOMContentLoaded', function () {
+        $(document).ready(function () {
             // Select all input fields with icons
-            const inputs = document.querySelectorAll('.input-icon input');
+            $('.input-icon input').each(function () {
+                const $input = $(this);
+                const $icon = $input.prev('i'); // Select the <i> tag before the input
 
-            inputs.forEach(input => {
-                // Get the icon that corresponds to the input field
-                const icon = input.previousElementSibling; // <i> tag
+                // Check if the input is already filled (e.g., autofill)
+                if ($input.val().trim() !== '') {
+                    $icon.hide(); // Hide the icon if the field is not empty
+                }
 
                 // Add event listener for input event
-                input.addEventListener('input', function () {
-                    if (input.value.trim() !== '') {
-                        icon.style.display = 'none'; // Hide the icon when typing
+                $input.on('input', function () {
+                    if ($input.val().trim() !== '') {
+                        $icon.hide(); // Hide the icon when typing
                     } else {
-                        icon.style.display = 'inline-block'; // Show the icon when input is empty
+                        $icon.show(); // Show the icon when input is empty
                     }
                 });
-
-                // Check if the input is autofilled and hide the icon
-                if (input.value.trim() !== '') {
-                    icon.style.display = 'none';
-                }
             });
         });
     </script>
