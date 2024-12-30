@@ -1,8 +1,7 @@
 <?php
-session_start();  // Start the session
-require_once '../_base.php';  // Include database connection
+session_start();  
+require_once '../_base.php'; 
  
-// Check if cookies are set and autofill the fields
 $rememberedEmail = isset($_COOKIE['remember_email']) ? $_COOKIE['remember_email'] : '';
 $rememberedPassword = isset($_COOKIE['remember_password']) ? $_COOKIE['remember_password'] : '';
 
@@ -12,20 +11,18 @@ if (isset($_POST['login'])) {
     $recaptchaResponse = $_POST['g-recaptcha-response']; // Get the reCAPTCHA response
 
     // Verify the reCAPTCHA response
-    $recaptchaSecret = '6LdngJsqAAAAACps0_JYSsi91Tx4P_jxH8fKEHJM'; // Replace with your reCAPTCHA secret key
+    $recaptchaSecret = '6LdngJsqAAAAACps0_JYSsi91Tx4P_jxH8fKEHJM'; 
     $recaptchaVerification = file_get_contents("https://www.google.com/recaptcha/api/siteverify?secret=$recaptchaSecret&response=$recaptchaResponse");
     $recaptchaResult = json_decode($recaptchaVerification);
 
-    // Check if the reCAPTCHA was successful
+  
     if ($recaptchaResult->success) {
-        // Check if the user exists and is active
         $query = "SELECT * FROM MEMBER WHERE EMAIL = ?";
         $stmt = $db->prepare($query);
         $stmt->execute([$email]);
         $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
         if ($user) {
-             // Check the user's status first
              if ($user['STATUS'] === 'Blocked') {
                 $loginError = "Your account has been blocked. Please contact support.";
             } elseif ($user['STATUS'] === 'Inactive') {
@@ -36,7 +33,6 @@ if (isset($_POST['login'])) {
                 $resetStmt = $db->prepare($resetAttemptsQuery);
                 $resetStmt->execute([$email]);
 
-                // Set session and redirect
                 $_SESSION['member'] = $user;
 
                 // Set "Remember Me" cookie if checked
@@ -133,24 +129,21 @@ if (isset($_POST['login'])) {
     </div>
 
     <script>
-        $(document).ready(function() { // jQuery change: Replaced 'DOMContentLoaded' event with jQuery's $(document).ready() 
-            // Select all input fields with icons
-            $('.input-icon input').each(function() { // jQuery change: Replaced 'document.querySelectorAll' with jQuery selector -->
-                var $input = $(this);  // jQuery change: Using jQuery variable to reference each input -->
-                var $icon = $input.prev('i'); // <i> tag
+        $(document).ready(function() {
+            $('.input-icon input').each(function() { 
+                var $input = $(this);  
+                var $icon = $input.prev('i'); 
 
-                // Add event listener for input event
-                $input.on('input', function() { // jQuery change: Replaced 'addEventListener' with jQuery's .on() method -->
+                $input.on('input', function() { 
                     if ($input.val().trim() !== '') {
-                        $icon.hide(); // jQuery change: Used jQuery's .hide() method -->
+                        $icon.hide(); 
                     } else {
-                        $icon.show(); // jQuery change: Used jQuery's .show() method -->
+                        $icon.show();
                     }
                 });
 
-                // Check if the input is autofilled and hide the icon
                 if ($input.val().trim() !== '') {
-                    $icon.hide(); // jQuery change: Used jQuery's .hide() method -->
+                    $icon.hide();
                 }
             });
         });

@@ -1,10 +1,8 @@
 <?php
-// Include the necessary code for sending the email
 include '../_base.php';
 
 $email = '';
 
-// Handle form submission
 if (is_post()) {
     $email = req('email');
 
@@ -17,28 +15,23 @@ if (is_post()) {
         $_err['email'] = 'Email not exists';
     }
 
-    // Send reset token (if valid)
     if (!$_err) {
-        // Select user from the MEMBER table based on the email provided
         $stm = $db->prepare('SELECT * FROM MEMBER WHERE EMAIL = ?');
         $stm->execute([$email]);
         $u = $stm->fetch();
 
-        // Get the member_id from the fetched data
         $member_id = $u->MEMBER_ID;
 
-        // Generate a unique token and set its expiry time
-        $token_id = uniqid('reset_'); // Or any other method for generating a unique token ID
+        $token_id = uniqid('reset_');
         $expire = date('Y-m-d H:i:s', strtotime('+1 hour')); // Set token expiry time
 
-        // Insert the token into the MEMBERTOKEN table
+     
         $stmt = $db->prepare('
             INSERT INTO MEMBERTOKEN (ID, EXPIRE, MEMBER_ID) 
             VALUES (?, ?, ?)
         ');
         $stmt->execute([$token_id, $expire, $member_id]);
 
-        // Generate the reset password URL (with token as query parameter)
         $url = base("member/resetPassword.php?id=$token_id");
 
         // Send the reset password email
@@ -55,19 +48,17 @@ if (is_post()) {
             <p>From, 🌴 Admin</p>
         ";
 
-        // Send the email and check for success
+ 
         if ($m->send()) {
             temp('info', 'Email sent');
         } else {
             temp('error', 'Error sending email');
         }
 
-        // Redirect the user to the login page after sending the email
         redirect('memberLogin.php');
     }
 }
 
-// ----------------------------------------------------------------------------
 ?>
 
 <!DOCTYPE html>
@@ -112,21 +103,18 @@ if (is_post()) {
     </div>
     <script>
     $(document).ready(function () {
-        // Select all input fields with icons
         $('.input-icon input').each(function () {
             var $input = $(this);
-            var $icon = $input.prev('i'); // <i> tag
+            var $icon = $input.prev('i'); 
 
-            // Add event listener for input event
             $input.on('input', function () {
                 if ($input.val().trim() !== '') {
-                    $icon.hide(); // Hide the icon when typing
+                    $icon.hide();
                 } else {
-                    $icon.show(); // Show the icon when input is empty
+                    $icon.show();
                 }
             });
 
-            // Check if the input is autofilled and hide the icon
             if ($input.val().trim() !== '') {
                 $icon.hide();
             }

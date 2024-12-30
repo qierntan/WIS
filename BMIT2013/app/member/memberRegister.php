@@ -1,8 +1,7 @@
 <?php
-session_start(); // Ensure the session is started
-require_once '../_base.php'; // Includes your database connection setup
+session_start(); 
+require_once '../_base.php'; 
 
-// Initialize variables to retain input values
 $retainUsername = $retainName = $retainContact = $retainEmail = $retainAddress = "";
 
 // Registration Process
@@ -21,7 +20,6 @@ if (isset($_POST['register'])) {
     $retainEmail = htmlspecialchars($_POST['email']);
     $retainAddress = htmlspecialchars($_POST['address']);
 
-    // Check if reCAPTCHA verification is successful
     if (intval($responseKeys["success"]) !== 1) {
         $registerError = "Please verify that you are not a robot.";
     } else {
@@ -68,15 +66,13 @@ if (isset($_POST['register'])) {
                         $registerError = "Contact already registered.";
                     }
                 } else {
-                    // Insert the new user
                     $verifyToken = bin2hex(random_bytes(50)); // Generate verification token
                     $insertQuery = "INSERT INTO MEMBER (MEMBER_ID, NAME, CONTACT, ADDRESS, EMAIL, USERNAME, PASSWORD, STATUS, VERIFY_TOKEN, ROLE) VALUES (?, ?, ?, ?, ?, ?, ?, 'Active', ?, 'Member')";
                     $stmt = $db->prepare($insertQuery);
                     $stmt->execute([$memberId, $name, $contact, $address, $email, $username, $passwordHash, $verifyToken]);
 
-                    // Store the success message in temp() and set flag to show swal
                     temp('registerSuccess', "Account created successfully");
-                    temp('showSwal', true); // Set flag to show SweetAlert
+                    temp('showSwal', true); 
                 }
             }
         }
@@ -161,39 +157,33 @@ if (isset($_POST['register'])) {
             </div>
         </form>
 
-        <!-- Footer -->
         <div class="footer">
             Already have an account? <a href="memberLogin.php">Login</a>
         </div>
 
-        <!-- Show SweetAlert Modal on Registration Success -->
         <?php if (temp('showSwal')): ?>
             <script>
                 swal("Congrats", "<?= temp('registerSuccess'); ?>", "success")
                     .then(function () {
-                        window.location.href = 'memberLogin.php'; // Redirect after the popup closes
+                        window.location.href = 'memberLogin.php'; 
                     });
             </script>
         <?php endif; ?>
-         <!-- jQuery script to handle icon visibility -->
          <script>
             $(document).ready(function() {
-                // Select all input fields with icons
                 $('.input-icon input').each(function() {
-                    var $input = $(this);  // jQuery reference to input field
-                    var $icon = $input.prev('i');  // jQuery reference to icon
+                    var $input = $(this);  
+                    var $icon = $input.prev('i');  
 
-                    // Hide icon if input has value
                     if ($input.val().trim() !== '') {
                         $icon.hide();
                     }
 
-                    // Add event listener for input event
                     $input.on('input', function() {
                         if ($input.val().trim() !== '') {
-                            $icon.hide();  // jQuery hide the icon
+                            $icon.hide();
                         } else {
-                            $icon.show();  // jQuery show the icon
+                            $icon.show();  
                         }
                     });
                 });

@@ -1,14 +1,11 @@
 <?php
-// Include the necessary code for sending the email
 include '../_base.php';
 
 $email = '';
 
-// Handle form submission
 if (is_post()) {
     $email = req('email');
 
-    // Validate: email
     if ($email == '') {
         $_err['email'] = 'Required';
     } else if (!is_email($email)) {
@@ -17,9 +14,7 @@ if (is_post()) {
         $_err['email'] = 'Email not exists';
     }
 
-    // Send reset token (if valid)
     if (!$_err) {
-        // Select user from the ADMIN table based on the email provided
         $stm = $db->prepare('SELECT * FROM ADMIN WHERE EMAIL = ?');
         $stm->execute([$email]);
         $u = $stm->fetch();
@@ -27,8 +22,8 @@ if (is_post()) {
         $admin_id = $u->ADMIN_ID;
 
         // Generate a unique token and set its expiry time
-        $token_id = uniqid('reset_'); // Or any other method for generating a unique token ID
-        $expire = date('Y-m-d H:i:s', strtotime('+1 hour')); // Set token expiry time
+        $token_id = uniqid('reset_'); 
+        $expire = date('Y-m-d H:i:s', strtotime('+1 hour'));
 
         $stmt = $db->prepare('
             INSERT INTO ADMINTOKEN (ID, EXPIRE, ADMIN_ID) 
@@ -36,7 +31,6 @@ if (is_post()) {
         ');
         $stmt->execute([$token_id, $expire, $admin_id]);
 
-        // Generate the reset password URL (with token as query parameter)
         $url = base("admin/adminResetPassword.php?id=$token_id");
 
         // Send the reset password email
@@ -55,19 +49,18 @@ if (is_post()) {
             <p>If you did not request this, please ignore this email.</p>
         ";
 
-        // Send the email and check for success
+    
         if ($m->send()) {
             temp('info', 'Email sent');
         } else {
             temp('error', 'Error sending email');
         }
 
-        // Redirect the user to the login page after sending the email
+    
         redirect('adminLogin.php');
     }
 }
 
-// ----------------------------------------------------------------------------
 ?>
 
 <!DOCTYPE html>
@@ -87,7 +80,6 @@ if (is_post()) {
     <div class="container">
         <h1>Forgot Password</h1>
 
-        <!-- Show error message if form validation fails -->
         <?php if (isset($_err['email'])): ?>
             <div class="error-message"><?= $_err['email']; ?></div>
         <?php endif; ?>
@@ -112,22 +104,19 @@ if (is_post()) {
     </div>
     <script>
         $(document).ready(function () {
-            // Select all input fields with icons
             $('.input-icon input').each(function () {
                 const $input = $(this);
-                const $icon = $input.prev('i'); // Select the <i> tag before the input
+                const $icon = $input.prev('i');
 
-                // Check if the input is already filled (e.g., autofill)
                 if ($input.val().trim() !== '') {
-                    $icon.hide(); // Hide the icon if the field is not empty
+                    $icon.hide(); 
                 }
 
-                // Add event listener for input event
                 $input.on('input', function () {
                     if ($input.val().trim() !== '') {
-                        $icon.hide(); // Hide the icon when typing
+                        $icon.hide(); 
                     } else {
-                        $icon.show(); // Show the icon when input is empty
+                        $icon.show(); 
                     }
                 });
             });

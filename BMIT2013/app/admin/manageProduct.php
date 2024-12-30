@@ -253,7 +253,9 @@ ob_end_flush();
                         <li>
                             <div class="search" style="margin-top: 15px;">
                                 <label for="productSearch" class="form-label"></label>
-                                <input type="text" class="form-control" id="productSearch" placeholder="Search Product ID Here...">
+                                <form id="searchForm" method="get">
+                                    <input type="text" class="form-control" id="productSearch" name="search" placeholder="Search Product ID Here..." value="<?= htmlspecialchars($_GET['search'] ?? '') ?>">
+                                </form>
                             </div>
                         </li>
                     </ul>
@@ -285,8 +287,12 @@ ob_end_flush();
                         <tbody class="mProduct">
                             <?php
                             // Determine sorting order
-                            $sortOrder = isset($_GET['order']) && $_GET['order'] === 'asc' ? 'ASC' : 'DESC';
+                            $sortOrder = isset($_GET['order']) && $_GET['order'] === 'desc' ? 'DESC' : 'ASC';
                             $sortColumn = isset($_GET['sort']) && $_GET['sort'] === 'id' ? 'p.PRODUCT_ID' : 'p.PRODUCT_ID';
+
+                            // Search functionality
+                            $search = $_GET['search'] ?? '';
+                            $searchQuery = $search ? ' AND p.PRODUCT_ID LIKE :search' : '';
 
                             // Fetch the products for the current page with correct LIMIT and ORDER BY
                             $stm = $db->prepare("
@@ -294,63 +300,72 @@ ob_end_flush();
                                 FROM product p 
                                 JOIN productimage pi ON p.PRODUCT_ID = pi.PRODUCT_ID 
                                 JOIN category c ON p.CATEGORY_ID = c.CATEGORY_ID
-                                WHERE pi.SEQUENCE = 'head' AND c.STATUS = 'active'
+                                WHERE pi.SEQUENCE = 'head' AND c.STATUS = 'active' $searchQuery
                                 ORDER BY $sortColumn $sortOrder
                                 LIMIT :offset, :limit");
+                            if ($search) {
+                                $stm->bindValue(':search', '%' . $search . '%', PDO::PARAM_STR);
+                            }
                             $stm->bindParam(':offset', $offset, PDO::PARAM_INT);
                             $stm->bindParam(':limit', $productsPerPage, PDO::PARAM_INT);
                             $stm->execute();
                             $productListt = $stm->fetchAll(PDO::FETCH_ASSOC);
 
-                            foreach ($productListt as $product) {
-                                // Determine stock status
-                                $stockStatus = '';
-                                $stockStatusColor = '';
-                                if ($product['COUNTINSTOCK'] <= 2 && $product['COUNTINSTOCK'] > 0) {
-                                    $stockStatus = 'Low';
-                                    $stockStatusColor = 'style="color:red;"';
-                                } elseif ($product['COUNTINSTOCK'] >= 10) {
-                                    $stockStatus = 'Normal';
-                                    $stockStatusColor = 'style="color:green;"';
-                                } elseif ($product['COUNTINSTOCK'] < 10 && $product['COUNTINSTOCK'] > 2) {
-                                    $stockStatus = 'Restock';
-                                    $stockStatusColor = 'style="color:orange;"';
-                                } else {
-                                    $stockStatus = 'Out of Stock';
-                                    $stockStatusColor = 'style="color:red;"';
-                                }
+                            if (empty($productListt)) {
+                                echo '<tr><td colspan="10" style="color: red; text-align: center;">Product not found</td></tr>';
+                            } else {
+                                foreach ($productListt as $product) {
+                                    // Determine stock status
+                                    $stockStatus = '';
+                                    $stockStatusColor = '';
+                                    if ($product['COUNTINSTOCK'] <= 2 && $product['COUNTINSTOCK'] > 0) {
+                                        $stockStatus = 'Low';
+                                        $stockStatusColor = 'style="color:red;"';
+                                    } elseif ($product['COUNTINSTOCK'] >= 10) {
+                                        $stockStatus = 'Normal';
+                                        $stockStatusColor = 'style="color:green;"';
+                                    } elseif ($product['COUNTINSTOCK'] < 10 && $product['COUNTINSTOCK'] > 2) {
+                                        $stockStatus = 'Restock';
+                                        $stockStatusColor = 'style="color:orange;"';
+                                    } else {
+                                        $stockStatus = 'Out of Stock';
+                                        $stockStatusColor = 'style="color:red;"';
+                                    }
                             ?>
-                                <tr>
-                                    <td><img class="product-image" src="data:image/jpeg;base64,<?= base64_encode($product['IMAGE']) ?>" alt="<?= htmlspecialchars($product['NAME']) ?>"></td>
-                                    <td class="productId"><?= $product['PRODUCT_ID'] ?></td>
-                                    <td><?= $product['NAME'] ?></td>
-                                    <td><?= $product['PRICE'] ?></td>
-                                    <td><?= $product['DESCRIPTION'] ?></td>
-                                    <td><?= $product['COUNTINSTOCK'] ?></td>
-                                    <td <?= $stockStatusColor ?>><?= $stockStatus ?></td>
-                                    <td><?= $product['PRODTYPE'] ?></td>
-                                    <td>
-                                        <form method="post" class="status-form" style="display:inline;">
-                                            <select name="status" class="status-select" data-product-id="<?= $product['PRODUCT_ID'] ?>" onchange="this.form.submit()" required>
-                                                <option value="active" <?= $product['STATUS'] == 'active' ? 'selected' : '' ?>>Active</option>
-                                                <option value="inactive" <?= $product['STATUS'] == 'inactive' ? 'selected' : '' ?>>Inactive</option>
-                                            </select>
-                                            <input type="hidden" name="Id" value="<?= $product['PRODUCT_ID'] ?>">
-                                            <input type="hidden" name="action" value="updateStatus">
-                                        </form>
-                                    </td>
-                                    <td>
-                                        <button onclick="showEditForm('<?= $product['PRODUCT_ID'] ?>', '<?= $product['NAME'] ?>', '<?= $product['PRICE'] ?>', '<?= $product['DESCRIPTION'] ?>', '<?= $product['COUNTINSTOCK'] ?>', '<?= $product['PRODTYPE'] ?>')" class="edit-button"> Edit</button>
-                                        <?php if (!$role || $role !== 'staff') { ?>
-                                            <form method="post" style="display:inline;">
-                                                <input type="hidden" name="action" value="delete">
+                                    <tr>
+                                        <td><img class="product-image" src="data:image/jpeg;base64,<?= base64_encode($product['IMAGE']) ?>" alt="<?= htmlspecialchars($product['NAME']) ?>"></td>
+                                        <td class="productId"><?= $product['PRODUCT_ID'] ?></td>
+                                        <td><?= $product['NAME'] ?></td>
+                                        <td><?= $product['PRICE'] ?></td>
+                                        <td><?= $product['DESCRIPTION'] ?></td>
+                                        <td><?= $product['COUNTINSTOCK'] ?></td>
+                                        <td <?= $stockStatusColor ?>><?= $stockStatus ?></td>
+                                        <td><?= $product['PRODTYPE'] ?></td>
+                                        <td>
+                                            <form method="post" class="status-form" style="display:inline;">
+                                                <select name="status" class="status-select" data-product-id="<?= $product['PRODUCT_ID'] ?>" onchange="this.form.submit()" required>
+                                                    <option value="active" <?= $product['STATUS'] == 'active' ? 'selected' : '' ?>>Active</option>
+                                                    <option value="inactive" <?= $product['STATUS'] == 'inactive' ? 'selected' : '' ?>>Inactive</option>
+                                                </select>
                                                 <input type="hidden" name="Id" value="<?= $product['PRODUCT_ID'] ?>">
-                                                <button onclick="return confirmDeleteMsg()" class="delete-button"> Delete</button>
+                                                <input type="hidden" name="action" value="updateStatus">
                                             </form>
-                                        <?php } ?>
-                                    </td>
-                                </tr>
-                            <?php } ?>
+                                        </td>
+                                        <td>
+                                            <button onclick="showEditForm('<?= $product['PRODUCT_ID'] ?>', '<?= $product['NAME'] ?>', '<?= $product['PRICE'] ?>', '<?= $product['DESCRIPTION'] ?>', '<?= $product['COUNTINSTOCK'] ?>', '<?= $product['PRODTYPE'] ?>')" class="edit-button"> Edit</button>
+                                            <?php if (!$role || $role !== 'staff') { ?>
+                                                <form method="post" style="display:inline;">
+                                                    <input type="hidden" name="action" value="delete">
+                                                    <input type="hidden" name="Id" value="<?= $product['PRODUCT_ID'] ?>">
+                                                    <button onclick="return confirmDeleteMsg()" class="delete-button"> Delete</button>
+                                                </form>
+                                            <?php } ?>
+                                        </td>
+                                    </tr>
+                            <?php
+                                }
+                            }
+                            ?>
                         </tbody>
                     </table>
                 </div>
@@ -358,11 +373,11 @@ ob_end_flush();
 
             <div class="pagination">
                 <?php if ($page > 1) { ?>
-                    <a href="?page=<?= $page - 1 ?>">Previous</a>
+                    <a href="?page=<?= $page - 1 ?>&search=<?= urlencode($search) ?>">Previous</a>
                 <?php } ?>
                 <span>Page <?= $page ?> of <?= $totalPages ?></span>
                 <?php if ($page < $totalPages) { ?>
-                    <a href="?page=<?= $page + 1 ?>">Next</a>
+                    <a href="?page=<?= $page + 1 ?>&search=<?= urlencode($search) ?>">Next</a>
                 <?php } ?>
             </div>
 
@@ -520,15 +535,29 @@ ob_end_flush();
         document.getElementById("productSearch").addEventListener("input", function() {
             var input = this.value.trim().toLowerCase();
             var rows = document.querySelectorAll(".mProduct tr");
+            var found = false;
 
             rows.forEach(function(row) {
                 var idCell = row.querySelector(".productId");
                 if (idCell && idCell.textContent.trim().toLowerCase().includes(input)) {
                     row.style.display = "";
+                    found = true;
                 } else {
                     row.style.display = "none";
                 }
             });
+
+            if (!found) {
+                var tbody = document.querySelector(".mProduct");
+                var notFoundRow = document.createElement("tr");
+                notFoundRow.innerHTML = '<td colspan="10" style="color: red; text-align: center;">Product not found</td>';
+                tbody.appendChild(notFoundRow);
+            } else {
+                var notFoundRow = document.querySelector(".mProduct tr[style='color: red; text-align: center;']");
+                if (notFoundRow) {
+                    notFoundRow.remove();
+                }
+            }
         });
 
         // Handle messages
