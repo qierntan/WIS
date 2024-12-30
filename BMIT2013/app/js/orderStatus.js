@@ -1,6 +1,4 @@
 $(() => {
-
-    $(document).ready(function () {
         // Handle star clicks for rating
         $('.star').on('click', function () {
             const ratingValue = $(this).data('value');
@@ -50,6 +48,4 @@ $(() => {
         window.confirmReceived = function () {
             return confirm("Confirm you have received the order in good condition?");
         };
-    });
-
 });

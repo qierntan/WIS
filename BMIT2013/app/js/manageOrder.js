@@ -1,6 +1,4 @@
 $(() => {
-
-    $(document).ready(function () {
         // Function to update the total number of items in the table
         function updateTotalItemsCount() {
             const totalItems = $('.product-checkbox').length;
@@ -51,5 +49,4 @@ $(() => {
                 }
             }
         });
-    });
 });
