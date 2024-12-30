@@ -74,7 +74,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
     $stm = $db->prepare('SELECT * FROM category WHERE CATEGORY_NAME = ?');
     $stm->execute([$prodType]);
     $r = $stm->fetch(PDO::FETCH_ASSOC);
-    $categoryId = $r->CATEGORY_ID;
+    if (!$r) {
+        $_SESSION['ProductMessage'] = 'Invalid product category.';
+        redirect();
+        exit;
+    }
+    $categoryId = $r['CATEGORY_ID'];
 
     if (empty($productName) || empty($description)) {
         $_SESSION['ProductMessage'] = 'Product name or Description are required.';
@@ -145,10 +150,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
     $countInStock = $_POST['countInStock'] ?? 0;
     $prodType = $_POST['prodType'] ?? '';
 
-    // Delete old continue images
-    $deleteStm = $db->prepare('DELETE FROM productimage WHERE PRODUCT_ID = ? AND SEQUENCE = "continue"');
-    $deleteStm->execute([$productId]);
-
     if (empty($productName) || empty($description)) {
         $_SESSION['ProductMessage'] = 'Product name or Description are required.';
     } elseif ($price <= 0 || $countInStock <= 0) {
@@ -163,16 +164,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             $headImage = $_FILES['headImage'] ?? null;
             $continueImages = [$_FILES['continueImages1'] ?? null, $_FILES['continueImages2'] ?? null, $_FILES['continueImages3'] ?? null];
 
-            // Update head image
+            // Update head image if provided
             if ($headImage && $headImage['error'] === 0) {
                 $headImageData = file_get_contents($headImage['tmp_name']);
                 $stm = $db->prepare('UPDATE productimage SET IMAGE = ? WHERE PRODUCT_ID = ? AND SEQUENCE = "head"');
                 $stm->execute([$headImageData, $productId]);
             }
 
-            // Update continue images
-            foreach ($continueImages as $index => $continueImage) {
-                if ($continueImage && $continueImage['error'] === 0) {
+            // Delete old continue images if new ones are provided
+            $newContinueImages = array_filter($continueImages, function($image) {
+                return $image && $image['error'] === 0;
+            });
+
+            if (!empty($newContinueImages)) {
+                $deleteStm = $db->prepare('DELETE FROM productimage WHERE PRODUCT_ID = ? AND SEQUENCE = "continue"');
+                $deleteStm->execute([$productId]);
+
+                // Insert new continue images
+                foreach ($newContinueImages as $index => $continueImage) {
                     $imageData = file_get_contents($continueImage['tmp_name']);
                     $imageId = 'PI' . sprintf('%03d', rand(000, 999));
                     $stm = $db->prepare('INSERT INTO productimage (IMAGE_ID, PRODUCT_ID, IMAGE, SEQUENCE) VALUES (?, ?, ?, "continue")');
@@ -407,7 +416,7 @@ ob_end_flush();
                 <label for="headImage">Change Head Image</label>
                 <div id="headImageDropAreaEdit" class="drop-area">
                     <p>Drag & Drop Head Image Here or Click to Upload</p>
-                    <input type="file" id="headImageEdit" name="headImage" accept="image/*" required hidden>
+                    <input type="file" id="headImageEdit" name="headImage" accept="image/*" hidden>
                 </div>
 
                 <div id="continueImageDropArea1Edit" class="drop-area">
