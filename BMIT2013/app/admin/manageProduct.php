@@ -71,6 +71,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
     $headImage = $_FILES['headImage'] ?? null;
     $continueImages = [$_FILES['continueImages1'] ?? null, $_FILES['continueImages2'] ?? null, $_FILES['continueImages3'] ?? null];
 
+    $stm = $db->prepare('SELECT * FROM category WHERE CATEGORY_NAME = ?');
+    $stm->execute([$prodType]);
+    $r = $stm->fetch(PDO::FETCH_ASSOC);
+    $categoryId = $r->CATEGORY_ID;
+
     if (empty($productName) || empty($description)) {
         $_SESSION['ProductMessage'] = 'Product name or Description are required.';
     } elseif ($price <= 0 || $countInStock <= 0) {
@@ -79,8 +84,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         try {
             $productId = 'P' . sprintf('%03d', rand(000, 999));
             // Insert product into the database
-            $stm = $db->prepare('INSERT INTO product (PRODUCT_ID, NAME, PRICE, DESCRIPTION, COUNTINSTOCK, PRODTYPE, STATUS) VALUES (?, ?, ?, ?, ?, ?, ?)');
-            $stm->execute([$productId, $productName, $price, $description, $countInStock, $prodType, 'active']);
+            $stm = $db->prepare('INSERT INTO product (PRODUCT_ID, NAME, PRICE, DESCRIPTION, COUNTINSTOCK, PRODTYPE, STATUS, CATEGORY_ID) VALUES (?, ?, ?, ?, ?, ?, ?, ?)');
+            $stm->execute([$productId, $productName, $price, $description, $countInStock, $prodType, 'active', $categoryId]);
 
             // Insert head image
             if ($headImage && $headImage['error'] === 0) {
@@ -374,10 +379,10 @@ ob_end_flush();
                 <label>Product Category:</label>
                 <select name="prodType" id="prodType" required>
                     <option value="">Select a Category</option>
-                    <option value="seeds">Seeds</option>
-                    <option value="tools">Tools</option>
-                    <option value="accessories">Accessories</option>
-                    <option value="composts">Compost</option>
+                    <option value="Seeds">Seeds</option>
+                    <option value="Tools">Tools</option>
+                    <option value="Accessories">Accessories</option>
+                    <option value="Composts">Composts</option>
                 </select>
                 <input type="submit" name="add" value="Add Product">
                 <button type="button" class="cancel-button" onclick="hideAddForm()">Cancel</button>
