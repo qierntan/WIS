@@ -60,6 +60,7 @@ if (isset($_POST['login'])) {
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert/dist/sweetalert.min.js"></script>
     <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 </head>
 
 <body>
@@ -109,22 +110,28 @@ if (isset($_POST['login'])) {
     </div>
 
     <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            const inputs = document.querySelectorAll('.input-icon input');
+    $(document).ready(function () {
+        // Select all input fields with icons
+        $('.input-icon input').each(function () {
+            const $input = $(this);
+            const $icon = $input.prev('i'); // Select the <i> tag before the input
 
-            inputs.forEach(input => {
-                const icon = input.previousElementSibling; // <i> tag
+            // Check if the input is already filled (e.g., autofill)
+            if ($input.val().trim() !== '') {
+                $icon.hide(); // Hide the icon if the field is not empty
+            }
 
-                input.addEventListener('input', function () {
-                    icon.style.display = input.value.trim() === '' ? 'inline-block' : 'none';
-                });
-
-                if (input.value.trim() !== '') {
-                    icon.style.display = 'none';
+            // Add event listener for input event
+            $input.on('input', function () {
+                if ($input.val().trim() !== '') {
+                    $icon.hide(); // Hide the icon when typing
+                } else {
+                    $icon.show(); // Show the icon when input is empty
                 }
             });
         });
-    </script>
+    });
+</script>
 </body>
 
 </html>
