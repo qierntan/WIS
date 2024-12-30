@@ -269,7 +269,9 @@ ob_end_flush();
                         <thead>
                             <tr>
                                 <th>IMAGE</th>
-                                <th>ID</th>
+                                <th>
+                                    <a href="?sort=id&order=<?= (isset($_GET['order']) && $_GET['order'] === 'asc') ? 'desc' : 'asc' ?>">ID</a>
+                                </th>
                                 <th>NAME</th>
                                 <th>PRICE</th>
                                 <th>DESCRIPTION</th>
@@ -281,7 +283,26 @@ ob_end_flush();
                             </tr>
                         </thead>
                         <tbody class="mProduct">
-                        <?php foreach ($productListt as $product) {
+                        <?php
+                            // Determine sorting order
+                            $sortOrder = isset($_GET['order']) && $_GET['order'] === 'asc' ? 'ASC' : 'DESC';
+                            $sortColumn = isset($_GET['sort']) && $_GET['sort'] === 'id' ? 'p.PRODUCT_ID' : 'p.PRODUCT_ID';
+
+                            // Fetch the products for the current page with correct LIMIT and ORDER BY
+                            $stm = $db->prepare("
+                                SELECT p.*, pi.IMAGE 
+                                FROM product p 
+                                JOIN productimage pi ON p.PRODUCT_ID = pi.PRODUCT_ID 
+                                JOIN category c ON p.CATEGORY_ID = c.CATEGORY_ID
+                                WHERE pi.SEQUENCE = 'head' AND c.STATUS = 'active'
+                                ORDER BY $sortColumn $sortOrder
+                                LIMIT :offset, :limit");
+                            $stm->bindParam(':offset', $offset, PDO::PARAM_INT);
+                            $stm->bindParam(':limit', $productsPerPage, PDO::PARAM_INT);
+                            $stm->execute();
+                            $productListt = $stm->fetchAll(PDO::FETCH_ASSOC);
+
+                            foreach ($productListt as $product) {
                                 // Determine stock status
                                 $stockStatus = '';
                                 $stockStatusColor = '';
@@ -645,6 +666,21 @@ ob_end_flush();
                 }
             }
         });
+
+        document.addEventListener('DOMContentLoaded', () => {
+        const urlParams = new URLSearchParams(window.location.search);
+        const sortColumn = urlParams.get('sort');
+        const sortOrder = urlParams.get('order');
+        
+        const headerLink = document.querySelector('th a[href*="?sort=id"]');
+        if (headerLink) {
+            if (sortOrder === 'asc') {
+                headerLink.classList.add('sort-icon', 'up');
+            } else if (sortOrder === 'desc') {
+                headerLink.classList.add('sort-icon', 'down');
+            }
+        }
+    });
     </script>
 
 </body>
