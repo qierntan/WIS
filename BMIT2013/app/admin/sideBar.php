@@ -30,14 +30,30 @@ $adminRole = $_SESSION['admin']['ROLE'];
 
 <body>
     <section id="sidebar">
-    <div class="username">
-        <p style="font-size:22px;">
-            Welcome, <?php echo encode($adminName); ?>! 
-            <a href="notifications.php" style="color:black; font-size:20px; margin-left:10px;">
-            <i class="fa-solid fa-bell"></i>
-            </a>
-        </p>
-    </div>
+        <div class="username">
+            <p style="font-size:20px;">
+                Welcome, <?php echo encode($adminName); ?>!
+                <a href="notifications.php" style="color:black; font-size:20px; margin-left:10px;">
+                    <i class="fa-solid fa-bell"></i>
+                    <span class="badge bg-danger position-absolute top-0 start-100 translate-middle">
+                        <?php
+                        $count = 0;
+                        if (isset($_SESSION['admin'])) {
+                            $stm = $db->prepare('
+                            SELECT COUNT(*) 
+                            FROM PRODUCT
+                            WHERE COUNTINSTOCK < 2
+                            ');
+                            $stm->execute();
+                            $count = $stm->fetchColumn();
+                        }
+                        ?>
+                        <?= $count ? $count : 0; ?>
+                    </span>
+
+                </a>
+            </p>
+        </div>
         <ul class="side-menu top">
             <li class="<?= $dashboard ?>">
                 <a id="admin-dashboard-link" href="adminDashboard.php">
@@ -45,13 +61,13 @@ $adminRole = $_SESSION['admin']['ROLE'];
                     <span class="text">Dashboard</span>
                 </a>
             </li>
-            <?php if ($adminRole === 'Superadmin') : ?>
-            <li class="<?= $manageAdmin ?>">
-                <a id="manage-admin-link" href="manageAdmin.php">
-                    <i class='bx bxs-user-circle'></i>
-                    <span class="text">Manage Admin</span>
-                </a>
-            </li>
+            <?php if ($adminRole === 'Superadmin'): ?>
+                <li class="<?= $manageAdmin ?>">
+                    <a id="manage-admin-link" href="manageAdmin.php">
+                        <i class='bx bxs-user-circle'></i>
+                        <span class="text">Manage Admin</span>
+                    </a>
+                </li>
             <?php endif; ?>
 
             <li class="?">
@@ -77,7 +93,7 @@ $adminRole = $_SESSION['admin']['ROLE'];
 
             <li class="<?= $manageCategory ?>">
                 <a id="manage-category-link" href="manageCategory.php">
-                <i class="fa fa-list-alt" style="margin-left: 12px;"></i>
+                    <i class="fa fa-list-alt" style="margin-left: 12px;"></i>
                     <span class="text" style="margin-left: 12px;">Manage Category</span>
                 </a>
             </li>
