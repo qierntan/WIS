@@ -142,7 +142,6 @@ include '_head.php';
                 "How do you handle returns or exchanges for defective products?" => "While we strive to deliver only the highest quality products, we understand that issues may occasionally arise. If you receive a defective product, simply contact us, and we'll promptly arrange for a return or exchange at no additional cost to you."
             ];
 
-            // Render FAQ items dynamically
             $index = 1;
             foreach ($faqItems as $question => $answer) {
                 echo "

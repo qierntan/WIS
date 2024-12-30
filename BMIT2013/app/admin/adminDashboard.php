@@ -15,7 +15,7 @@ $selectedYear = isset($_GET['year']) ? $_GET['year'] : date('Y');
 
 $months = [];
 for ($i = 1; $i <= 12; $i++) {
-    $months[] = str_pad($i, 2, '0', STR_PAD_LEFT);  // Format months as "01", "02", ..., "12"
+    $months[] = str_pad($i, 2, '0', STR_PAD_LEFT);
 }
 
 // Initialize the salesData array with 0 sales for each month

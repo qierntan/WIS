@@ -1,7 +1,7 @@
 <?php
 ini_set('display_errors', 0);
 error_reporting(0);
-include '_head.php'; // Include the header file
+include '_head.php';
 ?>
 
 <!DOCTYPE html>

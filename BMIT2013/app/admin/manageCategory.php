@@ -1,7 +1,6 @@
 <?php
 session_start();
 
-// Check if the admin is logged in
 if (!isset($_SESSION['admin']) || !isset($_SESSION['admin']['ROLE'])) {
     header("Location: adminLogin.php");
     exit();
@@ -18,34 +17,29 @@ include('../_base.php');
 $sortColumn = isset($_GET['sortColumn']) ? $_GET['sortColumn'] : 'CATEGORY_NAME';
 $sortOrder = isset($_GET['sortOrder']) && $_GET['sortOrder'] == 'desc' ? 'desc' : 'asc';
 
-// Pagination variables
+// Pagination
 $recordsPerPage = 5;
 $currentPage = isset($_GET['page']) ? (int) $_GET['page'] : 1;
 $offset = ($currentPage - 1) * $recordsPerPage;
 
-// Fetch the total number of categories to calculate total pages
 $stmt = $db->prepare("SELECT COUNT(*) FROM CATEGORY");
 $stmt->execute();
 $totalRecords = $stmt->fetchColumn();
 $totalPages = ceil($totalRecords / $recordsPerPage);
 
-// Fetch categories with LIMIT and OFFSET
 $stmt = $db->prepare("SELECT CATEGORY_ID, CATEGORY_NAME, STATUS FROM CATEGORY ORDER BY $sortColumn $sortOrder LIMIT :limit OFFSET :offset");
 $stmt->bindParam(':limit', $recordsPerPage, PDO::PARAM_INT);
 $stmt->bindParam(':offset', $offset, PDO::PARAM_INT);
 $stmt->execute();
 $categories = $stmt->fetchAll(PDO::FETCH_OBJ);
 
-// Handling form submissions for Add, Update, and Batch Delete actions
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    // Check if the batch delete button was clicked
     if (isset($_POST['batchDelete'])) {
         if (isset($_POST['selectedCategories']) && is_array($_POST['selectedCategories'])) {
             $selectedCategories = $_POST['selectedCategories'];
             $errors = [];
 
             foreach ($selectedCategories as $categoryId) {
-                // Check if the category has associated products
                 $stmt = $db->prepare("SELECT COUNT(*) FROM PRODUCT WHERE CATEGORY_ID = ?");
                 $stmt->execute([$categoryId]);
                 $productCount = $stmt->fetchColumn();
@@ -53,7 +47,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 if ($productCount > 0) {
                     $errors[] = "Category ID $categoryId cannot be deleted because it has associated products.";
                 } else {
-                    // Proceed to delete the category
                     $stmt = $db->prepare("DELETE FROM CATEGORY WHERE CATEGORY_ID = ?");
                     $stmt->execute([$categoryId]);
                 }
@@ -73,7 +66,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (isset($_POST['action']) && $_POST['action'] === 'delete_single') {
         $categoryId = $_POST['category_id'];
 
-        // Check if the category has associated products
         $stmt = $db->prepare("SELECT COUNT(*) FROM PRODUCT WHERE CATEGORY_ID = ?");
         $stmt->execute([$categoryId]);
         $productCount = $stmt->fetchColumn();
@@ -106,7 +98,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (isset($_POST['action']) && $_POST['action'] === 'add') {
         $categoryName = htmlspecialchars($_POST['category_name']);
 
-        // Check for unique category name
         $stmt = $db->prepare("SELECT COUNT(*) FROM CATEGORY WHERE CATEGORY_NAME = ?");
         $stmt->execute([$categoryName]);
         $categoryExists = $stmt->fetchColumn() > 0;
@@ -150,7 +141,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <div class="content">
         <h1 style="font-size:35px; margin-top:18px;">Manage Categories</h1>
 
-        <!-- Display error message if category exists -->
         <?php if (isset($errorMessage)): ?>
             <div class="error-message"><?php echo $errorMessage; ?></div>
         <?php endif; ?>
@@ -172,7 +162,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <?php endif; ?>
 
 
-        <!-- Add Button above the table -->
         <div>
             <button class="add-button" onclick="openAddModal()">+ Add Category</button>
         </div>
@@ -288,24 +277,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </div>
 
     <script>
-        // Open the delete modal and set the category id
         function openDeleteModal(categoryId) {
             $('#category_id_to_delete').val(categoryId);
             $('#deleteCategoryModal').fadeIn();
         }
 
-        // Close the delete modal
         function closeDeleteModal() {
             $('#deleteCategoryModal').fadeOut();
         }
 
-        // Toggle select all checkboxes
         function toggleSelectAll() {
             var selectAll = $('#selectAll').prop('checked');
             $('input[name="selectedCategories[]"]').prop('checked', selectAll);
         }
 
-        // Open and close Add Modal
         function openAddModal() {
             $('#addCategoryModal').fadeIn();
         }
@@ -314,7 +299,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $('#addCategoryModal').fadeOut();
         }
 
-        // Search functionality for categories
         $('#categorySearch').on('input', function () {
             var input = $(this).val().trim().toLowerCase();
             $('table tbody tr').each(function () {
@@ -329,7 +313,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             });
         });
 
-        // SweetAlert for category status update success
         <?php if (isset($_SESSION['status_updated']) && $_SESSION['status_updated']): ?>
             $(document).ready(function () {
                 swal("Success!", "Category status updated successfully.", "success");

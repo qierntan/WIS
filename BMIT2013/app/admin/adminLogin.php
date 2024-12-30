@@ -1,8 +1,7 @@
 <?php
-session_start();  // Start the session
-require_once '../_base.php';  // Include database connection
+session_start(); 
+require_once '../_base.php'; 
 
-// Check if cookies are set and autofill the fields
 $rememberedAdminEmail = isset($_COOKIE['remember_adminemail']) ? $_COOKIE['remember_adminemail'] : '';
 $rememberedAdminPassword = isset($_COOKIE['remember_adminpassword']) ? $_COOKIE['remember_adminpassword'] : '';
 
@@ -12,38 +11,36 @@ if (isset($_POST['login'])) {
     $recaptchaResponse = $_POST['g-recaptcha-response']; // Get the reCAPTCHA response
 
     // Verify the reCAPTCHA response
-    $recaptchaSecret = '6LdngJsqAAAAACps0_JYSsi91Tx4P_jxH8fKEHJM'; // Replace with your reCAPTCHA secret key
+    $recaptchaSecret = '6LdngJsqAAAAACps0_JYSsi91Tx4P_jxH8fKEHJM';
     $recaptchaVerification = file_get_contents("https://www.google.com/recaptcha/api/siteverify?secret=$recaptchaSecret&response=$recaptchaResponse");
     $recaptchaResult = json_decode($recaptchaVerification);
 
-    // Check if the reCAPTCHA was successful
+    
     if ($recaptchaResult->success) {
-        // If reCAPTCHA is verified, proceed with the login check       
         $query = "SELECT * FROM ADMIN WHERE EMAIL = ? AND ROLE IN ('Admin', 'Superadmin')";
         $stmt = $db->prepare($query);
         $stmt->execute([$email]);
 
         $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
-        // If user exists and password matches
-        if ($user && sha1($password) === $user['PASSWORD']) { // Adjust based on your password storage (plain/hash)
-            $_SESSION['admin'] = $user; // Store session for logged-in admin
+        if ($user && sha1($password) === $user['PASSWORD']) { 
+            $_SESSION['admin'] = $user; 
 
-            // Set "Remember Me" cookie if checked
+           
             if (isset($_POST['remember_me']) && $_POST['remember_me'] == 'on') {
                 // Set cookies for email and password
                 setcookie('remember_adminemail', $email, time() + (30 * 24 * 60 * 60), "/");  // Expires in 30 days
                 setcookie('remember_adminpassword', $password, time() + (30 * 24 * 60 * 60), "/");  // Expires in 30 days
             }
 
-            // Redirect to the unified dashboard
+    
             header("Location: adminDashboard.php");
             exit();
         } else {
             $loginError = "Invalid email or password.";
         }
     } else {
-        // If reCAPTCHA failed
+    
         $loginError = "Please verify that you are not a robot.";
     }
 }
@@ -67,7 +64,6 @@ if (isset($_POST['login'])) {
     <div class="container">
         <h1>Admin Login</h1>
 
-        <!-- Show error message if login fails -->
         <?php if (isset($loginError)): ?>
             <script>
                 swal("Error", "<?= $loginError; ?>", "error");
@@ -111,22 +107,20 @@ if (isset($_POST['login'])) {
 
     <script>
     $(document).ready(function () {
-        // Select all input fields with icons
         $('.input-icon input').each(function () {
             const $input = $(this);
-            const $icon = $input.prev('i'); // Select the <i> tag before the input
+            const $icon = $input.prev('i'); 
 
-            // Check if the input is already filled (e.g., autofill)
             if ($input.val().trim() !== '') {
-                $icon.hide(); // Hide the icon if the field is not empty
+                $icon.hide(); 
             }
 
-            // Add event listener for input event
+           
             $input.on('input', function () {
                 if ($input.val().trim() !== '') {
-                    $icon.hide(); // Hide the icon when typing
+                    $icon.hide(); 
                 } else {
-                    $icon.show(); // Show the icon when input is empty
+                    $icon.show();
                 }
             });
         });
