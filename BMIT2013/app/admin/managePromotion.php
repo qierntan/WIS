@@ -208,7 +208,7 @@ ob_end_flush();
                 <h1 style="font-weight: bold;">Manage Promotion</h1>
                     <div class="search">
                         <label for="promoSearch" class="form-label"></label>
-                        <input type="text" class="form-control" id="promoSearch" placeholder="Search Promotion ID or Status Here...">
+                        <input type="text" class="form-control" id="promoSearch" placeholder="Search Promotion ID or Name Here...">
                     </div>
             </div>
 
@@ -369,13 +369,13 @@ ob_end_flush();
 
         rows.forEach(function(row) {
             var idCell = row.querySelector(".promotionId");
-            var statusCell = row.querySelector("td:nth-child(7)");
+            var nameCell = row.querySelector("td:nth-child(3)");
 
-            if (idCell && statusCell) {
+            if (idCell && nameCell) {
                 var id = idCell.textContent.trim().toLowerCase();
-                var status = statusCell.textContent.trim().toLowerCase();
+                var name = nameCell.textContent.trim().toLowerCase();
 
-                if (id.includes(input) || status.includes(input)) {
+                if (id.includes(input) || name.includes(input)) {
                 row.style.display = "";
                 } else {
                 row.style.display = "none";
