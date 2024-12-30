@@ -17,7 +17,8 @@ $stm = $db->prepare('
     SELECT p.*, pi.IMAGE 
     FROM product p 
     JOIN productimage pi ON p.PRODUCT_ID = pi.PRODUCT_ID 
-    WHERE pi.SEQUENCE = "head" 
+    JOIN category c ON p.CATEGORY_ID = c.CATEGORY_ID
+    WHERE pi.SEQUENCE = "head" AND c.STATUS = "active"
     LIMIT :offset, :limit');
 $stm->bindParam(':offset', $offset, PDO::PARAM_INT);
 $stm->bindParam(':limit', $productsPerPage, PDO::PARAM_INT);
@@ -236,14 +237,7 @@ ob_end_flush();
                     <h1 style="font-weight: bold;">Manage Product</h1>
                     <ul class="breadcrumb">
                         <li>
-                            <a class="active" href="adminHome.php">Dashboard</a>
-                        </li>
-                        <li><i class='bx bx-chevron-right'></i></li>
-                        <li>
-                            <a class="active" href="#">Product</a>
-                        </li>
-                        <li>
-                            <div class="search">
+                            <div class="search" style="margin-top: 15px;">
                                 <label for="productSearch" class="form-label"></label>
                                 <input type="text" class="form-control" id="productSearch" placeholder="Search Product ID Here...">
                             </div>
@@ -377,9 +371,9 @@ ob_end_flush();
                 <textarea id="description" name="description" rows="4" cols="50" required></textarea><br>
                 <label for="productCountInStock">Count in Stock:</label>
                 <input type="number" id="countInStock" name="countInStock" required><br>
-                <label>Product Type:</label>
+                <label>Product Category:</label>
                 <select name="prodType" id="prodType" required>
-                    <option value="">Select a Type</option>
+                    <option value="">Select a Category</option>
                     <option value="seeds">Seeds</option>
                     <option value="tools">Tools</option>
                     <option value="accessories">Accessories</option>
