@@ -1,7 +1,7 @@
 <?php
-session_start();  
-require_once '../_base.php'; 
- 
+session_start();
+require_once '../_base.php';
+
 $rememberedEmail = isset($_COOKIE['remember_email']) ? $_COOKIE['remember_email'] : '';
 $rememberedPassword = isset($_COOKIE['remember_password']) ? $_COOKIE['remember_password'] : '';
 
@@ -11,11 +11,10 @@ if (isset($_POST['login'])) {
     $recaptchaResponse = $_POST['g-recaptcha-response']; // Get the reCAPTCHA response
 
     // Verify the reCAPTCHA response
-    $recaptchaSecret = '6LdngJsqAAAAACps0_JYSsi91Tx4P_jxH8fKEHJM'; 
+    $recaptchaSecret = '6LdngJsqAAAAACps0_JYSsi91Tx4P_jxH8fKEHJM';
     $recaptchaVerification = file_get_contents("https://www.google.com/recaptcha/api/siteverify?secret=$recaptchaSecret&response=$recaptchaResponse");
     $recaptchaResult = json_decode($recaptchaVerification);
 
-  
     if ($recaptchaResult->success) {
         $query = "SELECT * FROM MEMBER WHERE EMAIL = ?";
         $stmt = $db->prepare($query);
@@ -23,7 +22,7 @@ if (isset($_POST['login'])) {
         $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
         if ($user) {
-             if ($user['STATUS'] === 'Blocked') {
+            if ($user['STATUS'] === 'Blocked') {
                 $loginError = "Your account has been blocked. Please contact support.";
             } elseif ($user['STATUS'] === 'Inactive') {
                 $loginError = "Your account is inactive. Please contact support.";
@@ -43,17 +42,48 @@ if (isset($_POST['login'])) {
                 header("Location: ../index.php");
                 exit();
             } else {
-                // Increment failed attempts
                 $incrementAttemptsQuery = "UPDATE MEMBER SET FAILED_LOGIN_ATTEMPTS = FAILED_LOGIN_ATTEMPTS + 1 WHERE EMAIL = ?";
                 $incrementStmt = $db->prepare($incrementAttemptsQuery);
                 $incrementStmt->execute([$email]);
 
-                // Check if failed attempts reached the limit
                 if ($user['FAILED_LOGIN_ATTEMPTS'] + 1 >= 3) {
+                    $token_id = uniqid('reset_');
+                    $expire = date('Y-m-d H:i:s', strtotime('+1 hour')); // Set token expiry time
+
+                    $stmt = $db->prepare('
+                        INSERT INTO MEMBERTOKEN (ID, EXPIRE, MEMBER_ID) 
+                        VALUES (?, ?, ?)
+                    ');
+                    $stmt->execute([$token_id, $expire, $user['MEMBER_ID']]);
+
+                    $url = base("member/resetPassword.php?id=$token_id");
+
+                    // Send reset password email
+                    $m = get_mail();
+                    $m->addAddress($user['EMAIL'], $user['NAME']);
+                    $m->isHTML(true);
+                    $m->Subject = 'Password Reset Request';
+                    $m->Body = "
+                        <p>Dear {$user['NAME']},</p>
+                        <p>We noticed multiple failed login attempts to your account. If you did not attempt to log in, please ignore this message.</p>
+                        <p>If you would like to reset your password, click the link below:</p>
+                        <a href='$url'>Reset Your Password</a>
+                        <p>If you did not request this, please contact support immediately.</p>
+                        <p>From, 🌴 Admin</p>
+                    ";
+
+                    if ($m->send()) {
+                        temp('info', 'Email sent with instructions to reset your password.');
+                    } else {
+                        temp('error', 'Error sending password reset email.');
+                    }
+
+                    // Deactivate the account after sending the reset email
                     $deactivateQuery = "UPDATE MEMBER SET STATUS = 'Inactive' WHERE EMAIL = ?";
                     $deactivateStmt = $db->prepare($deactivateQuery);
                     $deactivateStmt->execute([$email]);
-                    $loginError = "Your account has been deactivated due to too many failed login attempts.";
+
+                    $loginError = "Your account has been deactivated due to too many failed login attempts. A reset password email has been sent.";
                 } else {
                     $loginError = "Invalid email or password.";
                 }
@@ -66,6 +96,7 @@ if (isset($_POST['login'])) {
     }
 }
 ?>
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -76,7 +107,7 @@ if (isset($_POST['login'])) {
     <link rel="stylesheet" href="../../css/login.css">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script> 
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert/dist/sweetalert.min.js"></script>
     <script src="https://www.google.com/recaptcha/api.js" async defer></script>
 </head>
@@ -130,13 +161,13 @@ if (isset($_POST['login'])) {
 
     <script>
         $(document).ready(function() {
-            $('.input-icon input').each(function() { 
-                var $input = $(this);  
-                var $icon = $input.prev('i'); 
+            $('.input-icon input').each(function() {
+                var $input = $(this);
+                var $icon = $input.prev('i');
 
-                $input.on('input', function() { 
+                $input.on('input', function() {
                     if ($input.val().trim() !== '') {
-                        $icon.hide(); 
+                        $icon.hide();
                     } else {
                         $icon.show();
                     }

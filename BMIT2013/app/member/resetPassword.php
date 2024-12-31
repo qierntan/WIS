@@ -29,15 +29,15 @@ if (is_post()) {
     if (!$_err) {
         $stm = $db->prepare('
             UPDATE MEMBER
-            SET password = SHA1(?)
+            SET password = SHA1(?), status = "Active", failed_login_attempts = 0
             WHERE MEMBER_ID = (SELECT MEMBER_ID FROM MEMBERTOKEN WHERE ID = ?);
 
             DELETE FROM MEMBERTOKEN WHERE ID = ?;
         ');
         $stm->execute([$password, $id, $id]);
 
-        temp('showSwal', true); 
-        temp('registerSuccess', 'Password updated successfully'); 
+        temp('showSwal', true);
+        temp('registerSuccess', 'Password updated successfully');
     }
 }
 
@@ -99,7 +99,7 @@ if (is_post()) {
             <?php if (temp('showSwal')): ?>
                 swal("Congrats", "<?= temp('registerSuccess'); ?>", "success")
                     .then(function () {
-                        window.location.href = 'memberLogin.php'; 
+                        window.location.href = 'memberLogin.php';
                     });
             <?php endif; ?>
 
@@ -109,9 +109,9 @@ if (is_post()) {
 
                 $input.on('input', function () {
                     if ($input.val().trim() !== '') {
-                        $icon.hide(); 
+                        $icon.hide();
                     } else {
-                        $icon.show(); 
+                        $icon.show();
                     }
                 });
 
