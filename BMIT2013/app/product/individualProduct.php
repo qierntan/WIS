@@ -5,10 +5,11 @@ include '../_head.php';
 
 // Get product ID from the URL
 $productId = isset($_GET['id']) ? trim($_GET['id']) : '';
-$memberId = $_SESSION['member']['MEMBER_ID'];
 
 $quantityExceeded = false;
 
+if (isset($_SESSION['member']['MEMBER_ID'])) {
+    $memberId = $_SESSION['member']['MEMBER_ID'];
 // Check if product is already in the wishlist
 $stm = $db->prepare('
 SELECT * FROM wishlist 
@@ -22,6 +23,7 @@ if ($existingWishlist) {
     $wishListColor = !empty($_SESSION['wishList']) ? 'style=color:red;' : '';
 }else{
     $wishListColor = !empty($_SESSION['wishList']) ? 'stylecolor:red;' : '';
+}
 }
 
 if (is_post()) {
@@ -195,7 +197,10 @@ ob_end_flush();
                 <p class="product-stock">Product Sold: <?= intval($headImage->PRODUCTSOLD) ?></p>
                 <p class="product-description"><?= htmlspecialchars($headImage->DESCRIPTION) ?></p>
                 <button class="add-to-cart-btn" onclick="showQuantitySelection('addToCart')">Add to Cart</button>
-                <button class="add-to-wishlist-btn" <?php echo $wishListColor ?> onclick="addToWishlist()"><i class="fas fa-heart"></i></button>
+                <button class="add-to-wishlist-btn" <?php 
+                if (isset($_SESSION['member']['MEMBER_ID'])) {
+                    $memberId = $_SESSION['member']['MEMBER_ID'];
+                    echo $wishListColor;} ?> onclick="addToWishlist()"><i class="fas fa-heart"></i></button>
                 <!-- Quantity selection form (modal) -->
                 <div id="quantity-form">
                     <div class="modal-content">

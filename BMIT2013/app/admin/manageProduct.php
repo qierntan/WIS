@@ -206,15 +206,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
     $stm->execute([$productId]);
     $productInCart = $stm->fetchColumn();
 
+    $stm = $db->prepare('SELECT * FROM orderitem oi JOIN product p ON oi.PRODUCT_ID = p.PRODUCT_ID WHERE oi.PRODUCT_ID = ?');
+    $stm->execute([$productId]);
+    $productInOrder = $stm->fetchColumn();
+
     if ($productInCart > 0) {
         $_SESSION['ProductMessage'] = 'Cannot delete product. It is in use in one or more carts.';
         redirect();
         exit;
-    } else {
+    } else if($productInOrder){
+        $_SESSION['ProductMessage'] = 'Cannot delete product. It is in currently in an order.';
+        redirect();
+        exit;
+    }else {
         // Proceed with deleting the product and its associated images
         $stm = $db->prepare('DELETE FROM productimage WHERE PRODUCT_ID = ?');
         $stm->execute([$productId]);
 
+        
         $stm = $db->prepare('DELETE FROM product WHERE PRODUCT_ID = ?');
         $stm->execute([$productId]);
 
@@ -272,7 +281,8 @@ ob_end_flush();
                             <tr>
                                 <th>IMAGE</th>
                                 <th>
-                                    <a href="?sort=id&order=<?= (isset($_GET['order']) && $_GET['order'] === 'asc') ? 'desc' : 'asc' ?>">ID</a>
+                                <a href="?sort=id&order=<?= ($_GET['order'] ?? 'asc') === 'asc' ? 'desc' : 'asc' ?>">ID</a>
+
                                 </th>
                                 <th>NAME</th>
                                 <th>PRICE</th>
@@ -287,7 +297,8 @@ ob_end_flush();
                         <tbody class="mProduct">
                             <?php
                             // Determine sorting order
-                            $sortOrder = isset($_GET['order']) && $_GET['order'] === 'desc' ? 'DESC' : 'ASC';
+                            $sortOrder = $_GET['order'] ?? 'asc';
+                        $sortOrder = $sortOrder === 'desc' ? 'DESC' : 'ASC';
                             $sortColumn = isset($_GET['sort']) && $_GET['sort'] === 'id' ? 'p.PRODUCT_ID' : 'p.PRODUCT_ID';
 
                             // Search functionality
@@ -373,11 +384,12 @@ ob_end_flush();
 
             <div class="pagination">
                 <?php if ($page > 1) { ?>
-                    <a href="?page=<?= $page - 1 ?>&search=<?= urlencode($search) ?>&sort=<?= urlencode($_GET['sort']); ?>&order=<?= urlencode($_GET['order']); ?>">Previous</a>
+                    
+                    <a href="?page=<?= $page - 1 ?>&search=<?= urlencode($search) ?>">Previous</a>
                 <?php } ?>
                 <span>Page <?= $page ?> of <?= $totalPages ?></span>
                 <?php if ($page < $totalPages) { ?>
-                    <a href="?page=<?= $page + 1 ?>&search=<?= urlencode($search) ?>&sort=<?= urlencode($_GET['sort']); ?>&order=<?= urlencode($_GET['order']); ?>">Next</a>
+                    <a href="?page=<?= $page + 1 ?>&search=<?= urlencode($search) ?>">Next</a>
                 <?php } ?>
             </div>
 
@@ -580,7 +592,10 @@ ob_end_flush();
             swal("Congrats", ltStatus, "success");
         } else if (ltStatus === "Product ID already exists") {
             swal("Sorry", ltStatus, "error");
+        } else if (ltStatus === "Cannot delete product. It is in currently in an order.") {
+            swal("Sorry", ltStatus, "error");
         }
+        
 
         <?php $_SESSION['ProductMessage'] = null; ?>
         // Drag and drop 

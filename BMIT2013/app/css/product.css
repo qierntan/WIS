@@ -159,7 +159,7 @@ img {
 /* Product card */
 .product {
     width: 250px; /* Fixed width for all product cards */
-    height: 530px; /* Allow the card to grow in height dynamically */
+    height: 600px; /* Allow the card to grow in height dynamically */
     border: 1px solid #ddd;
     border-radius: 10px;
     background-color: #fff;
