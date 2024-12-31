@@ -109,6 +109,12 @@ $adminRole = $_SESSION['admin']['ROLE'];
 
         <ul class="side-menu">
             <li>
+            <a href="adminProfile.php" class="profile" id="profile-link">
+                <i class='bx bxs-user-circle'></i> <!-- User icon -->
+                <span class="text">Profile</span>
+            </a>
+            </li>
+            <li>
                 <a href="adminLogout.php" class="logout" id="logout-link">
                     <i class='bx bxs-log-out-circle'></i>
                     <span class="text">Logout</span>
@@ -116,7 +122,7 @@ $adminRole = $_SESSION['admin']['ROLE'];
             </li>
         </ul>
     </section>
-
+ 
 </body>
 
 </html>
