@@ -10,6 +10,11 @@ if (!isset($_SESSION['admin']) || !isset($_SESSION['admin']['ROLE'])) {
     exit();
 }
 
+// Checking
+$checkingSql = "UPDATE PROMOTION SET STATUS = 'Expired' WHERE END_DATE < CURDATE() AND STATUS != 'Expired'";
+$stmt = $db->prepare($checkingSql);
+$stmt->execute();
+
 // Fetch all promotions
 $sql = "SELECT * FROM PROMOTION";
 $stmt = $db->prepare($sql);
@@ -144,11 +149,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         }
     }
 
+    $newStatus = 'Active';
+
     $updateSql = "UPDATE PROMOTION SET NAME = ?, CODE = ?, DESCRIPTION = ?, DISCOUNT = ?";
     $params = [$name, $code, $description, $discount];
     if (!empty($endDate)) {
-        $updateSql .= ", END_DATE = ?";
+        $updateSql .= ", END_DATE = ?, STATUS = ?";
         $params[] = $endDate;
+        $params[] = $newStatus;
     }
     $updateSql .= " WHERE PROMOTION_ID = ?";
     $params[] = $promotionId;
@@ -169,11 +177,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'updateStatus') {
     $promotionId = $_POST['Id'] ?? '';
     $status = $_POST['status'] ?? '';
+
+    // Fetch the current promotion's end date
+    $sql = "SELECT END_DATE FROM PROMOTION WHERE PROMOTION_ID = ?";
+    $stmt = $db->prepare($sql);
+    $stmt->execute([$promotionId]);
+    $promotion = $stmt->fetch(PDO::FETCH_ASSOC);
+    $currentDate = date('Y-m-d');
+
+    // Validate date 
+    if ($status === 'Active' && $promotion['END_DATE'] < $currentDate) {
+        $_SESSION['promoMessage'] = 'Cannot set to Active because the promotion has already expired.';
+        redirect();
+        exit;
+    }
+
     $statusSql = "UPDATE PROMOTION SET STATUS = ? WHERE PROMOTION_ID = ?";
 
     try {
-        $stm = $db->prepare($statusSql);
-        $stm->execute([$status, $promotionId]);
+        $stmt = $db->prepare($statusSql);
+        $stmt->execute([$status, $promotionId]);
         $_SESSION['promoMessage'] = 'Promotion Status Updated Successfully.';
     } catch (Exception $e) {
         $_SESSION['promoMessage'] = 'Error Updating Promotion Status: ' . $e->getMessage();
@@ -182,6 +205,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
     redirect();
     exit;
 }
+
 
 $promoMessage = $_SESSION['promoMessage'] ?? null;
 ob_end_flush();
@@ -420,6 +444,10 @@ ob_end_flush();
     } else if (ltStatus === "Selected Promotions Deleted Successfully.") {
         swal("Congrats", ltStatus, "success");
     } else if (ltStatus === "No Promotions Selected for Deletion.") {
+        swal("Sorry", ltStatus, "error");
+    } else if (ltStatus === "Promotion ID already exists, try again.") {
+        swal("Sorry", ltStatus, "error");
+    } else if (ltStatus === "Cannot set to Active because the promotion has already expired.") {
         swal("Sorry", ltStatus, "error");
     }
 
