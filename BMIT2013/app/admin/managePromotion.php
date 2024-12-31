@@ -194,6 +194,7 @@ ob_end_flush();
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
     <link rel="stylesheet" href="../css/managePromotion.css">
 </head>
 
@@ -207,7 +208,7 @@ ob_end_flush();
                 <h1 style="font-weight: bold;">Manage Promotion</h1>
                     <div class="search">
                         <label for="promoSearch" class="form-label"></label>
-                        <input type="text" class="form-control" id="promoSearch" placeholder="Search Promotion ID or Status Here...">
+                        <input type="text" class="form-control" id="promoSearch" placeholder="Search Promotion ID or Name Here...">
                     </div>
             </div>
 
@@ -230,7 +231,7 @@ ob_end_flush();
                             <th>DISCOUNT (RM)</th>
                             <th>END DATE</th>
                             <th>STATUS</th>
-                            <th>Action</th>
+                            <th style="width: 115px">Action</th>
                         </tr>
                     </thead>
 
@@ -330,7 +331,6 @@ ob_end_flush();
     </div>
 </div>
 
-<script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
 <script>
     function showAddForm() {
         document.getElementById('addPromoModal').style.display = "block";
@@ -341,6 +341,7 @@ ob_end_flush();
     }
 
     function showUpdateForm(promoId, promoName, promoCode, promoDescription, promoDiscount, endDate) {
+        event.preventDefault();
         var modal = document.getElementById('updateModal');
         var form = document.getElementById('updateForm');
         modal.style.display = "block";
@@ -368,13 +369,13 @@ ob_end_flush();
 
         rows.forEach(function(row) {
             var idCell = row.querySelector(".promotionId");
-            var statusCell = row.querySelector("td:nth-child(7)");
+            var nameCell = row.querySelector("td:nth-child(3)");
 
-            if (idCell && statusCell) {
+            if (idCell && nameCell) {
                 var id = idCell.textContent.trim().toLowerCase();
-                var status = statusCell.textContent.trim().toLowerCase();
+                var name = nameCell.textContent.trim().toLowerCase();
 
-                if (id.includes(input) || status.includes(input)) {
+                if (id.includes(input) || name.includes(input)) {
                 row.style.display = "";
                 } else {
                 row.style.display = "none";
