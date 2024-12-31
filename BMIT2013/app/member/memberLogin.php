@@ -65,7 +65,7 @@ if (isset($_POST['login'])) {
                     $m->Subject = 'Password Reset Request';
                     $m->Body = "
                         <p>Dear {$user['NAME']},</p>
-                        <p>We noticed multiple failed login attempts to your account. If you did not attempt to log in, please ignore this message.</p>
+                        <p>We noticed multiple failed login attempts to your account.</p>
                         <p>If you would like to reset your password, click the link below:</p>
                         <a href='$url'>Reset Your Password</a>
                         <p>If you did not request this, please contact support immediately.</p>
