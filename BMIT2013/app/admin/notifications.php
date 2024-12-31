@@ -80,8 +80,7 @@ $stmt = null;
         }
 
         th {
-            background-color:
-                color: white;
+            background-color: white;
         }
 
         p {
