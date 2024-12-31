@@ -298,7 +298,7 @@ ob_end_flush();
                             <?php
                             // Determine sorting order
                             $sortOrder = $_GET['order'] ?? 'asc';
-                        $sortOrder = $sortOrder === 'desc' ? 'DESC' : 'ASC';
+                            //$sortOrder = $sortOrder === 'desc' ? 'DESC' : 'ASC';
                             $sortColumn = isset($_GET['sort']) && $_GET['sort'] === 'id' ? 'p.PRODUCT_ID' : 'p.PRODUCT_ID';
 
                             // Search functionality
@@ -384,12 +384,11 @@ ob_end_flush();
 
             <div class="pagination">
                 <?php if ($page > 1) { ?>
-                    
-                    <a href="?page=<?= $page - 1 ?>&search=<?= urlencode($search) ?>">Previous</a>
+                    <a href="?page=<?= $page - 1 ?>&search=<?= urlencode($search) ?>&sort=<?= urlencode($sortColumn) ?>&order=<?= urlencode($sortOrder) ?>">Previous</a>
                 <?php } ?>
                 <span>Page <?= $page ?> of <?= $totalPages ?></span>
                 <?php if ($page < $totalPages) { ?>
-                    <a href="?page=<?= $page + 1 ?>&search=<?= urlencode($search) ?>">Next</a>
+                    <a href="?page=<?= $page + 1 ?>&search=<?= urlencode($search) ?>&sort=<?= urlencode($sortColumn) ?>&order=<?= urlencode($sortOrder) ?>">Next</a>
                 <?php } ?>
             </div>
 
