@@ -8,8 +8,6 @@ $stmt = $db->prepare($activePromotionsQuery);
 $stmt->execute();
 $activePromotions = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-$memberId = $_SESSION['member']['MEMBER_ID'];
-
 // Predefined color
 $colors = ['#FF5733', '#33FF57', '#3357FF', '#FF33A6', '#A633FF', '#33FFF5', '#F5FF33', '#FF8C33'];
 
@@ -27,6 +25,7 @@ if (count($activePromotions) > count($colors)) {
     }
 }
 
+$memberId = $_SESSION['member']['MEMBER_ID'] ?? '';
 
 // Initialize variables
 $canSpin = true;
