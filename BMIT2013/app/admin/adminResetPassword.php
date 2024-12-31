@@ -11,7 +11,7 @@ if (is_post()) {
     $password = req('password');
     $confirm = req('confirm');
 
-    $passwordRegex = "/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,}$/";
+    $passwordRegex = "/^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*\W)[A-Za-z\d\W]{8,}$/";
 
     // Validate: password
     if ($password == '') {

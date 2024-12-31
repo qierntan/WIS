@@ -1,6 +1,6 @@
 <?php
-session_start(); 
-require_once '../_base.php'; 
+session_start();
+require_once '../_base.php';
 
 $retainUsername = $retainName = $retainContact = $retainEmail = $retainAddress = "";
 
@@ -34,7 +34,7 @@ if (isset($_POST['register'])) {
         // Validate password
         if ($password !== $confirmPassword) {
             $registerError = "Passwords do not match!";
-        } elseif (!preg_match('/^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/', $password)) {
+        } elseif (!preg_match('/^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*\W)[A-Za-z\d\W]{8,}$/', $password)) {
             $registerError = "Password must be at least 8 characters long, include an uppercase letter, a lowercase letter, a number, and a special character.";
         } else {
             $passwordHash = sha1($password);
@@ -72,7 +72,7 @@ if (isset($_POST['register'])) {
                     $stmt->execute([$memberId, $name, $contact, $address, $email, $username, $passwordHash, $verifyToken]);
 
                     temp('registerSuccess', "Account created successfully");
-                    temp('showSwal', true); 
+                    temp('showSwal', true);
                 }
             }
         }
@@ -165,25 +165,25 @@ if (isset($_POST['register'])) {
             <script>
                 swal("Congrats", "<?= temp('registerSuccess'); ?>", "success")
                     .then(function () {
-                        window.location.href = 'memberLogin.php'; 
+                        window.location.href = 'memberLogin.php';
                     });
             </script>
         <?php endif; ?>
-         <script>
-            $(document).ready(function() {
-                $('.input-icon input').each(function() {
-                    var $input = $(this);  
-                    var $icon = $input.prev('i');  
+        <script>
+            $(document).ready(function () {
+                $('.input-icon input').each(function () {
+                    var $input = $(this);
+                    var $icon = $input.prev('i');
 
                     if ($input.val().trim() !== '') {
                         $icon.hide();
                     }
 
-                    $input.on('input', function() {
+                    $input.on('input', function () {
                         if ($input.val().trim() !== '') {
                             $icon.hide();
                         } else {
-                            $icon.show();  
+                            $icon.show();
                         }
                     });
                 });
