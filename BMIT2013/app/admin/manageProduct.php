@@ -373,11 +373,11 @@ ob_end_flush();
 
             <div class="pagination">
                 <?php if ($page > 1) { ?>
-                    <a href="?page=<?= $page - 1 ?>&search=<?= urlencode($search) ?>">Previous</a>
+                    <a href="?page=<?= $page - 1 ?>&search=<?= urlencode($search) ?>&sort=<?= urlencode($_GET['sort']); ?>&order=<?= urlencode($_GET['order']); ?>">Previous</a>
                 <?php } ?>
                 <span>Page <?= $page ?> of <?= $totalPages ?></span>
                 <?php if ($page < $totalPages) { ?>
-                    <a href="?page=<?= $page + 1 ?>&search=<?= urlencode($search) ?>">Next</a>
+                    <a href="?page=<?= $page + 1 ?>&search=<?= urlencode($search) ?>&sort=<?= urlencode($_GET['sort']); ?>&order=<?= urlencode($_GET['order']); ?>">Next</a>
                 <?php } ?>
             </div>
 
