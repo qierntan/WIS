@@ -300,7 +300,7 @@ if (is_post()) {
         }
     }
 
-    if (post('orderID_status')) {
+    if (post('Processing') || post('Packing') || post('Delivery')) {
         if (post('Processing')) {
             $status = 'Processing';
         } else if (post('Packing')) {
@@ -872,6 +872,7 @@ ob_end_flush();
             <?php elseif ($_SESSION['filterOrderStatus'] != 'All' && !empty($_SESSION['filterOrderStatus'])): ?>
                 <td><?= htmlspecialchars($i->STATUS); ?></td>
                 <td class="action-buttons">
+                    <form method="POST">
                     <input type="hidden" name="orderID_status" value="<?= htmlspecialchars($i->ORDER_ID); ?>" />
                     <?php if ($_SESSION['filterOrderStatus'] == 'Order Received'): ?>
 
@@ -889,6 +890,7 @@ ob_end_flush();
                             <button type="submit" class="button" name="Delivery" value="Delivery">Out for Delivery</button>
                         <?php endif ?>
                     <?php endif ?>
+                    </form>
                     </form>
                 </td>
 
